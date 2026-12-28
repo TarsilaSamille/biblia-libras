@@ -10166,5 +10166,108 @@
     "videoId": "5iV7PZzbFvk",
     "source": "glossario-tps",
     "context": "motivabrasil · Dicionário Libras"
+  },
+  {
+    "id": "global-yt-cEF26lYkU4Y",
+    "term": "Morte",
+    "letter": "M",
+    "matchForms": [
+      "morte",
+      "morto",
+      "morta",
+      "mortos",
+      "mortas",
+      "morrer"
+    ],
+    "videoId": "cEF26lYkU4Y",
+    "source": "glossario-tps",
+    "context": "Pedro Paulo · Libras"
+  },
+  {
+    "id": "global-yt-2WOYk5r2RcM",
+    "term": "Deserto",
+    "letter": "D",
+    "matchForms": [
+      "deserto",
+      "desertos"
+    ],
+    "videoId": "2WOYk5r2RcM",
+    "source": "glossario-tps",
+    "context": "SCL · Sinais Católicos em Libras"
+  },
+  {
+    "id": "global-yt-TB70YoBN9JY",
+    "term": "Parábola",
+    "letter": "P",
+    "matchForms": [
+      "parabola",
+      "parabolas"
+    ],
+    "videoId": "TB70YoBN9JY",
+    "source": "glossario-tps",
+    "context": "Hellen Pereira Lima · Libras Bíblia"
+  },
+  {
+    "id": "global-yt-8vUWdiEzFDM",
+    "term": "Tristeza",
+    "letter": "T",
+    "matchForms": [
+      "tristeza",
+      "triste",
+      "tristes"
+    ],
+    "videoId": "8vUWdiEzFDM",
+    "source": "glossario-tps",
+    "context": "LibrasLab · Sinal individual"
+  },
+  {
+    "id": "global-yt-1xnsBqI6430",
+    "term": "Israel",
+    "letter": "I",
+    "matchForms": [
+      "israel",
+      "israelita",
+      "israelitas"
+    ],
+    "videoId": "1xnsBqI6430",
+    "source": "glossario-tps",
+    "context": "Flávia Ortiz · Libras"
+  },
+  {
+    "id": "global-yt-80BLqET4F_o",
+    "term": "Debaixo",
+    "letter": "D",
+    "matchForms": [
+      "debaixo",
+      "embaixo",
+      "abaixo"
+    ],
+    "videoId": "80BLqET4F_o",
+    "source": "glossario-tps",
+    "context": "Hellen Pereira Lima · Libras Bíblia"
+  },
+  {
+    "id": "global-yt-h-EzTqN5deY",
+    "term": "Redor",
+    "letter": "R",
+    "matchForms": [
+      "redor",
+      "ao redor"
+    ],
+    "videoId": "h-EzTqN5deY",
+    "source": "glossario-tps",
+    "context": "Sinais diários de Libras"
+  },
+  {
+    "id": "global-yt-lDOR-cnhfQc",
+    "term": "Favor",
+    "letter": "F",
+    "matchForms": [
+      "favor",
+      "favores"
+    ],
+    "videoId": "lDOR-cnhfQc",
+    "source": "glossario-tps",
+    "context": "Pedro Paulo · Libras"
   }
 ]
