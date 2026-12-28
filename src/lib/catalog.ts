@@ -9,7 +9,7 @@ import ufvTermsData from '../data/ufv-capes-terms.json';
 import metaData from '../data/catalog-meta.json';
 import { BIBLE_BOOKS, type BibleBook, type BibleVersionCode } from '../data/books';
 
-export type LibrasSource = 'comunicar' | 'dot' | 'sbb';
+export type LibrasSource = 'comunicar' | 'dot' | 'sbb' | 'multiplique';
 export type GlossaryTermSource =
   | 'glossario-tps'
   | 'clip'
@@ -141,7 +141,8 @@ export const BOOKS_WITH_VIDEOS: BibleBook[] = BIBLE_BOOKS.filter(
 const SOURCE_ORDER: Record<LibrasSource, number> = {
   dot: 0,
   sbb: 1,
-  comunicar: 2,
+  multiplique: 2,
+  comunicar: 3,
 };
 
 export function getVideosForChapter(
@@ -313,5 +314,6 @@ export function youtubeThumbUrl(videoId: string): string {
 export function sourceDisplayName(source: LibrasSource): string {
   if (source === 'comunicar') return 'Comunicar';
   if (source === 'sbb') return 'SBB (A Bíblia em Libras)';
+  if (source === 'multiplique') return 'Multiplique TV';
   return 'Bíblia TPS / DOT';
 }

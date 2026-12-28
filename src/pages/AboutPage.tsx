@@ -1,7 +1,13 @@
-import { CATALOG_META } from '../lib/catalog';
+import {
+  BOOKS_WITH_VIDEOS,
+  GLOSSARY,
+  GLOSSARY_TERMS,
+  VIDEOS,
+} from '../lib/catalog';
 
 export function AboutPage() {
-  const updatedDate = new Date(CATALOG_META.updatedAt).toLocaleDateString('pt-BR');
+  const ntCount = BOOKS_WITH_VIDEOS.filter((b) => b.testament === 'NT').length;
+  const otCount = BOOKS_WITH_VIDEOS.filter((b) => b.testament === 'AT').length;
 
   return (
     <div>
@@ -15,27 +21,25 @@ export function AboutPage() {
         </p>
       </div>
 
-      <section className="stats-grid" aria-label="Cobertura atual validada">
+      <section className="stats-grid" aria-label="Cobertura atual">
         <div className="stat-card">
-          <div className="stat-value">{CATALOG_META.totalVideos}</div>
-          <div className="stat-label">Vídeos validados</div>
+          <div className="stat-value">{VIDEOS.length}</div>
+          <div className="stat-label">Vídeos bíblicos</div>
         </div>
         <div className="stat-card">
-          <div className="stat-value">{CATALOG_META.ntBooksCovered}/27</div>
+          <div className="stat-value">{ntCount}/27</div>
           <div className="stat-label">Livros do Novo Testamento</div>
         </div>
         <div className="stat-card">
-          <div className="stat-value">{CATALOG_META.otBooksCovered}</div>
+          <div className="stat-value">{otCount}</div>
           <div className="stat-label">Livros do Antigo Testamento</div>
         </div>
         <div className="stat-card">
-          <div className="stat-value">
-            {CATALOG_META.glossaryTerms ?? 0}
-          </div>
+          <div className="stat-value">{GLOSSARY_TERMS.length}</div>
           <div className="stat-label">Sinais individuais (A–Z)</div>
         </div>
         <div className="stat-card">
-          <div className="stat-value">{CATALOG_META.glossaryVideos}</div>
+          <div className="stat-value">{GLOSSARY.length}</div>
           <div className="stat-label">Glossários por capítulo</div>
         </div>
       </section>
@@ -50,8 +54,7 @@ export function AboutPage() {
           <ul>
             <li>
               <strong>Bíblia em Libras Comunicar</strong> (Pr. Adoniran Melo / PIB
-              Curitiba): {CATALOG_META.sources.comunicar.videos} vídeos em{' '}
-              {CATALOG_META.sources.comunicar.books} livros do Novo Testamento —{' '}
+              Curitiba) —{' '}
               <a
                 href="https://www.youtube.com/channel/UCfwfJaMARKZ-wsx0t1ursYw/"
                 target="_blank"
@@ -62,10 +65,7 @@ export function AboutPage() {
               .
             </li>
             <li>
-              <strong>Bíblia TPS / DOT Brasil / Kophós</strong>:{' '}
-              {CATALOG_META.sources.dot.videos} vídeos validados em{' '}
-              {CATALOG_META.sources.dot.books} livros (incluindo Ageu, Ester e Neemias) e{' '}
-              {CATALOG_META.glossaryTerms ?? 0} sinais individuais no glossário —{' '}
+              <strong>Bíblia TPS / DOT Brasil / Kophós</strong> —{' '}
               <a
                 href="https://www.youtube.com/channel/UCmqg8Qxi1zdWlBwB7zHl-DQ"
                 target="_blank"
@@ -88,6 +88,19 @@ export function AboutPage() {
                 rel="noopener noreferrer"
               >
                 DOT Brasil
+              </a>
+              .
+            </li>
+            <li>
+              <strong>Multiplique TV</strong> (por Marília Manhães):{' '}
+              <strong>Evangelho de João</strong> em Libras (capítulos 1–11, parte A) no
+              YouTube —{' '}
+              <a
+                href="https://www.youtube.com/watch?v=MCyncGcl-og"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                assistir João 1
               </a>
               .
             </li>
@@ -258,32 +271,15 @@ export function AboutPage() {
         </article>
 
         <article className="about-card">
-          <h2>Textos bíblicos e validação</h2>
+          <h2>Textos bíblicos</h2>
           <p>
             Os textos bíblicos em português (<strong>NVI</strong>, <strong>NTLH</strong>,{' '}
-            <strong>ARA</strong> e <strong>ACF</strong>) vêm diretamente do repositório{' '}
-            <code>bible-data</code> do Scriptorium, carregados localmente — sem tokens
-            expostos e sem depender de serviços de terceiros.
+            <strong>ARA</strong> e <strong>ACF</strong>) são oriundos de{' '}
+            <a href="https://bolls.life" target="_blank" rel="noopener noreferrer">
+              <strong>bolls.life</strong>
+            </a>{' '}
+            e carregados localmente para leitura rápida.
           </p>
-          <p>
-            Última validação via YouTube oEmbed em <strong>{updatedDate}</strong>:
-          </p>
-          <ul>
-            <li>
-              {CATALOG_META.sources.dot.sheetPrivateOrInvalidDropped} vídeos antigos de
-              João na planilha DOT de 2021 estavam privados/indisponíveis e foram
-              filtrados automaticamente.
-            </li>
-            <li>
-              {CATALOG_META.sources.comunicar.extraAddedFromRss} vídeos de Filipenses
-              foram adicionados para completar 27/27 livros do Novo Testamento.
-            </li>
-            <li>
-              {CATALOG_META.sources.dot.extraAddedFromRss} vídeos novos do canal Bíblia
-              TPS / DOT foram integrados (Ageu, Neemias, Ester, 2 Coríntios 3 e Mateus
-              19–28).
-            </li>
-          </ul>
         </article>
 
         <article className="about-card">

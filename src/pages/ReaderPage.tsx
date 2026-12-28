@@ -370,6 +370,15 @@ export function ReaderPage() {
                   SBB ({getVideosForChapter(bookId, chapter, 'sbb').length})
                 </button>
               )}
+              {availableSources.includes('multiplique') && (
+                <button
+                  type="button"
+                  aria-pressed={effectiveSource === 'multiplique'}
+                  onClick={() => setSourceFilter('multiplique')}
+                >
+                  Multiplique TV ({getVideosForChapter(bookId, chapter, 'multiplique').length})
+                </button>
+              )}
               {availableSources.includes('comunicar') && (
                 <button
                   type="button"
@@ -498,7 +507,9 @@ export function ReaderPage() {
                                   ? 'Com.'
                                   : v.source === 'sbb'
                                     ? 'SBB'
-                                    : 'TPS'}
+                                    : v.source === 'multiplique'
+                                      ? 'Mult.'
+                                      : 'TPS'}
                               </span>
                             )}
                           </button>

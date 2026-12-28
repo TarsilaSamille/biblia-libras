@@ -538,6 +538,12 @@ select:focus-visible {
   border: 1px solid var(--sk-action);
 }
 
+.source-badge.multiplique {
+  background: var(--sk-reward-soft);
+  color: var(--sk-reward-text);
+  border: 1px solid var(--sk-reward);
+}
+
 .video-actions {
   display: flex;
   flex-wrap: wrap;
