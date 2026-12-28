@@ -3,12 +3,19 @@ import { Header, type AppRoute } from './components/Header';
 import { Footer } from './components/Footer';
 import { ReaderPage } from './pages/ReaderPage';
 import { GlossaryPage } from './pages/GlossaryPage';
+import { CoursePage } from './pages/CoursePage';
 import { AboutPage } from './pages/AboutPage';
 import { listenSchemeStorage, toggleColorScheme } from './lib/theme';
 import { loadVLibras } from './lib/vlibras';
 
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
 function normalizeRoute(pathname: string): AppRoute {
   if (pathname.startsWith('/glossario')) return '/glossario';
+  if (pathname.startsWith('/curso')) return '/curso';
   if (pathname.startsWith('/sobre') || pathname.startsWith('/about')) return '/sobre';
   return '/';
 }
@@ -27,6 +34,33 @@ export function App() {
     return 1;
   });
   const [, setThemeTick] = useState(0);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+
+  useEffect(() => {
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    const onInstalled = () => {
+      setInstallPrompt(null);
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
+  }, []);
+
+  const handleInstall = useCallback(async () => {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    try {
+      await installPrompt.userChoice;
+    } finally {
+      setInstallPrompt(null);
+    }
+  }, [installPrompt]);
 
   useEffect(() => {
     const onPop = () => setRoute(normalizeRoute(window.location.pathname));
@@ -79,11 +113,16 @@ export function App() {
         onToggleTheme={handleToggleTheme}
         onFontDecrease={() => setFontScale((s) => Math.max(0.85, Number((s - 0.1).toFixed(2))))}
         onFontIncrease={() => setFontScale((s) => Math.min(1.5, Number((s + 0.1).toFixed(2))))}
+        canInstall={installPrompt !== null}
+        onInstall={() => {
+          void handleInstall();
+        }}
       />
 
       <main className="main">
         {route === '/' && <ReaderPage />}
         {route === '/glossario' && <GlossaryPage />}
+        {route === '/curso' && <CoursePage />}
         {route === '/sobre' && <AboutPage />}
       </main>
 

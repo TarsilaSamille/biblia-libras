@@ -1,6 +1,6 @@
-import { Moon, Sun, ExternalLink } from 'lucide-react';
+import { Download, Moon, Sun, ExternalLink } from 'lucide-react';
 
-export type AppRoute = '/' | '/glossario' | '/sobre';
+export type AppRoute = '/' | '/glossario' | '/curso' | '/sobre';
 
 interface HeaderProps {
   route: AppRoute;
@@ -8,6 +8,8 @@ interface HeaderProps {
   onToggleTheme: () => void;
   onFontDecrease: () => void;
   onFontIncrease: () => void;
+  canInstall?: boolean;
+  onInstall?: () => void;
 }
 
 export function Header({
@@ -16,6 +18,8 @@ export function Header({
   onToggleTheme,
   onFontDecrease,
   onFontIncrease,
+  canInstall = false,
+  onInstall,
 }: HeaderProps) {
   const go = (e: React.MouseEvent<HTMLAnchorElement>, target: AppRoute) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -55,6 +59,14 @@ export function Header({
             Glossário
           </a>
           <a
+            href="/curso"
+            className="nav-link"
+            aria-current={route === '/curso' ? 'page' : undefined}
+            onClick={(e) => go(e, '/curso')}
+          >
+            Curso
+          </a>
+          <a
             href="/sobre"
             className="nav-link"
             aria-current={route === '/sobre' ? 'page' : undefined}
@@ -74,6 +86,18 @@ export function Header({
         </nav>
 
         <div className="topbar-tools">
+          {canInstall && onInstall && (
+            <button
+              type="button"
+              className="install-btn"
+              onClick={onInstall}
+              aria-label="Instalar aplicativo Scriptorium Libras"
+              title="Instalar aplicativo"
+            >
+              <Download size={14} aria-hidden="true" />
+              <span>Instalar</span>
+            </button>
+          )}
           <button
             type="button"
             className="icon-btn"

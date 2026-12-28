@@ -932,8 +932,15 @@ select:focus-visible {
 
 @media (min-width: 780px) {
   .about-sections {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+    align-items: start;
   }
+}
+
+.about-side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .about-card {
@@ -1240,4 +1247,160 @@ dialog.video-dialog::backdrop {
   .scripture-panel {
     padding: 14px;
   }
+}
+
+/* ---- Install PWA button ---- */
+.install-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--sk-radius);
+  border: 1px solid var(--sk-action);
+  background: var(--sk-action-soft);
+  color: var(--sk-action-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.install-btn:hover {
+  background: var(--sk-action);
+  color: var(--sk-on-action);
+}
+
+/* ---- Course page ---- */
+.course-progress {
+  background: var(--sk-card);
+  border: 1px solid var(--sk-divider);
+  border-radius: var(--sk-radius);
+  padding: 16px 18px;
+  margin-bottom: 16px;
+}
+
+.course-progress-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.course-progress-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--sk-text-3);
+}
+
+.course-progress-value {
+  margin-top: 2px;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--sk-text);
+}
+
+.course-progress-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.course-bar {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--sk-divider);
+  overflow: hidden;
+}
+
+.course-bar-fill {
+  height: 100%;
+  background: var(--sk-action);
+  border-radius: 999px;
+  transition: width 220ms ease;
+}
+
+.course-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 12px;
+}
+
+.course-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--sk-card);
+  border: 1px solid var(--sk-divider);
+  border-radius: var(--sk-radius);
+  padding: 16px;
+}
+
+.course-card.is-done {
+  border-color: var(--sk-action);
+}
+
+.course-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.course-order {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--sk-action-text);
+}
+
+.course-level {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--sk-bg);
+  border: 1px solid var(--sk-divider);
+  color: var(--sk-text-2);
+}
+
+.course-card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  line-height: 1.28;
+  color: var(--sk-text);
+}
+
+.course-card-meta {
+  font-size: 0.75rem;
+  color: var(--sk-text-3);
+}
+
+.course-card-desc {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--sk-text-2);
+  flex: 1 1 auto;
+}
+
+.course-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.course-check-btn.is-done {
+  border-color: var(--sk-action);
+  color: var(--sk-action-text);
+  background: var(--sk-action-soft);
 }

@@ -270,42 +270,44 @@ export function AboutPage() {
           </ul>
         </article>
 
-        <article className="about-card">
-          <h2>Textos bíblicos</h2>
-          <p>
-            Os textos bíblicos em português (<strong>NVI</strong>, <strong>NTLH</strong>,{' '}
-            <strong>ARA</strong> e <strong>ACF</strong>) são oriundos de{' '}
-            <a href="https://bolls.life" target="_blank" rel="noopener noreferrer">
-              <strong>bolls.life</strong>
-            </a>{' '}
-            e carregados localmente para leitura rápida.
-          </p>
-        </article>
+        <div className="about-side-col">
+          <article className="about-card">
+            <h2>Textos bíblicos</h2>
+            <p>
+              Os textos bíblicos em português (<strong>NVI</strong>, <strong>NTLH</strong>,{' '}
+              <strong>ARA</strong> e <strong>ACF</strong>) são oriundos de{' '}
+              <a href="https://bolls.life" target="_blank" rel="noopener noreferrer">
+                <strong>bolls.life</strong>
+              </a>{' '}
+              e carregados localmente para leitura rápida.
+            </p>
+          </article>
 
-        <article className="about-card">
-          <h2>Projeto irmão do Scriptorium</h2>
-          <p>
-            O <strong>Scriptorium Libras</strong> faz parte do ecossistema{' '}
-            <a href="https://scriptorium.fun" target="_blank" rel="noopener noreferrer">
-              Scriptorium
-            </a>
-            , iniciativa independente e sem fins lucrativos voltada ao estudo acessível
-            das Escrituras e das línguas bíblicas.
-          </p>
-        </article>
+          <article className="about-card">
+            <h2>Projeto irmão do Scriptorium</h2>
+            <p>
+              O <strong>Scriptorium Libras</strong> faz parte do ecossistema{' '}
+              <a href="https://scriptorium.fun" target="_blank" rel="noopener noreferrer">
+                Scriptorium
+              </a>
+              , iniciativa independente e sem fins lucrativos voltada ao estudo acessível
+              das Escrituras e das línguas bíblicas.
+            </p>
+          </article>
 
-        <article className="about-card">
-          <h2>Contato e sugestões</h2>
-          <p>
-            Encontrou um vídeo quebrado, uma referência trocada ou quer indicar novas
-            playlists de tradução em Libras? Escreva para:
-          </p>
-          <p>
-            <a href="mailto:scriptorium.reader@gmail.com">
-              <strong>scriptorium.reader@gmail.com</strong>
-            </a>
-          </p>
-        </article>
+          <article className="about-card">
+            <h2>Contato e sugestões</h2>
+            <p>
+              Encontrou um vídeo quebrado, uma referência trocada ou quer indicar novas
+              playlists de tradução em Libras? Escreva para:
+            </p>
+            <p>
+              <a href="mailto:scriptorium.reader@gmail.com">
+                <strong>scriptorium.reader@gmail.com</strong>
+              </a>
+            </p>
+          </article>
+        </div>
       </div>
     </div>
   );
