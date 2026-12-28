@@ -100,10 +100,32 @@ select:focus-visible {
 }
 
 .brand-mark {
-  width: 26px;
-  height: 26px;
-  border-radius: var(--sk-radius);
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
+}
+
+/* Marca clara/escura sem JS, na mesma regra do toggle de tema */
+.brand-mark-dark {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  .brand-mark-light {
+    display: none;
+  }
+  .brand-mark-dark {
+    display: block;
+  }
+}
+
+:root:has(> head > meta[name='color-scheme'][content='dark']) .brand-mark-light,
+:root:has(> head > meta[name='color-scheme'][content='light']) .brand-mark-dark {
+  display: none;
+}
+:root:has(> head > meta[name='color-scheme'][content='dark']) .brand-mark-dark,
+:root:has(> head > meta[name='color-scheme'][content='light']) .brand-mark-light {
+  display: block;
 }
 
 .brand-word {
