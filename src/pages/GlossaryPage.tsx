@@ -1,8 +1,14 @@
 import { useMemo, useState } from 'react';
 import { Clock, PlayCircle } from 'lucide-react';
 import {
+  FELIPE_SOUZA_TERMS,
   GLOSSARY,
   GLOSSARY_TERMS,
+  HELLEN_BIBLIA_TERMS,
+  SIGNBANK_UFSC_TERMS,
+  SIGN_CLIPS,
+  TPS_GLOSSARY_TERMS,
+  UFV_CAPES_TERMS,
   filterGlossary,
   filterGlossaryTerms,
   formatTimestamp,
@@ -14,9 +20,18 @@ import { VideoDialog } from '../components/VideoDialog';
 import { WordSignDialog } from '../components/WordSignDialog';
 
 type GlossaryView = 'words' | 'chapters';
+type TermSourceFilter =
+  | 'all'
+  | 'glossario-tps'
+  | 'hellen'
+  | 'felipe'
+  | 'clip'
+  | 'signbank-ufsc'
+  | 'ufv-capes';
 
 export function GlossaryPage() {
   const [view, setView] = useState<GlossaryView>('words');
+  const [sourceFilter, setSourceFilter] = useState<TermSourceFilter>('all');
   const [query, setQuery] = useState('');
   const [selectedBookId, setSelectedBookId] = useState<number | null>(null);
   const [selectedLetter, setSelectedLetter] = useState<string | null>(null);
@@ -36,17 +51,27 @@ export function GlossaryPage() {
     return Array.from(map.entries()).sort((a, b) => a[0] - b[0]);
   }, []);
 
+  const sourceTerms = useMemo(() => {
+    if (sourceFilter === 'glossario-tps') return TPS_GLOSSARY_TERMS;
+    if (sourceFilter === 'hellen') return HELLEN_BIBLIA_TERMS;
+    if (sourceFilter === 'felipe') return FELIPE_SOUZA_TERMS;
+    if (sourceFilter === 'clip') return SIGN_CLIPS;
+    if (sourceFilter === 'signbank-ufsc') return SIGNBANK_UFSC_TERMS;
+    if (sourceFilter === 'ufv-capes') return UFV_CAPES_TERMS;
+    return GLOSSARY_TERMS;
+  }, [sourceFilter]);
+
   const letters = useMemo(() => {
     const counts = new Map<string, number>();
-    for (const t of GLOSSARY_TERMS) {
+    for (const t of sourceTerms) {
       counts.set(t.letter, (counts.get(t.letter) ?? 0) + 1);
     }
     return Array.from(counts.entries()).sort((a, b) => a[0].localeCompare(b[0]));
-  }, []);
+  }, [sourceTerms]);
 
   const filteredWords = useMemo(
-    () => filterGlossaryTerms(GLOSSARY_TERMS, query, selectedLetter),
-    [query, selectedLetter],
+    () => filterGlossaryTerms(sourceTerms, query, selectedLetter),
+    [sourceTerms, query, selectedLetter],
   );
 
   const filteredChapters = useMemo(
@@ -67,12 +92,14 @@ export function GlossaryPage() {
   return (
     <div>
       <div className="page-header">
-        <div className="scripture-eyebrow">Bíblia TPS / Kophós</div>
+        <div className="scripture-eyebrow">Bíblia TPS / Kophós · UFSC Signbank · CEAD/UFV CAPES</div>
         <h1 className="page-title">Glossário de Sinais</h1>
         <p className="page-lead">
-          Consulte {GLOSSARY_TERMS.length} sinais individuais em Libras (A–Z) ou navegue
-          pelos {GLOSSARY.length} vídeos completos de glossário por capítulo. As mesmas
-          palavras ficam destacadas e clicáveis durante a leitura bíblica.
+          Consulte {GLOSSARY_TERMS.length} sinais individuais em Libras (A–Z) —{' '}
+          {TPS_GLOSSARY_TERMS.length} termos bíblicos (TPS),{' '}
+          {SIGNBANK_UFSC_TERMS.length} sinais do Signbank UFSC (CC BY-NC-SA 4.0) e{' '}
+          {UFV_CAPES_TERMS.length} sinais do Dicionário CEAD/UFV CAPES (CC BY-NC-SA) —
+          ou navegue pelos {GLOSSARY.length} vídeos completos de glossário por capítulo.
         </p>
       </div>
 
@@ -115,6 +142,64 @@ export function GlossaryPage() {
 
       {view === 'words' ? (
         <>
+          <div className="chips-row" style={{ marginBottom: 10 }} role="group" aria-label="Filtrar por fonte">
+            <button
+              type="button"
+              className="chip-btn"
+              aria-pressed={sourceFilter === 'all'}
+              onClick={() => setSourceFilter('all')}
+            >
+              Todas as fontes ({GLOSSARY_TERMS.length})
+            </button>
+            <button
+              type="button"
+              className="chip-btn"
+              aria-pressed={sourceFilter === 'glossario-tps'}
+              onClick={() => setSourceFilter('glossario-tps')}
+            >
+              Bíblia TPS ({TPS_GLOSSARY_TERMS.length})
+            </button>
+            <button
+              type="button"
+              className="chip-btn"
+              aria-pressed={sourceFilter === 'hellen'}
+              onClick={() => setSourceFilter('hellen')}
+            >
+              Hellen Bíblia ({HELLEN_BIBLIA_TERMS.length})
+            </button>
+            <button
+              type="button"
+              className="chip-btn"
+              aria-pressed={sourceFilter === 'felipe'}
+              onClick={() => setSourceFilter('felipe')}
+            >
+              Felipe Souza ({FELIPE_SOUZA_TERMS.length})
+            </button>
+            <button
+              type="button"
+              className="chip-btn"
+              aria-pressed={sourceFilter === 'clip'}
+              onClick={() => setSourceFilter('clip')}
+            >
+              Clipes YouTube ({SIGN_CLIPS.length})
+            </button>
+            <button
+              type="button"
+              className="chip-btn"
+              aria-pressed={sourceFilter === 'signbank-ufsc'}
+              onClick={() => setSourceFilter('signbank-ufsc')}
+            >
+              SignBank UFSC ({SIGNBANK_UFSC_TERMS.length})
+            </button>
+            <button
+              type="button"
+              className="chip-btn"
+              aria-pressed={sourceFilter === 'ufv-capes'}
+              onClick={() => setSourceFilter('ufv-capes')}
+            >
+              UFV / CAPES ({UFV_CAPES_TERMS.length})
+            </button>
+          </div>
           <div className="alpha-filter-bar" role="group" aria-label="Filtrar por letra">
             <button
               type="button"
@@ -122,7 +207,7 @@ export function GlossaryPage() {
               aria-pressed={selectedLetter === null}
               onClick={() => setSelectedLetter(null)}
             >
-              Todas ({GLOSSARY_TERMS.length})
+              Todas ({sourceTerms.length})
             </button>
             {letters.map(([letter, count]) => (
               <button
@@ -139,7 +224,7 @@ export function GlossaryPage() {
           </div>
 
           <div className="glossary-count-note">
-            Mostrando <strong>{filteredWords.length}</strong> de {GLOSSARY_TERMS.length}{' '}
+            Mostrando <strong>{filteredWords.length}</strong> de {sourceTerms.length}{' '}
             sinais
             {selectedLetter ? ` · letra ${selectedLetter}` : ''}
           </div>

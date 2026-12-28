@@ -92,6 +92,157 @@ export function AboutPage() {
               .
             </li>
             <li>
+              <strong>Sociedade Bíblica do Brasil (SBB) — A Bíblia em Libras</strong>:
+              livros completos de <strong>Rute (1–4)</strong> e{' '}
+              <strong>Jonas (1–4)</strong> disponibilizados oficialmente no YouTube —{' '}
+              <a
+                href="https://www.youtube.com/@sbb.brasil/playlists"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                abrir canal @sbb.brasil
+              </a>
+              .
+            </li>
+            <li>
+              <strong>Libras Signbank — UFSC</strong> (palavras simples e verbos do
+              cotidiano, licença{' '}
+              <a
+                href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt_BR"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                CC BY-NC-SA 4.0
+              </a>
+              ): crédito a <em>QUADROS, R. Libras Signbank (UFSC)</em>. Vídeos referenciados
+              diretamente dos servidores públicos da UFSC (sem re-hospedagem), a partir do
+              índice aberto{' '}
+              <a
+                href="https://github.com/Malta-Lab/ISLR_LIBRAS"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Malta-Lab/ISLR_LIBRAS
+              </a>{' '}
+              (MIT).
+            </li>
+            <li>
+              <strong>Dicionário Online Libras-Português — CEAD/UFV / CAPES</strong>{' '}
+              (Plataforma Inclua, licença{' '}
+              <a
+                href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt_BR"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                CC BY-NC-SA
+              </a>
+              ): uso educacional e não comercial com atribuição à Universidade Federal de
+              Viçosa (CEAD/UFV) e CAPES/MEC/UAB —{' '}
+              <a
+                href="https://sistemas.cead.ufv.br/capes/dicionario/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                acessar dicionário
+              </a>
+              . Vídeos referenciados diretamente dos servidores da UFV (sem re-hospedagem).
+            </li>
+            <li>
+              <strong>Felipe Souza — Dicionário em Libras</strong>: cerca de 1.400 vídeos
+              curtos de palavra única em Libras (A–Z) embutidos do YouTube —{' '}
+              <a
+                href="https://www.youtube.com/channel/UCB1XfB-sc_Ferq8R16M6L2w"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                abrir canal
+              </a>
+              .
+            </li>
+            <li>
+              <strong>Hellen Pereira Lima — LIBRAS BÍBLIA</strong>: mais de 1.500 sinais
+              bíblicos individuais (verbos, adjetivos, personagens, animais, lugares,
+              materiais, pecados e nomes de Deus) embutidos do YouTube —{' '}
+              <a
+                href="https://www.youtube.com/channel/UCismYlSmtCnkcffyrQ0Rwgg"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                abrir canal
+              </a>
+              .
+            </li>
+            <li>
+              <strong>Recortes de sinais com marcação de tempo (YouTube)</strong>:
+              verbos frequentes, adjetivos, emoções, família, natureza, sinais de igreja,
+              personagens e nomes dos livros da Bíblia embutidos via capítulos oficiais do
+              YouTube — crédito a{' '}
+              <a
+                href="https://www.youtube.com/@netolibras"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Neto Libras
+              </a>
+              ,{' '}
+              <a
+                href="https://www.youtube.com/watch?v=VHwO0fEvdZs"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Academia de Libras
+              </a>
+              ,{' '}
+              <a
+                href="https://www.youtube.com/watch?v=lnNQAVRGhdM"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                EvangeLibras
+              </a>
+              ,{' '}
+              <a
+                href="https://www.youtube.com/watch?v=Xn_rDzXuIrw"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Prof. Raoni (Mundo da Libras)
+              </a>{' '}
+              e{' '}
+              <a
+                href="https://www.youtube.com/watch?v=skFCY5a1dns"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Libras é o Canal
+              </a>
+              ,{' '}
+              <a
+                href="https://www.youtube.com/watch?v=OsV4KDkUv_E"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Bia LIBRAS
+              </a>
+              ,{' '}
+              <a
+                href="https://www.youtube.com/watch?v=I0gto3hYJJU"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Rodrigo Timóteo
+              </a>{' '}
+              e{' '}
+              <a
+                href="https://www.youtube.com/watch?v=KTQevD22cQI"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Multiplying Libras
+              </a>
+              .
+            </li>
+            <li>
               <strong>VLibras (Gov.br)</strong>: widget oficial para apoio nos capítulos
               que ainda não têm tradução humana catalogada —{' '}
               <a

@@ -4,6 +4,7 @@ import {
   type BibleVerse,
   type GlossaryTermEntry,
 } from './catalog';
+import { portugueseLookupCandidates } from './ptInflect';
 
 export interface VerseSegment {
   text: string;
@@ -69,10 +70,11 @@ function rankEntriesForContext(
     const aBook = bookNorm && a.context ? (normalizeSearchText(a.context).includes(bookNorm) ? 1 : 0) : 0;
     const bBook = bookNorm && b.context ? (normalizeSearchText(b.context).includes(bookNorm) ? 1 : 0) : 0;
     if (aBook !== bBook) return bBook - aBook;
-    // Prefer exact-match primary term over derived base-name fallback
-    const aClip = a.source === 'clip' ? 1 : 0;
-    const bClip = b.source === 'clip' ? 1 : 0;
-    if (aClip !== bClip) return bClip - aClip;
+    // Prefer dedicated single-sign videos (TPS/Comunicar -> SignBank UFSC -> UFV/CAPES) over timestamped clips
+    const sourceRank = (s: GlossaryTermEntry['source']) =>
+      s === 'glossario-tps' ? 0 : s === 'signbank-ufsc' ? 1 : s === 'ufv-capes' ? 2 : 3;
+    const rankDiff = sourceRank(a.source) - sourceRank(b.source);
+    if (rankDiff !== 0) return rankDiff;
     // Prefer shorter/primary display term (e.g., "José" before "José, filho de...")
     return a.term.length - b.term.length;
   });
@@ -142,15 +144,37 @@ export function segmentVerseText(
               .join(' ');
 
       const candidates = index.byForm.get(phraseKey);
-      if (!candidates) continue;
+      if (candidates) {
+        const filtered = candidates.filter((entry) =>
+          entry.caseSensitive ? startTok.startsUpper : true,
+        );
+        if (filtered.length > 0) {
+          matchedLen = len;
+          matchedEntries = rankEntriesForContext(filtered, bookName);
+          break;
+        }
+      }
 
-      const filtered = candidates.filter((entry) =>
-        entry.caseSensitive ? startTok.startsUpper : true,
-      );
-      if (filtered.length > 0) {
-        matchedLen = len;
-        matchedEntries = rankEntriesForContext(filtered, bookName);
-        break;
+      // Para palavra única sem match exato, tenta plural, conjugação verbal e sinônimos curados
+      // (nunca aciona entradas caseSensitive, preservando nomes próprios como Sem/Sete).
+      if (len === 1) {
+        const derivedForms = portugueseLookupCandidates(startTok.norm);
+        const derivedHits: GlossaryTermEntry[] = [];
+        const seenIds = new Set<string>();
+        for (const df of derivedForms) {
+          const hitList = index.byForm.get(df);
+          if (!hitList) continue;
+          for (const entry of hitList) {
+            if (entry.caseSensitive || seenIds.has(entry.id)) continue;
+            seenIds.add(entry.id);
+            derivedHits.push(entry);
+          }
+        }
+        if (derivedHits.length > 0) {
+          matchedLen = 1;
+          matchedEntries = rankEntriesForContext(derivedHits, bookName);
+          break;
+        }
       }
     }
 

@@ -110,10 +110,16 @@ export function WordSignDialog({
     return null;
   })();
 
+  const isDirectVideo = Boolean(active?.videoUrl);
+
   const sourceLabel =
     active?.source === 'clip'
       ? 'Recorte de vídeo em Libras'
-      : 'Glossário em Libras · Bíblia TPS / Kophós';
+      : active?.source === 'signbank-ufsc'
+        ? 'Libras Signbank · UFSC (CC BY-NC-SA 4.0)'
+        : active?.source === 'ufv-capes'
+          ? 'Dicionário Libras · CEAD/UFV / CAPES (CC BY-NC-SA)'
+          : 'Glossário em Libras · Bíblia TPS / Kophós';
 
   return (
     <dialog
@@ -178,20 +184,35 @@ export function WordSignDialog({
       )}
 
       <div className="video-frame-wrap">
-        {open && active && (
-          <iframe
+        {open && active && isDirectVideo && active.videoUrl ? (
+          <video
             key={`${active.id}-${replayKey}`}
             className="video-frame"
-            src={youtubeEmbedUrl(active.videoId, {
-              startSeconds: active.startSeconds,
-              endSeconds: active.endSeconds,
-              autoplay: true,
-            })}
-            title={`Sinal em Libras: ${active.term}${active.context ? ` (${active.context})` : ''}`}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen
-            referrerPolicy="strict-origin-when-cross-origin"
+            src={active.videoUrl}
+            controls
+            autoPlay
+            loop
+            playsInline
+            preload="metadata"
+            aria-label={`Sinal em Libras: ${active.term}${active.context ? ` (${active.context})` : ''}`}
           />
+        ) : (
+          open &&
+          active && (
+            <iframe
+              key={`${active.id}-${replayKey}`}
+              className="video-frame"
+              src={youtubeEmbedUrl(active.videoId, {
+                startSeconds: active.startSeconds,
+                endSeconds: active.endSeconds,
+                autoplay: true,
+              })}
+              title={`Sinal em Libras: ${active.term}${active.context ? ` (${active.context})` : ''}`}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
+          )
         )}
       </div>
 
@@ -210,12 +231,16 @@ export function WordSignDialog({
           )}
           {active && (
             <a
-              href={youtubeWatchUrl(active.videoId, active.startSeconds)}
+              href={
+                isDirectVideo && active.videoUrl
+                  ? active.videoUrl
+                  : youtubeWatchUrl(active.videoId, active.startSeconds)
+              }
               target="_blank"
               rel="noopener noreferrer"
               className="btn"
             >
-              YouTube
+              {isDirectVideo ? 'Abrir vídeo' : 'YouTube'}
               <ExternalLink size={14} aria-hidden="true" />
             </a>
           )}

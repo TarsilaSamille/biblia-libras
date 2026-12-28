@@ -9741,5 +9741,430 @@
     ],
     "videoId": "3HtI3uLC_YU",
     "source": "glossario-tps"
+  },
+  {
+    "id": "comunicar-gloss-5QS8Fx3nvl4",
+    "term": "Gálio",
+    "letter": "G",
+    "matchForms": [
+      "galio"
+    ],
+    "videoId": "5QS8Fx3nvl4",
+    "source": "glossario-tps",
+    "context": "Sinal bíblico · Comunicar"
+  },
+  {
+    "id": "comunicar-gloss-KsEEroZWhIA",
+    "term": "Joabe",
+    "letter": "J",
+    "matchForms": [
+      "joabe"
+    ],
+    "videoId": "KsEEroZWhIA",
+    "source": "glossario-tps",
+    "context": "Sinal bíblico · Comunicar"
+  },
+  {
+    "id": "comunicar-gloss-OAK3BDyKYI4",
+    "term": "Gentil",
+    "letter": "G",
+    "matchForms": [
+      "gentil",
+      "gentios"
+    ],
+    "videoId": "OAK3BDyKYI4",
+    "source": "glossario-tps",
+    "context": "Sinal bíblico · Comunicar"
+  },
+  {
+    "id": "comunicar-gloss-O2ZAKXDr6mg",
+    "term": "Ageu",
+    "letter": "A",
+    "matchForms": [
+      "ageu"
+    ],
+    "videoId": "O2ZAKXDr6mg",
+    "source": "glossario-tps",
+    "context": "Sinal bíblico · Comunicar"
+  },
+  {
+    "id": "comunicar-gloss-p0G6mw4as7Q",
+    "term": "Amalequitas",
+    "letter": "A",
+    "matchForms": [
+      "amalequitas",
+      "amalequita"
+    ],
+    "videoId": "p0G6mw4as7Q",
+    "source": "glossario-tps",
+    "context": "Sinal bíblico · Comunicar"
+  },
+  {
+    "id": "comunicar-gloss-wKWGB6QcnyI",
+    "term": "Amós",
+    "letter": "A",
+    "matchForms": [
+      "amos"
+    ],
+    "videoId": "wKWGB6QcnyI",
+    "source": "glossario-tps",
+    "context": "Sinal bíblico · Comunicar"
+  },
+  {
+    "id": "comunicar-gloss-2vBN560kGpw",
+    "term": "Mefibosete",
+    "letter": "M",
+    "matchForms": [
+      "mefibosete"
+    ],
+    "videoId": "2vBN560kGpw",
+    "source": "glossario-tps",
+    "context": "Sinal bíblico · Comunicar"
+  },
+  {
+    "id": "comunicar-gloss-qHtVp7BTxlE",
+    "term": "Lia",
+    "letter": "L",
+    "matchForms": [
+      "lia"
+    ],
+    "videoId": "qHtVp7BTxlE",
+    "source": "glossario-tps",
+    "context": "Sinal bíblico · Comunicar"
+  },
+  {
+    "id": "comunicar-gloss-9NbKaINZ2Do",
+    "term": "Melquisedeque",
+    "letter": "M",
+    "matchForms": [
+      "melquisedeque"
+    ],
+    "videoId": "9NbKaINZ2Do",
+    "source": "glossario-tps",
+    "context": "Sinal bíblico · Comunicar"
+  },
+  {
+    "id": "comunicar-gloss-xLOOU0OhKQ0",
+    "term": "Tamar",
+    "letter": "T",
+    "matchForms": [
+      "tamar"
+    ],
+    "videoId": "xLOOU0OhKQ0",
+    "source": "glossario-tps",
+    "context": "Sinal bíblico · Comunicar"
+  },
+  {
+    "id": "comunicar-gloss-tAg-fs9PuSI",
+    "term": "Malaquias",
+    "letter": "M",
+    "matchForms": [
+      "malaquias"
+    ],
+    "videoId": "tAg-fs9PuSI",
+    "source": "glossario-tps",
+    "context": "Sinal bíblico · Comunicar"
+  },
+  {
+    "id": "comunicar-gloss-eYM5pd6j45o",
+    "term": "Labão",
+    "letter": "L",
+    "matchForms": [
+      "labao"
+    ],
+    "videoId": "eYM5pd6j45o",
+    "source": "glossario-tps",
+    "context": "Sinal bíblico · Comunicar"
+  },
+  {
+    "id": "comunicar-gloss-36vOZLNvLo8",
+    "term": "Sofonias",
+    "letter": "S",
+    "matchForms": [
+      "sofonias"
+    ],
+    "videoId": "36vOZLNvLo8",
+    "source": "glossario-tps",
+    "context": "Sinal bíblico · Comunicar"
+  },
+  {
+    "id": "comunicar-gloss-nKmrs_lTy98",
+    "term": "Josias",
+    "letter": "J",
+    "matchForms": [
+      "josias"
+    ],
+    "videoId": "nKmrs_lTy98",
+    "source": "glossario-tps",
+    "context": "Sinal bíblico · Comunicar (rei)"
+  },
+  {
+    "id": "comunicar-gloss-0W_TwP2liBM",
+    "term": "Zacarias",
+    "letter": "Z",
+    "matchForms": [
+      "zacarias"
+    ],
+    "videoId": "0W_TwP2liBM",
+    "source": "glossario-tps",
+    "context": "Sinal bíblico · Comunicar (profeta)"
+  },
+  {
+    "id": "comunicar-gloss-s4aQQd4JUaE",
+    "term": "Zípora",
+    "letter": "Z",
+    "matchForms": [
+      "zipora"
+    ],
+    "videoId": "s4aQQd4JUaE",
+    "source": "glossario-tps",
+    "context": "Sinal bíblico · Comunicar"
+  },
+  {
+    "id": "mt7-yt-o0FBG5iL-lw",
+    "term": "Rocha",
+    "letter": "R",
+    "matchForms": [
+      "rocha",
+      "rochas"
+    ],
+    "videoId": "o0FBG5iL-lw",
+    "source": "glossario-tps",
+    "context": "Sinais diários de Libras"
+  },
+  {
+    "id": "mt7-yt-7lVzh5zuNN0",
+    "term": "Estreito",
+    "letter": "E",
+    "matchForms": [
+      "estreito",
+      "estreita",
+      "estreitos",
+      "estreitas"
+    ],
+    "videoId": "7lVzh5zuNN0",
+    "source": "glossario-tps",
+    "context": "Hellen Pereira Lima · Libras Bíblia"
+  },
+  {
+    "id": "mt7-yt-FUwETMhf3ws",
+    "term": "Autoridade",
+    "letter": "A",
+    "matchForms": [
+      "autoridade",
+      "autoridades"
+    ],
+    "videoId": "FUwETMhf3ws",
+    "source": "glossario-tps",
+    "context": "Hellen Pereira Lima · Libras Bíblia"
+  },
+  {
+    "id": "mt7-yt-5ywivfVjTjA",
+    "term": "Fruto",
+    "letter": "F",
+    "matchForms": [
+      "fruto",
+      "frutos",
+      "fruta",
+      "frutas"
+    ],
+    "videoId": "5ywivfVjTjA",
+    "source": "glossario-tps",
+    "context": "Felipe Souza · Libras"
+  },
+  {
+    "id": "mt7-yt-mxlKyn1-9BI",
+    "term": "Tirar",
+    "letter": "T",
+    "matchForms": [
+      "tirar",
+      "tira",
+      "tire",
+      "tirem"
+    ],
+    "videoId": "mxlKyn1-9BI",
+    "source": "glossario-tps",
+    "context": "FCEE · Traduções em LIBRAS"
+  },
+  {
+    "id": "mt7-yt-gF5ybRofy7c",
+    "term": "Hipócrita",
+    "letter": "H",
+    "matchForms": [
+      "hipocrita",
+      "hipocritas",
+      "hipocrisia"
+    ],
+    "videoId": "gF5ybRofy7c",
+    "source": "glossario-tps",
+    "context": "Felipe Souza · Libras"
+  },
+  {
+    "id": "mt7-yt-J5VCCWVM3P0",
+    "term": "Lobo",
+    "letter": "L",
+    "matchForms": [
+      "lobo",
+      "lobos"
+    ],
+    "videoId": "J5VCCWVM3P0",
+    "source": "glossario-tps",
+    "context": "Libras em Tudo · Samara Almeida"
+  },
+  {
+    "id": "mt7-yt-WbJh7uD3F1E",
+    "term": "Ovelha",
+    "letter": "O",
+    "matchForms": [
+      "ovelha",
+      "ovelhas"
+    ],
+    "videoId": "WbJh7uD3F1E",
+    "source": "glossario-tps",
+    "context": "SINALÁRIO · IFRS"
+  },
+  {
+    "id": "libraslab-OADhdjcqIPc",
+    "term": "Olho",
+    "letter": "O",
+    "matchForms": [
+      "olho",
+      "olhos"
+    ],
+    "videoId": "OADhdjcqIPc",
+    "source": "glossario-tps",
+    "context": "LibrasLab · Sinal individual"
+  },
+  {
+    "id": "mt7-yt-YP0u11bkBfc",
+    "term": "Sagrado",
+    "letter": "S",
+    "matchForms": [
+      "sagrado",
+      "sagrada",
+      "sagrados",
+      "sagradas"
+    ],
+    "videoId": "YP0u11bkBfc",
+    "source": "glossario-tps",
+    "context": "Conectar 360 · Sinal individual"
+  },
+  {
+    "id": "mt7-yt-Q--mnOB_EaA",
+    "term": "Você",
+    "letter": "V",
+    "matchForms": [
+      "voce",
+      "voces"
+    ],
+    "videoId": "Q--mnOB_EaA",
+    "source": "glossario-tps",
+    "context": "Wellington G. Palma · Libras"
+  },
+  {
+    "id": "mt7-yt-7iWRZy8fgcA",
+    "term": "Perdição",
+    "letter": "P",
+    "matchForms": [
+      "perdicao"
+    ],
+    "videoId": "7iWRZy8fgcA",
+    "source": "glossario-tps",
+    "context": "Hellen Pereira Lima · Libras Bíblia"
+  },
+  {
+    "id": "mt7-yt-eolDqBBHO7w",
+    "term": "Afastar",
+    "letter": "A",
+    "matchForms": [
+      "afastar",
+      "afaste",
+      "afastem",
+      "afastou"
+    ],
+    "videoId": "eolDqBBHO7w",
+    "source": "glossario-tps",
+    "context": "Sinais diários de Libras"
+  },
+  {
+    "id": "mt7-yt-A-qifeiDhfY",
+    "term": "Deixar",
+    "letter": "D",
+    "matchForms": [
+      "deixar",
+      "deixe",
+      "deixem",
+      "deixou"
+    ],
+    "videoId": "A-qifeiDhfY",
+    "source": "glossario-tps",
+    "context": "Wellington G. Palma · Libras"
+  },
+  {
+    "id": "mt7-yt-Ye2LG4jYwoY",
+    "term": "Lançar",
+    "letter": "L",
+    "matchForms": [
+      "lancar",
+      "lancado",
+      "lancada",
+      "lancou"
+    ],
+    "videoId": "Ye2LG4jYwoY",
+    "source": "glossario-tps",
+    "context": "Sinais diários de Libras"
+  },
+  {
+    "id": "mt7-yt--9NNV-6Iw3k",
+    "term": "Voltar",
+    "letter": "V",
+    "matchForms": [
+      "voltar",
+      "voltou",
+      "voltando",
+      "voltem"
+    ],
+    "videoId": "-9NNV-6Iw3k",
+    "source": "glossario-tps",
+    "context": "Wellington G. Palma · Libras"
+  },
+  {
+    "id": "mt7-yt-nhQhwkPYmAs",
+    "term": "Amplo",
+    "letter": "A",
+    "matchForms": [
+      "amplo",
+      "ampla",
+      "amplos",
+      "amplas"
+    ],
+    "videoId": "nhQhwkPYmAs",
+    "source": "glossario-tps",
+    "context": "Jhennifer Aguiar · Libras"
+  },
+  {
+    "id": "mt7-yt-YCEm2QeTqA8",
+    "term": "Apenas",
+    "letter": "A",
+    "matchForms": [
+      "apenas"
+    ],
+    "videoId": "YCEm2QeTqA8",
+    "source": "glossario-tps",
+    "context": "Sinais diários de Libras"
+  },
+  {
+    "id": "mt7-yt-5iV7PZzbFvk",
+    "term": "Devorar",
+    "letter": "D",
+    "matchForms": [
+      "devorar",
+      "devoradores",
+      "devora",
+      "devorou"
+    ],
+    "videoId": "5iV7PZzbFvk",
+    "source": "glossario-tps",
+    "context": "motivabrasil · Dicionário Libras"
   }
 ]

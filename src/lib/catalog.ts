@@ -1,11 +1,20 @@
 import videosData from '../data/videos.json';
 import glossaryData from '../data/glossary.json';
 import glossaryTermsData from '../data/glossary-terms.json';
+import hellenTermsData from '../data/hellen-biblia-terms.json';
+import felipeTermsData from '../data/felipe-souza-terms.json';
+import signClipsData from '../data/sign-clips.json';
+import signbankTermsData from '../data/signbank-ufsc-terms.json';
+import ufvTermsData from '../data/ufv-capes-terms.json';
 import metaData from '../data/catalog-meta.json';
 import { BIBLE_BOOKS, type BibleBook, type BibleVersionCode } from '../data/books';
 
-export type LibrasSource = 'comunicar' | 'dot';
-export type GlossaryTermSource = 'glossario-tps' | 'clip';
+export type LibrasSource = 'comunicar' | 'dot' | 'sbb';
+export type GlossaryTermSource =
+  | 'glossario-tps'
+  | 'clip'
+  | 'signbank-ufsc'
+  | 'ufv-capes';
 
 export interface VideoEntry {
   source: LibrasSource;
@@ -38,6 +47,7 @@ export interface GlossaryTermEntry {
   letter: string;
   matchForms: string[];
   videoId: string;
+  videoUrl?: string;
   source: GlossaryTermSource;
   context?: string;
   startSeconds?: number;
@@ -91,7 +101,29 @@ export interface YoutubeEmbedOptions {
 
 export const VIDEOS = videosData as VideoEntry[];
 export const GLOSSARY = glossaryData as GlossaryEntry[];
-export const GLOSSARY_TERMS = glossaryTermsData as GlossaryTermEntry[];
+export const TPS_GLOSSARY_TERMS = glossaryTermsData as GlossaryTermEntry[];
+const TPS_VIDEO_IDS = new Set(TPS_GLOSSARY_TERMS.map((t) => t.videoId));
+export const HELLEN_BIBLIA_TERMS = (hellenTermsData as GlossaryTermEntry[]).filter(
+  (t) => !TPS_VIDEO_IDS.has(t.videoId),
+);
+const DEDUP_VIDEO_IDS = new Set([
+  ...TPS_VIDEO_IDS,
+  ...HELLEN_BIBLIA_TERMS.map((t) => t.videoId),
+]);
+export const FELIPE_SOUZA_TERMS = (felipeTermsData as GlossaryTermEntry[]).filter(
+  (t) => !DEDUP_VIDEO_IDS.has(t.videoId),
+);
+export const SIGN_CLIPS = signClipsData as GlossaryTermEntry[];
+export const SIGNBANK_UFSC_TERMS = signbankTermsData as GlossaryTermEntry[];
+export const UFV_CAPES_TERMS = ufvTermsData as GlossaryTermEntry[];
+export const GLOSSARY_TERMS: GlossaryTermEntry[] = [
+  ...TPS_GLOSSARY_TERMS,
+  ...HELLEN_BIBLIA_TERMS,
+  ...FELIPE_SOUZA_TERMS,
+  ...SIGN_CLIPS,
+  ...SIGNBANK_UFSC_TERMS,
+  ...UFV_CAPES_TERMS,
+];
 export const CATALOG_META = metaData as CatalogMeta;
 
 export const VIDEO_COUNT_BY_BOOK: Map<number, number> = (() => {
@@ -106,6 +138,12 @@ export const BOOKS_WITH_VIDEOS: BibleBook[] = BIBLE_BOOKS.filter(
   (b) => (VIDEO_COUNT_BY_BOOK.get(b.id) ?? 0) > 0,
 );
 
+const SOURCE_ORDER: Record<LibrasSource, number> = {
+  dot: 0,
+  sbb: 1,
+  comunicar: 2,
+};
+
 export function getVideosForChapter(
   bookId: number,
   chapter: number,
@@ -116,6 +154,11 @@ export function getVideosForChapter(
       v.bookId === bookId &&
       v.chapter === chapter &&
       (sourceFilter === 'all' || v.source === sourceFilter),
+  ).sort(
+    (a, b) =>
+      SOURCE_ORDER[a.source] - SOURCE_ORDER[b.source] ||
+      a.verseStart - b.verseStart ||
+      a.verseEnd - b.verseEnd,
   );
 }
 
@@ -124,7 +167,7 @@ export function getSourcesForChapter(bookId: number, chapter: number): LibrasSou
   for (const v of VIDEOS) {
     if (v.bookId === bookId && v.chapter === chapter) set.add(v.source);
   }
-  return Array.from(set);
+  return Array.from(set).sort((a, b) => SOURCE_ORDER[a] - SOURCE_ORDER[b]);
 }
 
 export function getChaptersWithVideos(bookId: number): number[] {
@@ -152,9 +195,11 @@ export function findVideoForVerse(
     const exactSource = matches.find((v) => v.source === preferredSource);
     if (exactSource) return exactSource;
   }
-  // Prefer more specific pericope over full-chapter video
+  // Prefer more specific pericope over full-chapter video; break ties with Bíblia TPS / DOT first
   return matches.sort(
-    (a, b) => a.verseEnd - a.verseStart - (b.verseEnd - b.verseStart),
+    (a, b) =>
+      a.verseEnd - a.verseStart - (b.verseEnd - b.verseStart) ||
+      SOURCE_ORDER[a.source] - SOURCE_ORDER[b.source],
   )[0];
 }
 
@@ -237,7 +282,15 @@ export function youtubeEmbedUrl(videoId: string, opts?: YoutubeEmbedOptions): st
     params.set('start', String(Math.max(0, Math.floor(opts.startSeconds))));
   }
   if (opts?.endSeconds !== undefined && Number.isFinite(opts.endSeconds)) {
-    params.set('end', String(Math.max(1, Math.floor(opts.endSeconds))));
+    const start = opts.startSeconds !== undefined && Number.isFinite(opts.startSeconds)
+      ? Math.max(0, Math.floor(opts.startSeconds))
+      : 0;
+    const end = Math.max(1, Math.floor(opts.endSeconds));
+    // Clipes muito curtos (<=5s) costumam cortar no buffering do YouTube;
+    // nesses casos abrimos no `start` sem forçar `end`.
+    if (end - start > 5) {
+      params.set('end', String(end));
+    }
   }
   if (opts?.autoplay) {
     params.set('autoplay', '1');
@@ -258,5 +311,7 @@ export function youtubeThumbUrl(videoId: string): string {
 }
 
 export function sourceDisplayName(source: LibrasSource): string {
-  return source === 'comunicar' ? 'Comunicar' : 'Bíblia TPS / DOT';
+  if (source === 'comunicar') return 'Comunicar';
+  if (source === 'sbb') return 'SBB (A Bíblia em Libras)';
+  return 'Bíblia TPS / DOT';
 }

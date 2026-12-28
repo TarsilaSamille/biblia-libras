@@ -352,15 +352,6 @@ export function ReaderPage() {
               >
                 Todas ({getVideosForChapter(bookId, chapter, 'all').length})
               </button>
-              {availableSources.includes('comunicar') && (
-                <button
-                  type="button"
-                  aria-pressed={effectiveSource === 'comunicar'}
-                  onClick={() => setSourceFilter('comunicar')}
-                >
-                  Comunicar ({getVideosForChapter(bookId, chapter, 'comunicar').length})
-                </button>
-              )}
               {availableSources.includes('dot') && (
                 <button
                   type="button"
@@ -368,6 +359,24 @@ export function ReaderPage() {
                   onClick={() => setSourceFilter('dot')}
                 >
                   Bíblia TPS / DOT ({getVideosForChapter(bookId, chapter, 'dot').length})
+                </button>
+              )}
+              {availableSources.includes('sbb') && (
+                <button
+                  type="button"
+                  aria-pressed={effectiveSource === 'sbb'}
+                  onClick={() => setSourceFilter('sbb')}
+                >
+                  SBB ({getVideosForChapter(bookId, chapter, 'sbb').length})
+                </button>
+              )}
+              {availableSources.includes('comunicar') && (
+                <button
+                  type="button"
+                  aria-pressed={effectiveSource === 'comunicar'}
+                  onClick={() => setSourceFilter('comunicar')}
+                >
+                  Comunicar ({getVideosForChapter(bookId, chapter, 'comunicar').length})
                 </button>
               )}
             </div>
@@ -474,14 +483,22 @@ export function ReaderPage() {
                           >
                             <span
                               className={
-                                v.source === 'comunicar' ? 'comunicar-pip' : 'dot-pip'
+                                v.source === 'comunicar'
+                                  ? 'comunicar-pip'
+                                  : v.source === 'sbb'
+                                    ? 'sbb-pip'
+                                    : 'dot-pip'
                               }
                               aria-hidden="true"
                             />
                             {v.label}
                             {effectiveSource === 'all' && availableSources.length > 1 && (
                               <span style={{ opacity: 0.78, fontSize: '0.6875rem' }}>
-                                {v.source === 'comunicar' ? 'Com.' : 'TPS'}
+                                {v.source === 'comunicar'
+                                  ? 'Com.'
+                                  : v.source === 'sbb'
+                                    ? 'SBB'
+                                    : 'TPS'}
                               </span>
                             )}
                           </button>
