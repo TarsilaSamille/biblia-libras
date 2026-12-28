@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var s = localStorage.getItem('color-scheme');
+        if (s === 'light' || s === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = s;
+        }
+      } catch (e) {}
+    </script>
+    <title>Scriptorium Libras — Bíblia em Libras</title>
+    <meta
+      name="description"
+      content="Leia a Bíblia acompanhada de vídeos em Libras (Bíblia em Libras Comunicar e Bíblia TPS / DOT Brasil), glossário de sinais e tradução automática via VLibras."
+    />
+    <meta property="og:title" content="Scriptorium Libras — Bíblia em Libras" />
+    <meta
+      property="og:description"
+      content="Texto bíblico em português lado a lado com vídeos em Língua Brasileira de Sinais, todo o Novo Testamento e livros do Antigo Testamento."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://libras.scriptorium.fun/" />
+    <meta name="theme-color" content="#1c2d44" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <!-- VLibras oficial Gov.br (inicializado com segurança em src/lib/vlibras.ts) -->
+    <div vw="true" class="enabled" id="vlibras-root">
+      <div vw-access-button="true" class="active"></div>
+      <div vw-plugin-wrapper="true">
+        <div class="vw-plugin-top-wrapper"></div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

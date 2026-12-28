@@ -1,0 +1,226 @@
+import { useEffect, useRef, useState } from 'react';
+import { Clock, ExternalLink, RotateCcw, X } from 'lucide-react';
+import {
+  formatTimestamp,
+  youtubeEmbedUrl,
+  youtubeWatchUrl,
+  type GlossaryTermEntry,
+} from '../lib/catalog';
+
+interface WordSignDialogProps {
+  open: boolean;
+  clickedWord: string;
+  entries: GlossaryTermEntry[];
+  onClose: () => void;
+}
+
+/**
+ * Modal nativo <dialog> para exibir um sinal isolado em Libras (ou recorte start/end)
+ * ao clicar em uma palavra destacada no texto ou no glossário A–Z.
+ */
+export function WordSignDialog({
+  open,
+  clickedWord,
+  entries,
+  onClose,
+}: WordSignDialogProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [replayKey, setReplayKey] = useState(0);
+  const titleId = 'word-sign-dialog-title';
+
+  useEffect(() => {
+    setSelectedIndex(0);
+    setReplayKey(0);
+  }, [clickedWord, entries]);
+
+  const active = entries[selectedIndex] ?? entries[0] ?? null;
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (open && active) {
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [open, active]);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    const handleClose = () => {
+      dialog.returnValue = '';
+      onClose();
+    };
+    dialog.addEventListener('close', handleClose);
+
+    // Fallback de clique fora (light dismiss) para navegadores sem suporte a closedby
+    let removeFallback: (() => void) | undefined;
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      let pressedOutside = false;
+      const isOutside = (e: PointerEvent) => {
+        const r = dialog.getBoundingClientRect();
+        return (
+          e.clientX < r.left ||
+          e.clientX > r.right ||
+          e.clientY < r.top ||
+          e.clientY > r.bottom
+        );
+      };
+      const onDown = (e: PointerEvent) => {
+        pressedOutside = isOutside(e);
+      };
+      const onUp = (e: PointerEvent) => {
+        if (pressedOutside && isOutside(e)) {
+          dialog.close();
+        }
+        pressedOutside = false;
+      };
+      dialog.addEventListener('pointerdown', onDown);
+      dialog.addEventListener('pointerup', onUp);
+      removeFallback = () => {
+        dialog.removeEventListener('pointerdown', onDown);
+        dialog.removeEventListener('pointerup', onUp);
+      };
+    }
+
+    return () => {
+      dialog.removeEventListener('close', handleClose);
+      removeFallback?.();
+    };
+  }, [onClose]);
+
+  const hasClipRange =
+    active !== null &&
+    (active.startSeconds !== undefined || active.endSeconds !== undefined);
+
+  const timeLabel = (() => {
+    if (!active || !hasClipRange) return null;
+    if (active.startSeconds !== undefined && active.endSeconds !== undefined) {
+      return `${formatTimestamp(active.startSeconds)} – ${formatTimestamp(active.endSeconds)}`;
+    }
+    if (active.startSeconds !== undefined) {
+      return `a partir de ${formatTimestamp(active.startSeconds)}`;
+    }
+    return null;
+  })();
+
+  const sourceLabel =
+    active?.source === 'clip'
+      ? 'Recorte de vídeo em Libras'
+      : 'Glossário em Libras · Bíblia TPS / Kophós';
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="video-dialog"
+      aria-labelledby={titleId}
+      {...({ closedby: 'any' } as Record<string, string>)}
+    >
+      <div className="dialog-head">
+        <div>
+          <h1 id={titleId} className="dialog-title">
+            {active?.term ?? clickedWord}
+          </h1>
+          {(active?.context || timeLabel) && (
+            <div className="dialog-subtitle-row">
+              {active?.context && <span>{active.context}</span>}
+              {timeLabel && (
+                <span className="clip-time-badge">
+                  <Clock size={12} aria-hidden="true" />
+                  {timeLabel}
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={() => dialogRef.current?.close()}
+          aria-label="Fechar sinal"
+          autoFocus
+        >
+          <X size={16} aria-hidden="true" />
+        </button>
+      </div>
+
+      {entries.length > 1 && (
+        <div
+          className="word-variants-bar"
+          role="group"
+          aria-label="Variantes deste sinal"
+        >
+          {entries.map((entry, idx) => (
+            <button
+              key={entry.id}
+              type="button"
+              className="chip-btn"
+              aria-pressed={idx === selectedIndex}
+              onClick={() => {
+                setSelectedIndex(idx);
+                setReplayKey((k) => k + 1);
+              }}
+            >
+              {entry.term}
+              {entry.context ? ` · ${entry.context}` : ''}
+              {entry.startSeconds !== undefined
+                ? ` (${formatTimestamp(entry.startSeconds)})`
+                : ''}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div className="video-frame-wrap">
+        {open && active && (
+          <iframe
+            key={`${active.id}-${replayKey}`}
+            className="video-frame"
+            src={youtubeEmbedUrl(active.videoId, {
+              startSeconds: active.startSeconds,
+              endSeconds: active.endSeconds,
+              autoplay: true,
+            })}
+            title={`Sinal em Libras: ${active.term}${active.context ? ` (${active.context})` : ''}`}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen
+            referrerPolicy="strict-origin-when-cross-origin"
+          />
+        )}
+      </div>
+
+      <div className="dialog-foot">
+        <span>{sourceLabel}</span>
+        <div className="btn-group">
+          {hasClipRange && (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setReplayKey((k) => k + 1)}
+            >
+              <RotateCcw size={14} aria-hidden="true" />
+              Repetir sinal
+            </button>
+          )}
+          {active && (
+            <a
+              href={youtubeWatchUrl(active.videoId, active.startSeconds)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn"
+            >
+              YouTube
+              <ExternalLink size={14} aria-hidden="true" />
+            </a>
+          )}
+        </div>
+      </div>
+    </dialog>
+  );
+}

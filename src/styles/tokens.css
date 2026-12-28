@@ -1,0 +1,63 @@
+/* Design tokens espelhando o sistema visual do Scriptorium.
+   Suporte nativo a claro/escuro via color-scheme + light-dark(),
+   com override controlado por <meta name="color-scheme">. */
+
+:root {
+  color-scheme: light dark;
+
+  --font-brand: 'Cinzel', Georgia, serif;
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Cores — claro / escuro */
+  --sk-page: light-dark(#ffffff, #080d18);
+  --sk-card: light-dark(#ffffff, #141d2e);
+  --sk-card-muted: light-dark(#f7f8fa, #1c2739);
+  --sk-card-hover: light-dark(#f1f5f9, #24314a);
+  --sk-chip: light-dark(#f1f5f9, #24314a);
+
+  --sk-text: light-dark(#122033, #e6ecf5);
+  --sk-text-2: light-dark(#4a5a70, #9aa8bd);
+  --sk-text-3: light-dark(#5b6b80, #8b9ab0);
+
+  --sk-border: light-dark(#7d8ba1, #7488a8);
+  --sk-border-strong: light-dark(#5b6b80, #9aa8bd);
+  --sk-divider: light-dark(#e2e8f0, #26324a);
+
+  /* Comunicar (azul-marinho Scriptorium) */
+  --sk-action: light-dark(#1c2d44, #2f5f9e);
+  --sk-action-hover: light-dark(#2a4365, #3b73bd);
+  --sk-action-text: light-dark(#1c2d44, #93b9ea);
+  --sk-action-soft: light-dark(#eef3f9, #1b2d48);
+  --sk-on-action: #ffffff;
+
+  /* Bíblia TPS / DOT (dourado quente Scriptorium) */
+  --sk-reward: light-dark(#9a6b22, #c08c2e);
+  --sk-reward-text: light-dark(#805717, #e6b862);
+  --sk-reward-soft: light-dark(#fcf6e8, #2c2312);
+  --sk-on-reward: #ffffff;
+
+  --sk-hl: light-dark(#dbeafe, #1b3a63);
+  --sk-hl-border: light-dark(#1c2d44, #93b9ea);
+  --sk-warn-soft: light-dark(#fffbeb, #2e230d);
+  --sk-warn-text: light-dark(#92400e, #fcd34d);
+  --sk-success-soft: light-dark(#dcfce7, rgba(22, 101, 52, 0.35));
+  --sk-success-text: light-dark(#166534, #86efac);
+
+  --sk-backdrop: rgba(8, 13, 24, 0.68);
+  --sk-radius: 2px;
+  --sk-header-h: 56px;
+
+  /* Tipografia responsiva (max <= 2.5x min para respeitar WCAG 1.4.4) */
+  --text-brand: clamp(1rem, 0.85rem + 0.6vw, 1.25rem);
+  --text-chapter-title: clamp(1.375rem, 1.1rem + 1vw, 2rem);
+  --text-scripture: 1.0625rem;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='dark']) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='light']) {
+  color-scheme: light;
+}

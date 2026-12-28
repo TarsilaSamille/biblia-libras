@@ -1,0 +1,38 @@
+{
+  "updatedAt": "2026-12-28T16:41:26.583694+00:00",
+  "totalVideos": 981,
+  "totalBooks": 30,
+  "ntBooksCovered": 27,
+  "otBooksCovered": 3,
+  "glossaryVideos": 19,
+  "glossaryTerms": 960,
+  "glossaryClips": 0,
+  "glossaryTermsInvalidDropped": 0,
+  "sources": {
+    "comunicar": {
+      "name": "Bíblia em Libras Comunicar",
+      "videos": 683,
+      "uniqueVideoIds": 669,
+      "books": 27,
+      "sheetInvalidDropped": 0,
+      "extraAddedFromRss": 11
+    },
+    "dot": {
+      "name": "Bíblia TPS / DOT Brasil",
+      "videos": 298,
+      "uniqueVideoIds": 298,
+      "books": 7,
+      "sheetPrivateOrInvalidDropped": 172,
+      "sheetDroppedByBook": {
+        "jo": 172
+      },
+      "extraAddedFromRss": 199
+    }
+  },
+  "rssInvalidDropped": 0,
+  "notes": [
+    "Glossário individual integrado do canal oficial @Glossarioemlibras (Bíblia TPS / Kophós).",
+    "Planilha de glossário palavra a palavra de 2021 retornou HTTP 410 Gone.",
+    "ID hPcWNaHDMK1 (Colossenses 1:15-29) corrigido para hPcWNaHDMK0."
+  ]
+}
