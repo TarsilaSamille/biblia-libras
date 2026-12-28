@@ -1,6 +1,7 @@
-import { Download, Moon, Sun, ExternalLink } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ChevronDown, Download, Moon, Sun, ExternalLink } from 'lucide-react';
 
-export type AppRoute = '/' | '/glossario' | '/curso' | '/sobre';
+export type AppRoute = '/' | '/glossario' | '/curso' | '/infantil' | '/sobre';
 
 interface HeaderProps {
   route: AppRoute;
@@ -21,9 +22,33 @@ export function Header({
   canInstall = false,
   onInstall,
 }: HeaderProps) {
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const isToolsRoute =
+    route === '/glossario' || route === '/curso' || route === '/infantil';
+
+  useEffect(() => {
+    if (!toolsOpen) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setToolsOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setToolsOpen(false);
+    };
+    document.addEventListener('mousedown', onDocClick);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onDocClick);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [toolsOpen]);
+
   const go = (e: React.MouseEvent<HTMLAnchorElement>, target: AppRoute) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
+    setToolsOpen(false);
     onNavigate(target);
   };
 
@@ -50,22 +75,57 @@ export function Header({
           >
             Leitura
           </a>
-          <a
-            href="/glossario"
-            className="nav-link"
-            aria-current={route === '/glossario' ? 'page' : undefined}
-            onClick={(e) => go(e, '/glossario')}
-          >
-            Glossário
-          </a>
-          <a
-            href="/curso"
-            className="nav-link"
-            aria-current={route === '/curso' ? 'page' : undefined}
-            onClick={(e) => go(e, '/curso')}
-          >
-            Curso
-          </a>
+          <div className="nav-dropdown" ref={dropdownRef}>
+            <button
+              type="button"
+              className="nav-link nav-dropdown-trigger"
+              aria-expanded={toolsOpen}
+              aria-haspopup="menu"
+              data-active={isToolsRoute ? 'true' : undefined}
+              onClick={() => setToolsOpen((open) => !open)}
+            >
+              Ferramentas
+              <ChevronDown
+                size={13}
+                aria-hidden="true"
+                className={toolsOpen ? 'is-open' : undefined}
+              />
+            </button>
+            {toolsOpen && (
+              <div className="nav-dropdown-menu" role="menu" aria-label="Ferramentas">
+                <a
+                  href="/glossario"
+                  role="menuitem"
+                  className="nav-dropdown-item"
+                  aria-current={route === '/glossario' ? 'page' : undefined}
+                  onClick={(e) => go(e, '/glossario')}
+                >
+                  <strong>Glossário</strong>
+                  <span>Sinais A–Z e por capítulo</span>
+                </a>
+                <a
+                  href="/curso"
+                  role="menuitem"
+                  className="nav-dropdown-item"
+                  aria-current={route === '/curso' ? 'page' : undefined}
+                  onClick={(e) => go(e, '/curso')}
+                >
+                  <strong>Curso de Libras</strong>
+                  <span>Trilha guiada com progresso local</span>
+                </a>
+                <a
+                  href="/infantil"
+                  role="menuitem"
+                  className="nav-dropdown-item"
+                  aria-current={route === '/infantil' ? 'page' : undefined}
+                  onClick={(e) => go(e, '/infantil')}
+                >
+                  <strong>Desenhos e Músicas</strong>
+                  <span>Min e as Mãozinhas · 3 Palavrinhas</span>
+                </a>
+              </div>
+            )}
+          </div>
           <a
             href="/sobre"
             className="nav-link"

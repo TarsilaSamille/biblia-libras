@@ -256,6 +256,12 @@ export function AboutPage() {
               .
             </li>
             <li>
+              <strong>Min e as Mãozinhas</strong> (desenho infantil criado em Libras) e{' '}
+              <strong>3 Palavrinhas em Libras</strong> (clipes musicais cristãos infantis)
+              — exibidos via embed oficial do YouTube na seção{' '}
+              <strong>Ferramentas → Desenhos e Músicas</strong>.
+            </li>
+            <li>
               <strong>VLibras (Gov.br)</strong>: widget oficial para apoio nos capítulos
               que ainda não têm tradução humana catalogada —{' '}
               <a

@@ -4,6 +4,7 @@ import { Footer } from './components/Footer';
 import { ReaderPage } from './pages/ReaderPage';
 import { GlossaryPage } from './pages/GlossaryPage';
 import { CoursePage } from './pages/CoursePage';
+import { KidsPage } from './pages/KidsPage';
 import { AboutPage } from './pages/AboutPage';
 import { listenSchemeStorage, toggleColorScheme } from './lib/theme';
 import { loadVLibras } from './lib/vlibras';
@@ -16,6 +17,13 @@ interface BeforeInstallPromptEvent extends Event {
 function normalizeRoute(pathname: string): AppRoute {
   if (pathname.startsWith('/glossario')) return '/glossario';
   if (pathname.startsWith('/curso')) return '/curso';
+  if (
+    pathname.startsWith('/infantil') ||
+    pathname.startsWith('/desenhos') ||
+    pathname.startsWith('/musicas')
+  ) {
+    return '/infantil';
+  }
   if (pathname.startsWith('/sobre') || pathname.startsWith('/about')) return '/sobre';
   return '/';
 }
@@ -123,6 +131,7 @@ export function App() {
         {route === '/' && <ReaderPage />}
         {route === '/glossario' && <GlossaryPage />}
         {route === '/curso' && <CoursePage />}
+        {route === '/infantil' && <KidsPage />}
         {route === '/sobre' && <AboutPage />}
       </main>
 
