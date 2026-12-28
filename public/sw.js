@@ -1,8 +1,8 @@
-const CACHE_NAME = 'scriptorium-libras-v1';
+const CACHE_NAME = 'scriptorium-libras-v2';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(['/', '/favicon.svg', '/manifest.webmanifest'])).catch(() => undefined),
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(['/', '/favicon.png', '/brand-light.png', '/brand-dark.png', '/icon-192.png', '/manifest.webmanifest'])).catch(() => undefined),
   );
   self.skipWaiting();
 });

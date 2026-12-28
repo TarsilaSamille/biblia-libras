@@ -194,6 +194,35 @@ select:focus-visible {
 }
 
 /* Visibilidade sem JS do ícone do toggle de tema (seguindo dark-mode-toggle) */
+.brand-mark-dark {
+  display: none;
+}
+.brand-mark-light {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  .brand-mark-dark {
+    display: block;
+  }
+  .brand-mark-light {
+    display: none;
+  }
+}
+
+:root:has(> head > meta[name='color-scheme'][content='dark']) .brand-mark-dark {
+  display: block;
+}
+:root:has(> head > meta[name='color-scheme'][content='dark']) .brand-mark-light {
+  display: none;
+}
+:root:has(> head > meta[name='color-scheme'][content='light']) .brand-mark-dark {
+  display: none;
+}
+:root:has(> head > meta[name='color-scheme'][content='light']) .brand-mark-light {
+  display: block;
+}
+
 .theme-toggle .icon-sun {
   display: none;
 }
