@@ -1,0 +1,93 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Header, type AppRoute } from './components/Header';
+import { Footer } from './components/Footer';
+import { ReaderPage } from './pages/ReaderPage';
+import { GlossaryPage } from './pages/GlossaryPage';
+import { AboutPage } from './pages/AboutPage';
+import { listenSchemeStorage, toggleColorScheme } from './lib/theme';
+import { loadVLibras } from './lib/vlibras';
+
+function normalizeRoute(pathname: string): AppRoute {
+  if (pathname.startsWith('/glossario')) return '/glossario';
+  if (pathname.startsWith('/sobre') || pathname.startsWith('/about')) return '/sobre';
+  return '/';
+}
+
+export function App() {
+  const [route, setRoute] = useState<AppRoute>(() =>
+    normalizeRoute(window.location.pathname),
+  );
+  const [fontScale, setFontScale] = useState<number>(() => {
+    try {
+      const saved = Number(localStorage.getItem('scriptorium-libras-font-scale'));
+      if (saved >= 0.85 && saved <= 1.5) return saved;
+    } catch {
+      // ignore storage errors
+    }
+    return 1;
+  });
+  const [, setThemeTick] = useState(0);
+
+  useEffect(() => {
+    const onPop = () => setRoute(normalizeRoute(window.location.pathname));
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  useEffect(() => {
+    return listenSchemeStorage(() => setThemeTick((t) => t + 1));
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.style.setProperty(
+      '--text-scripture',
+      `${(1.0625 * fontScale).toFixed(4)}rem`,
+    );
+    try {
+      localStorage.setItem('scriptorium-libras-font-scale', String(fontScale));
+    } catch {
+      // ignore storage errors
+    }
+  }, [fontScale]);
+
+  // Carrega VLibras oficial sem bloquear render inicial
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void loadVLibras();
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const handleNavigate = useCallback((target: AppRoute) => {
+    if (normalizeRoute(window.location.pathname) !== target) {
+      window.history.pushState(null, '', target);
+    }
+    setRoute(target);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const handleToggleTheme = useCallback(() => {
+    toggleColorScheme();
+    setThemeTick((t) => t + 1);
+  }, []);
+
+  return (
+    <>
+      <Header
+        route={route}
+        onNavigate={handleNavigate}
+        onToggleTheme={handleToggleTheme}
+        onFontDecrease={() => setFontScale((s) => Math.max(0.85, Number((s - 0.1).toFixed(2))))}
+        onFontIncrease={() => setFontScale((s) => Math.min(1.5, Number((s + 0.1).toFixed(2))))}
+      />
+
+      <main className="main">
+        {route === '/' && <ReaderPage />}
+        {route === '/glossario' && <GlossaryPage />}
+        {route === '/sobre' && <AboutPage />}
+      </main>
+
+      <Footer />
+    </>
+  );
+}
