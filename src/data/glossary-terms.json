@@ -10269,5 +10269,100 @@
     "videoId": "lDOR-cnhfQc",
     "source": "glossario-tps",
     "context": "Pedro Paulo · Libras"
+  },
+  {
+    "id": "global-yt-sipAxeCi1ys",
+    "term": "Trigo",
+    "letter": "T",
+    "matchForms": [
+      "trigo",
+      "trigos"
+    ],
+    "videoId": "sipAxeCi1ys",
+    "source": "glossario-tps",
+    "context": "SCL · Sinais Católicos em Libras"
+  },
+  {
+    "id": "global-yt-bMM_TdUnyCM",
+    "term": "Semente",
+    "letter": "S",
+    "matchForms": [
+      "semente",
+      "sementes"
+    ],
+    "videoId": "bMM_TdUnyCM",
+    "source": "glossario-tps",
+    "context": "Glossário Agroecologia · Libras"
+  },
+  {
+    "id": "global-yt-eGiJoKZkFWA",
+    "term": "Mistério",
+    "letter": "M",
+    "matchForms": [
+      "misterio",
+      "misterios"
+    ],
+    "videoId": "eGiJoKZkFWA",
+    "source": "glossario-tps",
+    "context": "SCL · Sinais Católicos em Libras"
+  },
+  {
+    "id": "global-yt-Of7kOcLaGho",
+    "term": "Prata",
+    "letter": "P",
+    "matchForms": [
+      "prata"
+    ],
+    "videoId": "Of7kOcLaGho",
+    "source": "glossario-tps",
+    "context": "Bora Libras · Sinal individual"
+  },
+  {
+    "id": "global-yt-Kp3QlQi_b7U",
+    "term": "Exército",
+    "letter": "E",
+    "matchForms": [
+      "exercito",
+      "exercitos"
+    ],
+    "videoId": "Kp3QlQi_b7U",
+    "source": "glossario-tps",
+    "context": "Rebeca Pereira · Libras"
+  },
+  {
+    "id": "global-yt-zRuUGj8ILnA",
+    "term": "Visão",
+    "letter": "V",
+    "matchForms": [
+      "visao",
+      "visoes"
+    ],
+    "videoId": "zRuUGj8ILnA",
+    "source": "glossario-tps",
+    "context": "Vera Lúcia · Libras"
+  },
+  {
+    "id": "global-yt-_G7XMj14cZw",
+    "term": "Face",
+    "letter": "F",
+    "matchForms": [
+      "face",
+      "faces"
+    ],
+    "videoId": "_G7XMj14cZw",
+    "source": "glossario-tps",
+    "context": "Tarso TILSP · Libras"
+  },
+  {
+    "id": "global-yt-vOrWO5NDhgw",
+    "term": "Ramo",
+    "letter": "R",
+    "matchForms": [
+      "ramo",
+      "ramos"
+    ],
+    "videoId": "vOrWO5NDhgw",
+    "source": "glossario-tps",
+    "context": "SCL · Sinais Católicos em Libras"
   }
 ]

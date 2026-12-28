@@ -155,10 +155,21 @@ export function segmentVerseText(
         }
       }
 
-      // Para palavra única sem match exato, tenta plural, conjugação verbal e sinônimos curados
+      // Para palavra única sem match exato, tenta primeiro remover ênclise hifenizada
+      // (ex.: "disse-lhe" -> "disse", "levantou-se" -> "levantou", "aproximaram-se" -> "aproximaram")
+      // e depois plural, conjugação verbal e sinônimos curados
       // (nunca aciona entradas caseSensitive, preservando nomes próprios como Sem/Sete).
       if (len === 1) {
-        const derivedForms = portugueseLookupCandidates(startTok.norm);
+        const baseForm = startTok.norm.replace(
+          /-(?:me|te|se|lhe|lhes|nos|vos|o|a|os|as|lo|la|los|las|no|na)$/,
+          '',
+        );
+        const derivedForms: string[] = [];
+        if (baseForm !== startTok.norm && baseForm.length >= 2) {
+          derivedForms.push(baseForm);
+          derivedForms.push(...portugueseLookupCandidates(baseForm));
+        }
+        derivedForms.push(...portugueseLookupCandidates(startTok.norm));
         const derivedHits: GlossaryTermEntry[] = [];
         const seenIds = new Set<string>();
         for (const df of derivedForms) {
