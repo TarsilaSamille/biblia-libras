@@ -4011,6 +4011,19 @@ const SYNONYMS: Record<string, string[]> = {
   sequer: ['nem'],
   buraco: ['furo'],
   buracos: ['furo'],
+  // termos bíblicos raros -> conceito base
+  tataraneto: ['bisneto', 'neto'],
+  tataranetos: ['bisneto', 'neto'],
+  sarca: ['arvore', 'fogo'],
+  jaspe: ['pedra'],
+  eloi: ['deus'],
+  purim: ['festa'],
+  adar: ['mes'],
+  quisleu: ['mes'],
+  nisa: ['mes'],
+  elul: ['mes'],
+  artaxerxes: ['rei'],
+  'trans-eufrates': ['rio'],
 };
 
 const REGULAR_VERB_SUFFIXES: ReadonlyArray<[string, string[]]> = [
