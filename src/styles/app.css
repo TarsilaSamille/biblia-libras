@@ -1260,19 +1260,42 @@ dialog.video-dialog::backdrop {
   }
   .controls-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 10px;
+    grid-template-columns: minmax(0, 1.4fr) auto minmax(0, 0.85fr);
+    align-items: end;
+    gap: 6px;
   }
   .field-book {
-    grid-column: 1 / -1;
-    max-width: none;
-  }
-  .field-version {
     grid-column: 1;
-    width: 100%;
+    max-width: none;
+    min-width: 0;
   }
   .field-chapter {
     grid-column: 2;
+  }
+  .field-version {
+    grid-column: 3;
+    width: 100%;
+    min-width: 0;
+  }
+  .controls-row .select-input {
+    font-size: 0.8125rem;
+    padding-left: 8px;
+    padding-right: 22px;
+    background-position: right 6px center;
+  }
+  .controls-row .chapter-stepper {
+    gap: 3px;
+  }
+  .controls-row .chapter-stepper .icon-btn {
+    min-width: 28px;
+    width: 28px;
+    padding: 0;
+  }
+  .controls-row .chapter-stepper .select-input {
+    min-width: 48px;
+    padding-left: 6px;
+    padding-right: 18px;
+    background-position: right 4px center;
   }
   .scripture-panel {
     padding: 14px;
