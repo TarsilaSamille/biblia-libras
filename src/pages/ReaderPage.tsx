@@ -5,7 +5,6 @@ import {
   ExternalLink,
   BookOpen,
   PlayCircle,
-  Accessibility,
   Hand,
 } from 'lucide-react';
 import {
@@ -34,7 +33,6 @@ import {
   type VideoEntry,
 } from '../lib/catalog';
 import { countChapterGlossaryMatches, segmentVerseText } from '../lib/glossaryMatcher';
-import { activateVLibras } from '../lib/vlibras';
 import { VideoDialog } from '../components/VideoDialog';
 import { WordSignDialog } from '../components/WordSignDialog';
 
@@ -79,7 +77,6 @@ export function ReaderPage() {
     word: string;
     entries: GlossaryTermEntry[];
   } | null>(null);
-  const [vlibrasStatus, setVlibrasStatus] = useState<'idle' | 'loading' | 'ok' | 'err'>('idle');
 
   const currentBook = BOOK_BY_ID.get(bookId) ?? BIBLE_BOOKS[39];
   const selectableBooks = onlyWithVideos ? BOOKS_WITH_VIDEOS : BIBLE_BOOKS;
@@ -186,12 +183,6 @@ export function ReaderPage() {
     if (checked && !VIDEO_COUNT_BY_BOOK.has(bookId) && BOOKS_WITH_VIDEOS.length > 0) {
       handleBookChange(BOOKS_WITH_VIDEOS[0].id);
     }
-  };
-
-  const handleActivateVLibras = async () => {
-    setVlibrasStatus('loading');
-    const ok = await activateVLibras();
-    setVlibrasStatus(ok ? 'ok' : 'err');
   };
 
   const displayedVerses = useMemo(() => {
@@ -533,23 +524,10 @@ export function ReaderPage() {
                 <BookOpen size={28} aria-hidden="true" color="var(--sk-text-3)" />
                 <h2>Sem vídeo em Libras indexado para {currentBook.name} {chapter}</h2>
                 <p>
-                  Ainda não há tradução humana catalogada para este capítulo. Você pode
-                  ler o texto completo ao lado e ativar o tradutor automático{' '}
-                  <strong>VLibras</strong>.
+                  Ainda não há vídeo catalogado para este capítulo. Você pode ler o texto
+                  completo ao lado e tocar nas palavras sublinhadas para consultar os
+                  sinais individuais no glossário.
                 </p>
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={handleActivateVLibras}
-                  disabled={vlibrasStatus === 'loading'}
-                >
-                  <Accessibility size={16} aria-hidden="true" />
-                  {vlibrasStatus === 'loading'
-                    ? 'Abrindo VLibras…'
-                    : vlibrasStatus === 'err'
-                      ? 'VLibras indisponível offline'
-                      : 'Ativar VLibras'}
-                </button>
               </div>
             )}
           </div>
@@ -700,19 +678,6 @@ export function ReaderPage() {
                   </p>
                 );
               })}
-            </div>
-          )}
-
-          {!activeVideo && chapterVideos.length === 0 && (
-            <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid var(--sk-divider)' }}>
-              <button
-                type="button"
-                className="btn"
-                onClick={handleActivateVLibras}
-              >
-                <Accessibility size={15} aria-hidden="true" />
-                Traduzir texto com VLibras
-              </button>
             </div>
           )}
         </section>

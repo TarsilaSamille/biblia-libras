@@ -1868,11 +1868,6 @@ dialog.video-dialog::backdrop {
   .footer {
     padding-bottom: calc(74px + env(safe-area-inset-bottom));
   }
-
-  /* Mantém o botão flutuante do VLibras acima da barra de navegação inferior */
-  [vw-access-button] {
-    bottom: calc(72px + env(safe-area-inset-bottom)) !important;
-  }
 }
 
 /* ---- Desktop shell & sidebar ---- */

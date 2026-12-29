@@ -260,18 +260,6 @@ export function AboutPage() {
               — exibidos via embed oficial do YouTube na seção{' '}
               <strong>Ferramentas → Desenhos e Músicas</strong>.
             </li>
-            <li>
-              <strong>VLibras (Gov.br)</strong>: widget oficial para apoio nos capítulos
-              que ainda não têm tradução humana catalogada —{' '}
-              <a
-                href="https://www.gov.br/governodigital/pt-br/acessibilidade-e-usuario/vlibras"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                saiba mais
-              </a>
-              .
-            </li>
           </ul>
         </article>
 

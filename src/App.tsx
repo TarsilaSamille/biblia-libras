@@ -11,7 +11,6 @@ import { CoursePage } from './pages/CoursePage';
 import { KidsPage } from './pages/KidsPage';
 import { AboutPage } from './pages/AboutPage';
 import { listenSchemeStorage, toggleColorScheme } from './lib/theme';
-import { loadVLibras } from './lib/vlibras';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -114,14 +113,6 @@ export function App() {
       // ignore storage errors
     }
   }, [fontScale]);
-
-  // Carrega VLibras oficial sem bloquear render inicial
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      void loadVLibras();
-    }, 1500);
-    return () => window.clearTimeout(timer);
-  }, []);
 
   const handleNavigate = useCallback((target: AppRoute) => {
     if (normalizeRoute(window.location.pathname) !== target) {
