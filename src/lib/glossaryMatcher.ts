@@ -160,6 +160,35 @@ export function segmentVerseText(
       // e depois plural, conjugação verbal e sinônimos curados
       // (nunca aciona entradas caseSensitive, preservando nomes próprios como Sem/Sete).
       if (len === 1) {
+        // Formas acentuadas que colidem com preposições/conjunções sem acento
+        // (ex.: "dá"/"dê" -> "dar", nunca "da"/"de").
+        const rawLower = text.slice(startTok.start, startTok.end).toLowerCase();
+        const ACCENTED_LEMMA_MAP: Record<string, string[]> = {
+          'dá': ['dar'],
+          'dê': ['dar'],
+          'pôde': ['poder'],
+          'têm': ['ter'],
+          'vêm': ['vir'],
+        };
+        const accentedTargets = ACCENTED_LEMMA_MAP[rawLower];
+        if (accentedTargets) {
+          const hits: GlossaryTermEntry[] = [];
+          const seenIds = new Set<string>();
+          for (const target of accentedTargets) {
+            for (const entry of index.byForm.get(target) ?? []) {
+              if (!entry.caseSensitive && !seenIds.has(entry.id)) {
+                seenIds.add(entry.id);
+                hits.push(entry);
+              }
+            }
+          }
+          if (hits.length > 0) {
+            matchedLen = 1;
+            matchedEntries = rankEntriesForContext(hits, bookName);
+            break;
+          }
+        }
+
         const baseForm = startTok.norm.replace(
           /-(?:me|te|se|lhe|lhes|nos|vos|o|a|os|as|lo|la|los|las|no|na)$/,
           '',
