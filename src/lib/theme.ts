@@ -21,36 +21,30 @@ export function getStoredScheme(): RenderedScheme | null {
 }
 
 export function getRenderedScheme(): RenderedScheme {
-  return getStoredScheme() ?? getSystemScheme();
+  return getStoredScheme() ?? 'light';
 }
 
 export function applyStoredScheme(value: RenderedScheme | null): void {
   const meta = getMeta();
   if (meta) {
-    meta.content = value ?? 'light dark';
+    meta.content = value ?? 'light';
   }
 }
 
 /**
- * Toggle de 2 estados conforme guia dark-mode-toggle:
- * - Se o alvo diferir da preferência do sistema, persiste literalmente.
- * - Se coincidir com o sistema, remove a chave para voltar a seguir o SO.
+ * Toggle de 2 estados com padrão claro:
+ * - Quando não há escolha salva, o site abre sempre em modo claro.
+ * - Ao alternar, salva explicitamente 'dark' ou 'light' em localStorage.
  */
 export function toggleColorScheme(): RenderedScheme {
   const current = getRenderedScheme();
   const target: RenderedScheme = current === 'dark' ? 'light' : 'dark';
-  const system = getSystemScheme();
   try {
-    if (target === system) {
-      localStorage.removeItem(STORAGE_KEY);
-      applyStoredScheme(null);
-    } else {
-      localStorage.setItem(STORAGE_KEY, target);
-      applyStoredScheme(target);
-    }
+    localStorage.setItem(STORAGE_KEY, target);
   } catch {
-    applyStoredScheme(target);
+    // ignore storage errors
   }
+  applyStoredScheme(target);
   return target;
 }
 
