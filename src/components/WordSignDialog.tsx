@@ -11,6 +11,11 @@ import {
   recordViewedSign,
   setSignStatus,
 } from '../lib/savedSigns';
+import {
+  fetchConceptPictogram,
+  getCachedConceptPictogram,
+  type ConceptPictogram,
+} from '../lib/conceptImage';
 
 interface WordSignDialogProps {
   open: boolean;
@@ -33,6 +38,7 @@ export function WordSignDialog({
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [replayKey, setReplayKey] = useState(0);
   const [favTick, setFavTick] = useState(0);
+  const [pictogram, setPictogram] = useState<ConceptPictogram | null>(null);
   const titleId = 'word-sign-dialog-title';
 
   useEffect(() => {
@@ -56,6 +62,27 @@ export function WordSignDialog({
   }, [open, entries, selectedIndex]);
 
   const active = entries[selectedIndex] ?? entries[0] ?? null;
+
+  useEffect(() => {
+    if (!open || !active) {
+      setPictogram(null);
+      return;
+    }
+    const queryTerm = active.term || clickedWord;
+    const cached = getCachedConceptPictogram(queryTerm);
+    if (cached !== undefined) {
+      setPictogram(cached);
+      return;
+    }
+    setPictogram(null);
+    const controller = new AbortController();
+    void fetchConceptPictogram(queryTerm, controller.signal).then((result) => {
+      if (!controller.signal.aborted) {
+        setPictogram(result);
+      }
+    });
+    return () => controller.abort();
+  }, [open, active, clickedWord]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -150,26 +177,40 @@ export function WordSignDialog({
       {...({ closedby: 'any' } as Record<string, string>)}
     >
       <div className="dialog-head">
-        <div>
-          <h1 id={titleId} className="dialog-title">
-            {active?.term ?? clickedWord}
-          </h1>
-          {(active?.context || timeLabel || entries.length > 1) && (
-            <div className="dialog-subtitle-row">
-              {active?.context && <span>{active.context}</span>}
-              {entries.length > 1 && (
-                <span className="variants-count-hint">
-                  {entries.length} variantes · arraste
-                </span>
-              )}
-              {timeLabel && (
-                <span className="clip-time-badge">
-                  <Clock size={12} aria-hidden="true" />
-                  {timeLabel}
-                </span>
-              )}
+        <div className="dialog-head-main">
+          {pictogram && (
+            <div className="dialog-concept-wrap" title={`Apoio visual: ${pictogram.keyword} (ARASAAC · CC BY-NC-SA)`}>
+              <img
+                src={pictogram.url}
+                alt={`Imagem representando: ${active?.term ?? clickedWord}`}
+                className="dialog-concept-img"
+                width={56}
+                height={56}
+                loading="eager"
+              />
             </div>
           )}
+          <div className="dialog-head-text">
+            <h1 id={titleId} className="dialog-title">
+              {active?.term ?? clickedWord}
+            </h1>
+            {(active?.context || timeLabel || entries.length > 1) && (
+              <div className="dialog-subtitle-row">
+                {active?.context && <span>{active.context}</span>}
+                {entries.length > 1 && (
+                  <span className="variants-count-hint">
+                    {entries.length} variantes · arraste
+                  </span>
+                )}
+                {timeLabel && (
+                  <span className="clip-time-badge">
+                    <Clock size={12} aria-hidden="true" />
+                    {timeLabel}
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
         </div>
         <button
           type="button"
@@ -243,7 +284,10 @@ export function WordSignDialog({
       </div>
 
       <div className="dialog-foot">
-        <span className="dialog-source">{sourceLabel}</span>
+        <span className="dialog-source">
+          {sourceLabel}
+          {pictogram ? ' · Pictograma: ARASAAC (CC BY-NC-SA)' : ''}
+        </span>
         <div className="btn-group">
           {active && (() => {
             const currentStatus = favTick >= 0 ? getSignStatus(active.id) : null;
