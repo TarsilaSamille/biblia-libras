@@ -76,9 +76,10 @@ select:focus-visible {
 }
 
 .topbar-inner {
-  max-width: 1380px;
-  margin: 0 auto;
-  padding: 8px 16px;
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: 8px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1962,8 +1963,9 @@ dialog.video-dialog::backdrop {
   }
 
   .app-content .main {
-    max-width: 1240px;
+    max-width: 1440px;
     width: 100%;
+    padding: 18px 24px;
   }
 }
 
