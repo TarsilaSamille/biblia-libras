@@ -2052,18 +2052,6 @@
     "context": "Libras Signbank · UFSC (CC BY-NC-SA 4.0)"
   },
   {
-    "id": "ufsc-aprender-asl",
-    "term": "Aprender-asl",
-    "letter": "A",
-    "matchForms": [
-      "aprender-asl"
-    ],
-    "videoId": "",
-    "videoUrl": "https://videos.nals.cce.ufsc.br/SignBank/V%C3%ADdeos/APRENDER-ASL.mp4",
-    "source": "signbank-ufsc",
-    "context": "Libras Signbank · UFSC (CC BY-NC-SA 4.0)"
-  },
-  {
     "id": "ufsc-apresentar",
     "term": "Apresentar",
     "letter": "A",
@@ -11412,18 +11400,6 @@
     "context": "Libras Signbank · UFSC (CC BY-NC-SA 4.0)"
   },
   {
-    "id": "ufsc-estudar-asl",
-    "term": "Estudar-asl",
-    "letter": "E",
-    "matchForms": [
-      "estudar-asl"
-    ],
-    "videoId": "",
-    "videoUrl": "https://videos.nals.cce.ufsc.br/SignBank/V%C3%ADdeos/ESTUDAR-ASL.mp4",
-    "source": "signbank-ufsc",
-    "context": "Libras Signbank · UFSC (CC BY-NC-SA 4.0)"
-  },
-  {
     "id": "ufsc-estuprar",
     "term": "Estuprar",
     "letter": "E",
@@ -15252,18 +15228,6 @@
     "context": "Libras Signbank · UFSC (CC BY-NC-SA 4.0)"
   },
   {
-    "id": "ufsc-ja-asl",
-    "term": "Ja-asl",
-    "letter": "J",
-    "matchForms": [
-      "ja-asl"
-    ],
-    "videoId": "",
-    "videoUrl": "https://videos.nals.cce.ufsc.br/SignBank/V%C3%ADdeos/J%C3%81-ASL.mp4",
-    "source": "signbank-ufsc",
-    "context": "Libras Signbank · UFSC (CC BY-NC-SA 4.0)"
-  },
-  {
     "id": "ufsc-ja-foi",
     "term": "Ja-foi",
     "letter": "J",
@@ -18432,18 +18396,6 @@
     "context": "Libras Signbank · UFSC (CC BY-NC-SA 4.0)"
   },
   {
-    "id": "ufsc-morrer-asl",
-    "term": "Morrer-asl",
-    "letter": "M",
-    "matchForms": [
-      "morrer-asl"
-    ],
-    "videoId": "",
-    "videoUrl": "https://videos.nals.cce.ufsc.br/SignBank/V%C3%ADdeos/MORRER-ASL.mp4",
-    "source": "signbank-ufsc",
-    "context": "Libras Signbank · UFSC (CC BY-NC-SA 4.0)"
-  },
-  {
     "id": "ufsc-mosca",
     "term": "Mosca",
     "letter": "M",
@@ -19068,18 +19020,6 @@
     "context": "Libras Signbank · UFSC (CC BY-NC-SA 4.0)"
   },
   {
-    "id": "ufsc-no-asl",
-    "term": "No-asl",
-    "letter": "N",
-    "matchForms": [
-      "no-asl"
-    ],
-    "videoId": "",
-    "videoUrl": "https://videos.nals.cce.ufsc.br/SignBank/V%C3%ADdeos/NO-ASL.mp4",
-    "source": "signbank-ufsc",
-    "context": "Libras Signbank · UFSC (CC BY-NC-SA 4.0)"
-  },
-  {
     "id": "ufsc-noite",
     "term": "Noite",
     "letter": "N",
@@ -19124,18 +19064,6 @@
     ],
     "videoId": "",
     "videoUrl": "https://videos.nals.cce.ufsc.br/SignBank/V%C3%ADdeos/NOME.mp4",
-    "source": "signbank-ufsc",
-    "context": "Libras Signbank · UFSC (CC BY-NC-SA 4.0)"
-  },
-  {
-    "id": "ufsc-nome-asl",
-    "term": "Nome-asl",
-    "letter": "N",
-    "matchForms": [
-      "nome-asl"
-    ],
-    "videoId": "",
-    "videoUrl": "https://videos.nals.cce.ufsc.br/SignBank/V%C3%ADdeos/NOME-ASL.mp4",
     "source": "signbank-ufsc",
     "context": "Libras Signbank · UFSC (CC BY-NC-SA 4.0)"
   },
@@ -26540,30 +26468,6 @@
     ],
     "videoId": "",
     "videoUrl": "https://videos.nals.cce.ufsc.br/SignBank/V%C3%ADdeos/TCHAU.mp4",
-    "source": "signbank-ufsc",
-    "context": "Libras Signbank · UFSC (CC BY-NC-SA 4.0)"
-  },
-  {
-    "id": "ufsc-tchau-asl",
-    "term": "Tchau-asl",
-    "letter": "T",
-    "matchForms": [
-      "tchau-asl"
-    ],
-    "videoId": "",
-    "videoUrl": "https://videos.nals.cce.ufsc.br/SignBank/V%C3%ADdeos/TCHAU-ASL.mp4",
-    "source": "signbank-ufsc",
-    "context": "Libras Signbank · UFSC (CC BY-NC-SA 4.0)"
-  },
-  {
-    "id": "ufsc-te-amo-asl",
-    "term": "Te-amo-asl",
-    "letter": "T",
-    "matchForms": [
-      "te-amo-asl"
-    ],
-    "videoId": "",
-    "videoUrl": "https://videos.nals.cce.ufsc.br/SignBank/V%C3%ADdeos/TE-AMO-ASL.mp4",
     "source": "signbank-ufsc",
     "context": "Libras Signbank · UFSC (CC BY-NC-SA 4.0)"
   },
