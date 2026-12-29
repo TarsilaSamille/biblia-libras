@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, CheckCircle2, Clock, ExternalLink, RotateCcw, X, ZoomIn } from 'lucide-react';
 import {
   formatTimestamp,
+  glossarySourceDisplayName,
   normalizeSearchText,
   youtubeEmbedUrl,
   youtubeWatchUrl,
@@ -17,11 +18,13 @@ import {
   getCachedConceptPictogram,
   type ConceptPictogram,
 } from '../lib/conceptImage';
+import { SIGN_LANG_META, type SignLang } from '../lib/signLanguage';
 
 interface WordSignDialogProps {
   open: boolean;
   clickedWord: string;
   entries: GlossaryTermEntry[];
+  signLang?: SignLang;
   onClose: () => void;
 }
 
@@ -33,8 +36,12 @@ export function WordSignDialog({
   open,
   clickedWord,
   entries,
+  signLang = 'libras',
   onClose,
 }: WordSignDialogProps) {
+  const isPt = signLang === 'libras';
+  const langMeta = SIGN_LANG_META[signLang];
+  const arasaacLocale = langMeta.arasaacLocale;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [replayKey, setReplayKey] = useState(0);
@@ -87,20 +94,20 @@ export function WordSignDialog({
     }
     const isPair = active.term.includes(' / ');
     const queryTerm = isPair && clickedWord ? clickedWord : active.term || clickedWord;
-    const cached = getCachedConceptPictogram(queryTerm);
+    const cached = getCachedConceptPictogram(queryTerm, arasaacLocale);
     if (cached !== undefined) {
       setPictogram(cached);
       return;
     }
     setPictogram(null);
     const controller = new AbortController();
-    void fetchConceptPictogram(queryTerm, controller.signal).then((result) => {
+    void fetchConceptPictogram(queryTerm, controller.signal, arasaacLocale).then((result) => {
       if (!controller.signal.aborted) {
         setPictogram(result);
       }
     });
     return () => controller.abort();
-  }, [open, active, clickedWord]);
+  }, [open, active, clickedWord, arasaacLocale]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -171,21 +178,30 @@ export function WordSignDialog({
       return `${formatTimestamp(active.startSeconds)} – ${formatTimestamp(active.endSeconds)}`;
     }
     if (active.startSeconds !== undefined) {
-      return `a partir de ${formatTimestamp(active.startSeconds)}`;
+      return isPt
+        ? `a partir de ${formatTimestamp(active.startSeconds)}`
+        : `from ${formatTimestamp(active.startSeconds)}`;
     }
     return null;
   })();
 
   const isDirectVideo = Boolean(active?.videoUrl);
 
-  const sourceLabel =
-    active?.source === 'clip'
-      ? 'Recorte de vídeo em Libras'
-      : active?.source === 'signbank-ufsc'
-        ? 'Libras Signbank · UFSC (CC BY-NC-SA 4.0)'
-        : active?.source === 'ufv-capes'
-          ? 'Dicionário Libras · CEAD/UFV / CAPES (CC BY-NC-SA)'
-          : 'Glossário em Libras · Bíblia TPS / Kophós';
+  const sourceLabel = !active
+    ? ''
+    : isPt
+      ? active.source === 'clip'
+        ? 'Recorte de vídeo em Libras'
+        : active.source === 'signbank-ufsc'
+          ? 'Libras Signbank · UFSC (CC BY-NC-SA 4.0)'
+          : active.source === 'ufv-capes'
+            ? 'Dicionário Libras · CEAD/UFV / CAPES (CC BY-NC-SA)'
+            : 'Glossário em Libras · Bíblia TPS / Kophós'
+      : active.source === 'clip'
+        ? `${langMeta.name} video clip`
+        : glossarySourceDisplayName(active.source);
+
+  const displayWord = clickedWord || active?.term;
 
   return (
     <dialog
@@ -201,12 +217,20 @@ export function WordSignDialog({
               type="button"
               className="dialog-concept-wrap dialog-concept-btn"
               onClick={() => setPictogramZoom(true)}
-              aria-label={`Ampliar imagem de ${clickedWord || active?.term}`}
-              title={`Clique para ampliar (${pictogram.keyword} · ARASAAC)`}
+              aria-label={isPt ? `Ampliar imagem de ${displayWord}` : `Enlarge image of ${displayWord}`}
+              title={
+                isPt
+                  ? `Clique para ampliar (${pictogram.keyword} · ARASAAC)`
+                  : `Click to enlarge (${pictogram.keyword} · ARASAAC)`
+              }
             >
               <img
                 src={pictogram.url}
-                alt={`Imagem representando: ${clickedWord || active?.term}`}
+                alt={
+                  isPt
+                    ? `Imagem representando: ${displayWord}`
+                    : `Image representing: ${displayWord}`
+                }
                 className="dialog-concept-img"
                 width={56}
                 height={56}
@@ -226,7 +250,9 @@ export function WordSignDialog({
                 {active?.context && <span>{active.context}</span>}
                 {sortedEntries.length > 1 && (
                   <span className="variants-count-hint">
-                    {sortedEntries.length} variantes · arraste
+                    {isPt
+                      ? `${sortedEntries.length} variantes · arraste`
+                      : `${sortedEntries.length} variants · scroll`}
                   </span>
                 )}
                 {timeLabel && (
@@ -243,7 +269,7 @@ export function WordSignDialog({
           type="button"
           className="icon-btn"
           onClick={() => dialogRef.current?.close()}
-          aria-label="Fechar sinal"
+          aria-label={isPt ? 'Fechar sinal' : 'Close sign'}
           autoFocus
         >
           <X size={16} aria-hidden="true" />
@@ -254,7 +280,7 @@ export function WordSignDialog({
         <div
           className="word-variants-bar"
           role="group"
-          aria-label="Variantes deste sinal"
+          aria-label={isPt ? 'Variantes deste sinal' : 'Variants of this sign'}
         >
           {sortedEntries.map((entry, idx) => (
             <button
@@ -288,7 +314,11 @@ export function WordSignDialog({
             loop
             playsInline
             preload="metadata"
-            aria-label={`Sinal em Libras: ${active.term}${active.context ? ` (${active.context})` : ''}`}
+            aria-label={
+              isPt
+                ? `Sinal em Libras: ${active.term}${active.context ? ` (${active.context})` : ''}`
+                : `${langMeta.name} sign: ${active.term}${active.context ? ` (${active.context})` : ''}`
+            }
           />
         ) : (
           open &&
@@ -301,7 +331,11 @@ export function WordSignDialog({
                 endSeconds: active.endSeconds,
                 autoplay: true,
               })}
-              title={`Sinal em Libras: ${active.term}${active.context ? ` (${active.context})` : ''}`}
+              title={
+                isPt
+                  ? `Sinal em Libras: ${active.term}${active.context ? ` (${active.context})` : ''}`
+                  : `${langMeta.name} sign: ${active.term}${active.context ? ` (${active.context})` : ''}`
+              }
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               allowFullScreen
               referrerPolicy="strict-origin-when-cross-origin"
@@ -313,7 +347,11 @@ export function WordSignDialog({
       <div className="dialog-foot">
         <span className="dialog-source">
           {sourceLabel}
-          {pictogram ? ' · Pictograma: ARASAAC (CC BY-NC-SA)' : ''}
+          {pictogram
+            ? isPt
+              ? ' · Pictograma: ARASAAC (CC BY-NC-SA)'
+              : ' · Pictogram: ARASAAC (CC BY-NC-SA)'
+            : ''}
         </span>
         <div className="btn-group">
           {active && (() => {
@@ -338,10 +376,14 @@ export function WordSignDialog({
                     setSignStatus(baseEntry, currentStatus === 'learning' ? null : 'learning');
                     setFavTick((t) => t + 1);
                   }}
-                  title="Marcar como aprendendo (sublinhado amaranto)"
+                  title={
+                    isPt
+                      ? 'Marcar como aprendendo (sublinhado amaranto)'
+                      : 'Mark as learning (amaranth underline)'
+                  }
                 >
                   <BookOpen size={14} aria-hidden="true" />
-                  Aprendendo
+                  {isPt ? 'Aprendendo' : 'Learning'}
                 </button>
                 <button
                   type="button"
@@ -351,10 +393,14 @@ export function WordSignDialog({
                     setSignStatus(baseEntry, currentStatus === 'known' ? null : 'known');
                     setFavTick((t) => t + 1);
                   }}
-                  title="Marcar como já sei (sublinhado dourado-alaranjado)"
+                  title={
+                    isPt
+                      ? 'Marcar como já sei (sublinhado dourado-alaranjado)'
+                      : 'Mark as known (gold underline)'
+                  }
                 >
                   <CheckCircle2 size={14} aria-hidden="true" />
-                  Sei
+                  {isPt ? 'Sei' : 'Known'}
                 </button>
               </>
             );
@@ -366,7 +412,7 @@ export function WordSignDialog({
               onClick={() => setReplayKey((k) => k + 1)}
             >
               <RotateCcw size={14} aria-hidden="true" />
-              Repetir sinal
+              {isPt ? 'Repetir sinal' : 'Replay sign'}
             </button>
           )}
           {active && (
@@ -380,7 +426,7 @@ export function WordSignDialog({
               rel="noopener noreferrer"
               className="btn"
             >
-              {isDirectVideo ? 'Abrir vídeo' : 'YouTube'}
+              {isDirectVideo ? (isPt ? 'Abrir vídeo' : 'Open video') : 'YouTube'}
               <ExternalLink size={14} aria-hidden="true" />
             </a>
           )}
@@ -390,7 +436,11 @@ export function WordSignDialog({
         <div
           className="dialog-concept-lightbox"
           role="dialog"
-          aria-label={`Imagem ampliada de ${clickedWord || active?.term}`}
+          aria-label={
+            isPt
+              ? `Imagem ampliada de ${displayWord}`
+              : `Enlarged image of ${displayWord}`
+          }
           onClick={() => setPictogramZoom(false)}
         >
           <div
@@ -399,12 +449,16 @@ export function WordSignDialog({
           >
             <img
               src={`https://static.arasaac.org/pictograms/${pictogram.id}/${pictogram.id}_500.png`}
-              alt={`Imagem ampliada representando: ${clickedWord || active?.term}`}
+              alt={
+                isPt
+                  ? `Imagem ampliada representando: ${displayWord}`
+                  : `Enlarged image representing: ${displayWord}`
+              }
               className="dialog-concept-lightbox-img"
             />
             <div className="dialog-concept-lightbox-foot">
               <span>
-                <strong>{clickedWord || active?.term}</strong> · ARASAAC (CC BY-NC-SA)
+                <strong>{displayWord}</strong> · ARASAAC (CC BY-NC-SA)
               </span>
               <button
                 type="button"
@@ -412,7 +466,7 @@ export function WordSignDialog({
                 onClick={() => setPictogramZoom(false)}
               >
                 <X size={14} aria-hidden="true" />
-                Fechar imagem
+                {isPt ? 'Fechar imagem' : 'Close image'}
               </button>
             </div>
           </div>

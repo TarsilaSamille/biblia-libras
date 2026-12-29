@@ -11,11 +11,19 @@ import {
 } from 'lucide-react';
 import {
   GLOSSARY_TERMS,
+  loadGlossaryTermsForLang,
   normalizeSearchText,
   youtubeEmbedUrl,
   youtubeWatchUrl,
   type GlossaryTermEntry,
 } from '../lib/catalog';
+import {
+  ASL_ALPHABET_VIDEOS,
+  ASL_VOCAB_VIDEOS,
+  BSL_ALPHABET_VIDEOS,
+  BSL_VOCAB_VIDEOS,
+} from '../data/intlCatalog';
+import { SIGN_LANG_META, type SignLang } from '../lib/signLanguage';
 import { getBestStatusForIds, getStatusMap, type SignStatus } from '../lib/savedSigns';
 import {
   fetchConceptPictogram,
@@ -58,6 +66,11 @@ const ALPHABET_VIDEOS: AlphabetVideo[] = [
 
 const ALPHABET_LETTERS = [
   'A', 'B', 'C', 'Ç', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L',
+  'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
+] as const;
+
+const EN_ALPHABET_LETTERS = [
+  'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L',
   'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
 ] as const;
 
@@ -181,10 +194,19 @@ interface ResolvedSign {
   categoryId: string;
 }
 
-export function BasicsPage() {
+interface BasicsPageProps {
+  signLang?: SignLang;
+}
+
+export function BasicsPage({ signLang = 'libras' }: BasicsPageProps) {
+  const isPt = signLang === 'libras';
+  const langMeta = SIGN_LANG_META[signLang];
+
   const [tab, setTab] = useState<'alfabeto' | 'simples'>('alfabeto');
   const [videoIdx, setVideoIdx] = useState(0);
-  const [practiceText, setPracticeText] = useState('LIBRAS');
+  const [practiceText, setPracticeText] = useState(() =>
+    signLang === 'libras' ? 'LIBRAS' : SIGN_LANG_META[signLang].shortLabel,
+  );
   const [selectedLetter, setSelectedLetter] = useState<string>('A');
   const [categoryFilter, setCategoryFilter] = useState<string>('todas');
   const [activeSign, setActiveSign] = useState<ResolvedSign | null>(null);
@@ -192,6 +214,7 @@ export function BasicsPage() {
   const [slowIndex, setSlowIndex] = useState<number | null>(null);
   const [showThumbnails, setShowThumbnails] = useState<boolean>(true);
   const [thumbs, setThumbs] = useState<Record<string, ConceptPictogram | null>>({});
+  const [intlTerms, setIntlTerms] = useState<GlossaryTermEntry[]>([]);
 
   useEffect(() => {
     const sync = () => setStatusTick((t) => t + 1);
@@ -202,6 +225,38 @@ export function BasicsPage() {
       window.removeEventListener('storage', sync);
     };
   }, []);
+
+  useEffect(() => {
+    setVideoIdx(0);
+    setSelectedLetter('A');
+    setPracticeText(isPt ? 'LIBRAS' : langMeta.shortLabel);
+    setCategoryFilter('todas');
+    setActiveSign(null);
+    setSlowIndex(null);
+    setThumbs({});
+    setStatusTick((t) => t + 1);
+
+    if (isPt) {
+      setIntlTerms([]);
+      return;
+    }
+
+    let cancelled = false;
+    void loadGlossaryTermsForLang(signLang).then((terms) => {
+      if (!cancelled) setIntlTerms(terms);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [signLang, isPt, langMeta.shortLabel]);
+
+  const alphabetVideos: AlphabetVideo[] = useMemo(() => {
+    if (signLang === 'asl') return ASL_ALPHABET_VIDEOS;
+    if (signLang === 'bsl') return BSL_ALPHABET_VIDEOS;
+    return ALPHABET_VIDEOS;
+  }, [signLang]);
+
+  const alphabetLetters = isPt ? ALPHABET_LETTERS : EN_ALPHABET_LETTERS;
 
   const byNorm = useMemo(() => {
     const map = new Map<string, GlossaryTermEntry[]>();
@@ -215,6 +270,40 @@ export function BasicsPage() {
   }, []);
 
   const resolvedCategories = useMemo(() => {
+    if (!isPt) {
+      const vocabList = signLang === 'asl' ? ASL_VOCAB_VIDEOS : BSL_VOCAB_VIDEOS;
+      const groups = new Map<string, { id: string; label: string; items: ResolvedSign[] }>();
+
+      for (const v of vocabList) {
+        const catId = normalizeSearchText(v.category).replace(/[^a-z0-9]+/g, '-');
+        const entry: GlossaryTermEntry = {
+          id: v.id,
+          term: v.term,
+          letter: (v.term[0] ?? 'A').toUpperCase(),
+          matchForms: [normalizeSearchText(v.term)],
+          videoId: v.videoId,
+          source: signLang === 'asl' ? 'asl-community' : 'bsl-community',
+          context: v.channel,
+        };
+        const existing = groups.get(catId);
+        const signItem: ResolvedSign = { label: v.term, entries: [entry], categoryId: catId };
+        if (existing) existing.items.push(signItem);
+        else groups.set(catId, { id: catId, label: v.category, items: [signItem] });
+      }
+
+      if (intlTerms.length > 0) {
+        const catId = 'glossary-signs';
+        const items: ResolvedSign[] = intlTerms.slice(0, 60).map((t) => ({
+          label: t.term,
+          entries: [t],
+          categoryId: catId,
+        }));
+        groups.set(catId, { id: catId, label: `${langMeta.name} Glossary`, items });
+      }
+
+      return Array.from(groups.values());
+    }
+
     return SIMPLE_CATEGORIES.map((cat) => {
       const items: ResolvedSign[] = [];
       for (const word of cat.words) {
@@ -231,7 +320,7 @@ export function BasicsPage() {
       }
       return { ...cat, items };
     }).filter((c) => c.items.length > 0);
-  }, [byNorm]);
+  }, [isPt, signLang, langMeta.name, byNorm, intlTerms]);
 
   const totalSimpleSigns = useMemo(
     () => resolvedCategories.reduce((acc, c) => acc + c.items.length, 0),
@@ -243,7 +332,7 @@ export function BasicsPage() {
     return resolvedCategories.filter((c) => c.id === categoryFilter);
   }, [resolvedCategories, categoryFilter]);
 
-  const activeVideo = ALPHABET_VIDEOS[videoIdx] ?? ALPHABET_VIDEOS[0];
+  const activeVideo = alphabetVideos[videoIdx] ?? alphabetVideos[0];
 
   const practiceLetters = useMemo(
     () =>
@@ -324,15 +413,30 @@ export function BasicsPage() {
   return (
     <div>
       <div className="page-header">
-        <div className="scripture-eyebrow">Ferramentas</div>
-        <h1 className="page-title">Alfabeto e Sinais Simples</h1>
+        <div className="scripture-eyebrow">{isPt ? 'Ferramentas' : 'Tools'}</div>
+        <h1 className="page-title">
+          {isPt ? 'Alfabeto e Sinais Simples' : 'Alphabet & Simple Signs'}
+        </h1>
         <p className="page-lead">
-          Aprenda o alfabeto manual (datilologia A–Z) para soletrar nomes e palavras e
-          pratique {totalSimpleSigns} sinais básicos do dia a dia organizados por tema.
+          {isPt ? (
+            <>
+              Aprenda o alfabeto manual (datilologia A–Z) para soletrar nomes e palavras e
+              pratique {totalSimpleSigns} sinais básicos do dia a dia organizados por tema.
+            </>
+          ) : (
+            <>
+              Learn the {langMeta.alphabetLabel.toLowerCase()} (A–Z) for fingerspelling names
+              and words, and practice {totalSimpleSigns} essential signs organized by topic.
+            </>
+          )}
         </p>
       </div>
 
-      <div className="tabs-bar" role="tablist" aria-label="Conteúdo básico em Libras">
+      <div
+        className="tabs-bar"
+        role="tablist"
+        aria-label={isPt ? 'Conteúdo básico em Libras' : `Basic ${langMeta.name} content`}
+      >
         <button
           type="button"
           role="tab"
@@ -341,7 +445,7 @@ export function BasicsPage() {
           onClick={() => setTab('alfabeto')}
         >
           <Hand size={15} aria-hidden="true" />
-          Alfabeto (A–Z)
+          {isPt ? 'Alfabeto (A–Z)' : 'Alphabet (A–Z)'}
         </button>
         <button
           type="button"
@@ -351,15 +455,22 @@ export function BasicsPage() {
           onClick={() => setTab('simples')}
         >
           <PlayCircle size={15} aria-hidden="true" />
-          Sinais simples ({totalSimpleSigns})
+          {isPt ? `Sinais simples (${totalSimpleSigns})` : `Simple signs (${totalSimpleSigns})`}
         </button>
       </div>
 
       {tab === 'alfabeto' && (
-        <section className="basics-section" aria-label="Alfabeto manual em Libras">
+        <section
+          className="basics-section"
+          aria-label={isPt ? 'Alfabeto manual em Libras' : `${langMeta.name} manual alphabet`}
+        >
           <div className="panel basics-video-panel">
-            <div className="basics-video-switcher" role="group" aria-label="Vídeos do alfabeto">
-              {ALPHABET_VIDEOS.map((vid, idx) => (
+            <div
+              className="basics-video-switcher"
+              role="group"
+              aria-label={isPt ? 'Vídeos do alfabeto' : 'Alphabet videos'}
+            >
+              {alphabetVideos.map((vid, idx) => (
                 <button
                   key={vid.id}
                   type="button"
@@ -401,20 +512,38 @@ export function BasicsPage() {
           </div>
 
           <div className="panel basics-card">
-            <h2 className="basics-card-title">Guia rápido A–Z (datilologia em Libras)</h2>
+            <h2 className="basics-card-title">
+              {isPt
+                ? 'Guia rápido A–Z (datilologia em Libras)'
+                : `Quick A–Z Guide (${langMeta.alphabetLabel})`}
+            </h2>
             <p className="basics-card-desc">
-              Toque em uma letra para ver o formato oficial da mão em{' '}
-              <strong>Libras</strong> e as setas de movimento.
+              {isPt ? (
+                <>
+                  Toque em uma letra para ver o formato oficial da mão em{' '}
+                  <strong>Libras</strong> e as setas de movimento.
+                </>
+              ) : signLang === 'bsl' ? (
+                'British Sign Language uses a two-handed manual alphabet (BANZSL family). Tap a letter to inspect its handshape.'
+              ) : (
+                'American Sign Language uses a one-handed manual alphabet. Tap a letter to inspect its handshape.'
+              )}
             </p>
-            <div className="basics-alpha-legend" aria-label="Legenda">
-              <span className="basics-legend-item">
-                <span className="basics-dot is-movimento" aria-hidden="true" />
-                Com movimento (Ç, H, J, K, X, Z)
-              </span>
-            </div>
-            <div className="basics-alpha-grid" role="group" aria-label="Letras do alfabeto">
-              {ALPHABET_LETTERS.map((letter) => {
-                const mov = MOVEMENT_LETTERS[letter];
+            {isPt && (
+              <div className="basics-alpha-legend" aria-label="Legenda">
+                <span className="basics-legend-item">
+                  <span className="basics-dot is-movimento" aria-hidden="true" />
+                  Com movimento (Ç, H, J, K, X, Z)
+                </span>
+              </div>
+            )}
+            <div
+              className="basics-alpha-grid"
+              role="group"
+              aria-label={isPt ? 'Letras do alfabeto' : 'Alphabet letters'}
+            >
+              {alphabetLetters.map((letter) => {
+                const mov = isPt ? MOVEMENT_LETTERS[letter] : undefined;
                 return (
                   <button
                     key={letter}
@@ -435,56 +564,102 @@ export function BasicsPage() {
               })}
             </div>
             {(() => {
-              const mov = MOVEMENT_LETTERS[selectedLetter];
+              const mov = isPt ? MOVEMENT_LETTERS[selectedLetter] : undefined;
+              const safeLetter = isPt
+                ? selectedLetter
+                : selectedLetter === 'Ç'
+                  ? 'C'
+                  : selectedLetter;
               return (
                 <div className="basics-letter-tip" role="status">
-                  <div className="basics-hand-wrap">
-                    <span
-                      className="libras-glyph is-large"
-                      aria-label={`Configuração de mão em Libras para a letra ${selectedLetter}`}
-                    >
-                      {librasGlyphChar(selectedLetter)}
-                    </span>
+                  <div
+                    className="basics-hand-wrap"
+                    style={isPt ? undefined : { flex: '0 0 112px', height: 112 }}
+                  >
+                    {isPt ? (
+                      <span
+                        className="libras-glyph is-large"
+                        aria-label={`Configuração de mão em Libras para a letra ${safeLetter}`}
+                      >
+                        {librasGlyphChar(safeLetter)}
+                      </span>
+                    ) : (
+                      <img
+                        src={`/alphabet/${signLang}/${safeLetter.toLowerCase()}.svg`}
+                        alt={`${langMeta.name} letter ${safeLetter}`}
+                        className="basics-hand-img"
+                      />
+                    )}
                     {mov && (
                       <span className="basics-hand-badge is-movimento">
-                        {selectedLetter === 'Ç' ? 'tremido' : 'movimento'}
+                        {safeLetter === 'Ç' ? 'tremido' : 'movimento'}
                       </span>
                     )}
                   </div>
                   <div className="basics-tip-body">
                     <div className="basics-tip-head">
                       <span className="basics-tip-glyph" aria-hidden="true">
-                        {selectedLetter}
+                        {safeLetter}
                       </span>
-                      <strong>Letra {selectedLetter}</strong>
+                      <strong>{isPt ? `Letra ${safeLetter}` : `Letter ${safeLetter}`}</strong>
                       {mov && (
                         <span className="basics-var-pill is-movimento">{mov}</span>
                       )}
                     </div>
-                    <p>{LETTER_TIPS[selectedLetter]}</p>
+                    <p>
+                      {isPt
+                        ? LETTER_TIPS[safeLetter]
+                        : `${langMeta.alphabetLabel} · ${langMeta.alphabetCredit}`}
+                    </p>
                   </div>
                 </div>
               );
             })()}
             <p className="basics-license-note">
-              Alfabeto manual em <strong>Libras</strong> renderizado com a fonte gratuita{' '}
-              <strong>Libras 2020</strong> (Anderson Pereira, <em>freeware</em>). As setas
-              nos sinais indicam o movimento correto de cada letra.
+              {isPt ? (
+                <>
+                  Alfabeto manual em <strong>Libras</strong> renderizado com a fonte gratuita{' '}
+                  <strong>Libras 2020</strong> (Anderson Pereira, <em>freeware</em>). As setas
+                  nos sinais indicam o movimento correto de cada letra.
+                </>
+              ) : (
+                <>
+                  <strong>{langMeta.alphabetLabel}</strong>: {langMeta.alphabetCredit}.
+                </>
+              )}
             </p>
           </div>
 
           <div className="panel basics-card">
-            <h2 className="basics-card-title">Números em Libras (0–9)</h2>
+            <h2 className="basics-card-title">
+              {isPt ? 'Números em Libras (0–9)' : `Numbers in ${langMeta.name} (0–9)`}
+            </h2>
             <p className="basics-card-desc">
-              Configurações de mão numéricas usando a mesma fonte gratuita{' '}
-              <strong>Libras 2020</strong>.
+              {isPt ? (
+                <>
+                  Configurações de mão numéricas usando a mesma fonte gratuita{' '}
+                  <strong>Libras 2020</strong>.
+                </>
+              ) : (
+                `Basic digits 0–9 for reference alongside the ${langMeta.name} alphabet videos above.`
+              )}
             </p>
             <div className="basics-practice-tiles">
               {DIGITS.map((d) => (
                 <div key={d} className="basics-practice-card is-static">
-                  <span className="libras-glyph is-tile" aria-hidden="true">
-                    {d}
-                  </span>
+                  {isPt ? (
+                    <span className="libras-glyph is-tile" aria-hidden="true">
+                      {d}
+                    </span>
+                  ) : (
+                    <span
+                      className="basics-tip-glyph"
+                      style={{ fontSize: '1.55rem', lineHeight: 1.4 }}
+                      aria-hidden="true"
+                    >
+                      {d}
+                    </span>
+                  )}
                   <span className="basics-practice-glyph">{d}</span>
                 </div>
               ))}
@@ -492,14 +667,26 @@ export function BasicsPage() {
           </div>
 
           <div className="panel basics-card">
-            <h2 className="basics-card-title">Praticar soletração</h2>
+            <h2 className="basics-card-title">
+              {isPt ? 'Praticar soletração' : 'Practice Fingerspelling'}
+            </h2>
             <p className="basics-card-desc">
-              Digite um nome, palavra ou número (ex.: <em>Jesus</em>, <em>Társila</em> ou{' '}
-              <em>2026</em>) para ver em Libras letra por letra.
+              {isPt ? (
+                <>
+                  Digite um nome, palavra ou número (ex.: <em>Jesus</em>, <em>Társila</em> ou{' '}
+                  <em>2026</em>) para ver em Libras letra por letra.
+                </>
+              ) : (
+                <>
+                  Type a name or word (e.g. <em>Jesus</em>, <em>Grace</em>, or{' '}
+                  <em>{langMeta.shortLabel}</em>) to preview it in {langMeta.name} letter by
+                  letter.
+                </>
+              )}
             </p>
             <div className="basics-practice-toolbar">
               <label className="sr-only" htmlFor="practice-word-input">
-                Palavra para soletrar
+                {isPt ? 'Palavra para soletrar' : 'Word to fingerspell'}
               </label>
               <input
                 id="practice-word-input"
@@ -510,7 +697,7 @@ export function BasicsPage() {
                   setPracticeText(e.target.value);
                   setSlowIndex(null);
                 }}
-                placeholder="Digite um nome ou palavra…"
+                placeholder={isPt ? 'Digite um nome ou palavra…' : 'Type a name or word…'}
                 maxLength={28}
               />
               <button
@@ -529,38 +716,76 @@ export function BasicsPage() {
                 {slowIndex !== null ? (
                   <>
                     <Square size={13} aria-hidden="true" />
-                    Parar
+                    {isPt ? 'Parar' : 'Stop'}
                   </>
                 ) : (
                   <>
                     <Play size={14} aria-hidden="true" />
-                    Soletrar devagar
+                    {isPt ? 'Soletrar devagar' : 'Slow play'}
                   </>
                 )}
               </button>
             </div>
             {practiceLetters.length > 0 && (
               <div className="datilologia-letters basics-practice-tiles">
-                {practiceLetters.map((ch, idx) =>
-                  ch === ' ' ? (
-                    <span key={`sp-${idx}`} className="basics-space-gap" aria-hidden="true" />
-                  ) : (
+                {practiceLetters.map((ch, idx) => {
+                  if (ch === ' ') {
+                    return <span key={`sp-${idx}`} className="basics-space-gap" aria-hidden="true" />;
+                  }
+                  const isDigit = /[0-9]/.test(ch);
+                  const baseChar = ch
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .toLowerCase();
+                  const hasSvg = !isPt && /^[a-z]$/.test(baseChar);
+                  return (
                     <button
                       key={`${ch}-${idx}`}
                       type="button"
                       className={`basics-practice-card${slowIndex === idx ? ' is-playing' : ''}`}
+                      style={isPt ? undefined : { width: 68 }}
                       onClick={() => {
-                        if (!/[0-9]/.test(ch)) setSelectedLetter(librasGlyphChar(ch));
+                        if (!isDigit) {
+                          setSelectedLetter(
+                            isPt ? librasGlyphChar(ch) : baseChar.toUpperCase(),
+                          );
+                        }
                       }}
-                      title={/[0-9]/.test(ch) ? `Número ${ch}` : `Ver dica da letra ${ch}`}
+                      title={
+                        isDigit
+                          ? isPt
+                            ? `Número ${ch}`
+                            : `Number ${ch}`
+                          : isPt
+                            ? `Ver dica da letra ${ch}`
+                            : `Inspect letter ${ch}`
+                      }
                     >
-                      <span className="libras-glyph is-tile" aria-hidden="true">
-                        {librasGlyphChar(ch)}
-                      </span>
+                      {isPt ? (
+                        <span className="libras-glyph is-tile" aria-hidden="true">
+                          {librasGlyphChar(ch)}
+                        </span>
+                      ) : hasSvg ? (
+                        <img
+                          src={`/alphabet/${signLang}/${baseChar}.svg`}
+                          alt=""
+                          className="basics-practice-hand"
+                          width={52}
+                          height={52}
+                        />
+                      ) : (
+                        <span
+                          className="basics-tip-glyph"
+                          style={{ fontSize: '1.35rem', lineHeight: 1.8 }}
+                          aria-hidden="true"
+                        >
+                          {ch}
+                        </span>
+                      )}
                       <span className="basics-practice-glyph">{ch}</span>
                     </button>
-                  ),
-                )}
+                  );
+                })}
               </div>
             )}
           </div>
@@ -568,16 +793,23 @@ export function BasicsPage() {
       )}
 
       {tab === 'simples' && (
-        <section className="basics-section" aria-label="Sinais simples por tema">
+        <section
+          className="basics-section"
+          aria-label={isPt ? 'Sinais simples por tema' : 'Simple signs by topic'}
+        >
           <div className="basics-simple-topbar">
-            <div className="alpha-filter-bar" role="group" aria-label="Filtrar por tema">
+            <div
+              className="alpha-filter-bar"
+              role="group"
+              aria-label={isPt ? 'Filtrar por tema' : 'Filter by topic'}
+            >
               <button
                 type="button"
                 className="chip-btn"
                 aria-pressed={categoryFilter === 'todas'}
                 onClick={() => setCategoryFilter('todas')}
               >
-                Todas ({totalSimpleSigns})
+                {isPt ? `Todas (${totalSimpleSigns})` : `All (${totalSimpleSigns})`}
               </button>
               {resolvedCategories.map((cat) => (
                 <button
@@ -597,7 +829,13 @@ export function BasicsPage() {
               onClick={() => setShowThumbnails((v) => !v)}
             >
               <ImageIcon size={14} aria-hidden="true" />
-              {showThumbnails ? 'Ocultar imagens' : 'Mostrar imagens'}
+              {isPt
+                ? showThumbnails
+                  ? 'Ocultar imagens'
+                  : 'Mostrar imagens'
+                : showThumbnails
+                  ? 'Hide images'
+                  : 'Show images'}
             </button>
           </div>
 
@@ -667,6 +905,7 @@ export function BasicsPage() {
         open={activeSign !== null}
         clickedWord={activeSign?.label ?? ''}
         entries={activeSign?.entries ?? []}
+        signLang={signLang}
         onClose={() => setActiveSign(null)}
       />
     </div>

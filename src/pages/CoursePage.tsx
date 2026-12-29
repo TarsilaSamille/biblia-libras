@@ -5,13 +5,26 @@ import {
   COURSE_MODULES,
   type CourseLesson,
 } from '../data/course';
+import {
+  ASL_COURSE_LESSONS,
+  ASL_COURSE_MODULES,
+} from '../data/asl/course';
+import {
+  BSL_COURSE_LESSONS,
+  BSL_COURSE_MODULES,
+} from '../data/bsl/course';
 import { VideoDialog } from '../components/VideoDialog';
+import { SIGN_LANG_META, langStorageKey, type SignLang } from '../lib/signLanguage';
 
-const STORAGE_KEY = 'scriptorium-libras-course-progress-v1';
+const STORAGE_KEY_BASE = 'scriptorium-libras-course-progress-v1';
 
-function loadWatchedIds(): Set<string> {
+function storageKeyFor(lang: SignLang): string {
+  return langStorageKey(lang, STORAGE_KEY_BASE);
+}
+
+function loadWatchedIds(lang: SignLang): Set<string> {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(storageKeyFor(lang));
     if (!raw) return new Set();
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed)) {
@@ -23,9 +36,9 @@ function loadWatchedIds(): Set<string> {
   return new Set();
 }
 
-function saveWatchedIds(ids: Set<string>): void {
+function saveWatchedIds(lang: SignLang, ids: Set<string>): void {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify([...ids]));
+    localStorage.setItem(storageKeyFor(lang), JSON.stringify([...ids]));
   } catch {
     // ignore storage errors
   }
@@ -33,14 +46,39 @@ function saveWatchedIds(ids: Set<string>): void {
 
 type ModuleFilter = 'all' | CourseLesson['module'];
 
-export function CoursePage() {
-  const [watched, setWatched] = useState<Set<string>>(() => loadWatchedIds());
+interface CoursePageProps {
+  signLang?: SignLang;
+}
+
+export function CoursePage({ signLang = 'libras' }: CoursePageProps) {
+  const isPt = signLang === 'libras';
+  const meta = SIGN_LANG_META[signLang];
+
+  const lessons = useMemo<CourseLesson[]>(() => {
+    if (signLang === 'asl') return ASL_COURSE_LESSONS;
+    if (signLang === 'bsl') return BSL_COURSE_LESSONS;
+    return COURSE_LESSONS;
+  }, [signLang]);
+
+  const modules = useMemo(() => {
+    if (signLang === 'asl') return ASL_COURSE_MODULES;
+    if (signLang === 'bsl') return BSL_COURSE_MODULES;
+    return COURSE_MODULES;
+  }, [signLang]);
+
+  const [watched, setWatched] = useState<Set<string>>(() => loadWatchedIds(signLang));
   const [filter, setFilter] = useState<ModuleFilter>('all');
   const [activeLesson, setActiveLesson] = useState<CourseLesson | null>(null);
 
   useEffect(() => {
-    saveWatchedIds(watched);
-  }, [watched]);
+    setWatched(loadWatchedIds(signLang));
+    setFilter('all');
+    setActiveLesson(null);
+  }, [signLang]);
+
+  useEffect(() => {
+    saveWatchedIds(signLang, watched);
+  }, [signLang, watched]);
 
   const toggleWatched = (id: string) => {
     setWatched((prev) => {
@@ -59,44 +97,55 @@ export function CoursePage() {
     setWatched(new Set());
   };
 
-  const totalLessons = COURSE_LESSONS.length;
+  const totalLessons = lessons.length;
   const doneCount = useMemo(
-    () => COURSE_LESSONS.filter((lesson) => watched.has(lesson.id)).length,
-    [watched],
+    () => lessons.filter((lesson) => watched.has(lesson.id)).length,
+    [lessons, watched],
   );
   const progressPct = totalLessons > 0 ? Math.round((doneCount / totalLessons) * 100) : 0;
 
   const visibleLessons = useMemo(
     () =>
       filter === 'all'
-        ? COURSE_LESSONS
-        : COURSE_LESSONS.filter((lesson) => lesson.module === filter),
-    [filter],
+        ? lessons
+        : lessons.filter((lesson) => lesson.module === filter),
+    [lessons, filter],
   );
 
   const nextLesson = useMemo(
-    () => COURSE_LESSONS.find((lesson) => !watched.has(lesson.id)) ?? null,
-    [watched],
+    () => lessons.find((lesson) => !watched.has(lesson.id)) ?? null,
+    [lessons, watched],
   );
 
   return (
     <div>
       <div className="page-header">
-        <div className="scripture-eyebrow">Trilha guiada · Gratuita</div>
-        <h1 className="page-title">Curso de Libras</h1>
+        <div className="scripture-eyebrow">
+          {isPt ? 'Trilha guiada · Gratuita' : 'Guided track · Free'}
+        </div>
+        <h1 className="page-title">
+          {isPt ? 'Curso de Libras' : `${meta.name} Course`}
+        </h1>
         <p className="page-lead">
-          Uma seleção ordenada de aulas públicas no YouTube para começar do vocabulário
-          essencial, avançar em verbos e expressões e praticar com textos bíblicos. Seu
-          progresso fica salvo localmente neste aparelho.
+          {isPt
+            ? 'Uma seleção ordenada de aulas públicas no YouTube para começar do vocabulário essencial, avançar em verbos e expressões e praticar com textos bíblicos. Seu progresso fica salvo localmente neste aparelho.'
+            : `An ordered selection of free public YouTube lessons to start with core ${meta.name} vocabulary, build fluency with verbs and expressions, and practice with Bible passages. Your progress is saved locally on this device.`}
         </p>
       </div>
 
-      <section className="course-progress" aria-label="Progresso do curso">
+      <section
+        className="course-progress"
+        aria-label={isPt ? 'Progresso do curso' : 'Course progress'}
+      >
         <div className="course-progress-top">
           <div>
-            <div className="course-progress-label">Seu progresso</div>
+            <div className="course-progress-label">
+              {isPt ? 'Seu progresso' : 'Your progress'}
+            </div>
             <div className="course-progress-value">
-              {doneCount} / {totalLessons} aulas concluídas ({progressPct}%)
+              {isPt
+                ? `${doneCount} / ${totalLessons} aulas concluídas (${progressPct}%)`
+                : `${doneCount} / ${totalLessons} lessons completed (${progressPct}%)`}
             </div>
           </div>
           <div className="course-progress-actions">
@@ -107,7 +156,13 @@ export function CoursePage() {
                 onClick={() => setActiveLesson(nextLesson)}
               >
                 <Play size={14} aria-hidden="true" />
-                {doneCount === 0 ? 'Começar aula 1' : `Continuar · Aula ${nextLesson.order}`}
+                {doneCount === 0
+                  ? isPt
+                    ? 'Começar aula 1'
+                    : 'Start lesson 1'
+                  : isPt
+                    ? `Continuar · Aula ${nextLesson.order}`
+                    : `Continue · Lesson ${nextLesson.order}`}
               </button>
             )}
             {doneCount > 0 && (
@@ -115,10 +170,14 @@ export function CoursePage() {
                 type="button"
                 className="btn"
                 onClick={resetProgress}
-                title="Zerar progresso salvo neste navegador"
+                title={
+                  isPt
+                    ? 'Zerar progresso salvo neste navegador'
+                    : 'Reset progress saved in this browser'
+                }
               >
                 <RotateCcw size={14} aria-hidden="true" />
-                Zerar
+                {isPt ? 'Zerar' : 'Reset'}
               </button>
             )}
           </div>
@@ -129,24 +188,28 @@ export function CoursePage() {
           aria-valuenow={progressPct}
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-label="Aulas assistidas"
+          aria-label={isPt ? 'Aulas assistidas' : 'Completed lessons'}
         >
           <div className="course-bar-fill" style={{ width: `${progressPct}%` }} />
         </div>
       </section>
 
       <div className="glossary-toolbar">
-        <div className="chips-row" role="group" aria-label="Filtrar por módulo">
+        <div
+          className="chips-row"
+          role="group"
+          aria-label={isPt ? 'Filtrar por módulo' : 'Filter by module'}
+        >
           <button
             type="button"
             className="chip-btn"
             aria-pressed={filter === 'all'}
             onClick={() => setFilter('all')}
           >
-            Todos ({totalLessons})
+            {isPt ? `Todos (${totalLessons})` : `All (${totalLessons})`}
           </button>
-          {COURSE_MODULES.map((mod) => {
-            const modLessons = COURSE_LESSONS.filter((l) => l.module === mod.id);
+          {modules.map((mod) => {
+            const modLessons = lessons.filter((l) => l.module === mod.id);
             const modDone = modLessons.filter((l) => watched.has(l.id)).length;
             return (
               <button
@@ -163,7 +226,10 @@ export function CoursePage() {
         </div>
       </div>
 
-      <section className="course-grid" aria-label="Lista de aulas">
+      <section
+        className="course-grid"
+        aria-label={isPt ? 'Lista de aulas' : 'Lesson list'}
+      >
         {visibleLessons.map((lesson) => {
           const isDone = watched.has(lesson.id);
           return (
@@ -172,7 +238,9 @@ export function CoursePage() {
               className={`course-card${isDone ? ' is-done' : ''}`}
             >
               <div className="course-card-head">
-                <span className="course-order">Aula {lesson.order}</span>
+                <span className="course-order">
+                  {isPt ? `Aula ${lesson.order}` : `Lesson ${lesson.order}`}
+                </span>
                 <span className="course-level">{lesson.durationHint}</span>
               </div>
 
@@ -189,7 +257,7 @@ export function CoursePage() {
                   onClick={() => setActiveLesson(lesson)}
                 >
                   <Play size={14} aria-hidden="true" />
-                  Assistir
+                  {isPt ? 'Assistir' : 'Watch'}
                 </button>
                 <button
                   type="button"
@@ -202,7 +270,13 @@ export function CoursePage() {
                   ) : (
                     <Circle size={15} aria-hidden="true" />
                   )}
-                  {isDone ? 'Assistida' : 'Marcar assistida'}
+                  {isDone
+                    ? isPt
+                      ? 'Assistida'
+                      : 'Completed'
+                    : isPt
+                      ? 'Marcar assistida'
+                      : 'Mark completed'}
                 </button>
               </div>
             </article>
@@ -212,7 +286,11 @@ export function CoursePage() {
 
       <VideoDialog
         open={activeLesson !== null}
-        title={activeLesson ? `Aula ${activeLesson.order} — ${activeLesson.title}` : ''}
+        title={
+          activeLesson
+            ? `${isPt ? 'Aula' : 'Lesson'} ${activeLesson.order} — ${activeLesson.title}`
+            : ''
+        }
         subtitle={
           activeLesson
             ? `${activeLesson.channel} · ${activeLesson.moduleTitle}`

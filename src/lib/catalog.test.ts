@@ -8,7 +8,16 @@ import {
 } from './catalog';
 import aslVideos from '../data/asl/videos.json';
 import bslVideos from '../data/bsl/videos.json';
+import aslGlossary from '../data/asl/glossary-terms.json';
+import bslGlossary from '../data/bsl/glossary-terms.json';
+import { ASL_COURSE_LESSONS } from '../data/asl/course';
+import { BSL_COURSE_LESSONS } from '../data/bsl/course';
+import { ASL_KIDS_VIDEOS } from '../data/asl/kids';
+import { BSL_KIDS_VIDEOS } from '../data/bsl/kids';
+import { ASL_SOURCES_CREDITS, BSL_SOURCES_CREDITS } from '../data/intlCredits';
+import { buildGlossaryIndex, segmentVerseText } from './glossaryMatcher';
 import { langStorageKey } from './signLanguage';
+import type { GlossaryTermEntry } from './catalog';
 
 const YT_ID_RE = /^[A-Za-z0-9_-]{11}$/;
 
@@ -74,12 +83,48 @@ describe('catálogo Scriptorium Libras', () => {
     for (const v of aslVideos) {
       expect(YT_ID_RE.test(v.videoId)).toBe(true);
     }
-    expect(bslVideos.length).toBeGreaterThan(0);
+    expect(bslVideos.length).toBeGreaterThanOrEqual(10);
     for (const v of bslVideos) {
       expect(YT_ID_RE.test(v.videoId)).toBe(true);
     }
     expect(langStorageKey('libras', 'signs')).not.toBe(langStorageKey('asl', 'signs'));
     expect(langStorageKey('asl', 'signs')).not.toBe(langStorageKey('bsl', 'signs'));
     expect(langStorageKey('libras', 'signs')).not.toBe(langStorageKey('bsl', 'signs'));
+  });
+
+  test('glossário, curso, infantil e créditos ASL/BSL são válidos e completos', () => {
+    expect(aslGlossary.length).toBeGreaterThanOrEqual(100);
+    expect(bslGlossary.length).toBeGreaterThanOrEqual(40);
+    for (const t of [...aslGlossary, ...bslGlossary]) {
+      expect(YT_ID_RE.test(t.videoId)).toBe(true);
+      expect(t.term.length).toBeGreaterThan(0);
+      expect(t.matchForms.length).toBeGreaterThan(0);
+    }
+    expect(ASL_COURSE_LESSONS.length).toBeGreaterThanOrEqual(20);
+    expect(BSL_COURSE_LESSONS.length).toBeGreaterThanOrEqual(20);
+    for (const l of [...ASL_COURSE_LESSONS, ...BSL_COURSE_LESSONS]) {
+      expect(YT_ID_RE.test(l.videoId)).toBe(true);
+    }
+    expect(ASL_KIDS_VIDEOS.length).toBeGreaterThanOrEqual(10);
+    expect(BSL_KIDS_VIDEOS.length).toBeGreaterThanOrEqual(10);
+    for (const k of [...ASL_KIDS_VIDEOS, ...BSL_KIDS_VIDEOS]) {
+      expect(YT_ID_RE.test(k.videoId)).toBe(true);
+    }
+    expect(ASL_SOURCES_CREDITS.length).toBeGreaterThanOrEqual(10);
+    expect(BSL_SOURCES_CREDITS.length).toBeGreaterThanOrEqual(15);
+    for (const c of [...ASL_SOURCES_CREDITS, ...BSL_SOURCES_CREDITS]) {
+      expect(c.url.startsWith('https://')).toBe(true);
+      expect(c.license.length).toBeGreaterThan(0);
+    }
+  });
+
+  test('matching em inglês (ASL/BSL) reconhece formas flexionadas nos versículos', () => {
+    const idx = buildGlossaryIndex(aslGlossary as GlossaryTermEntry[]);
+    const segs = segmentVerseText('God loved the world and answered our prayers', 'John', idx, 'en');
+    const matchedWords = segs
+      .filter((s) => s.entries && s.entries.length > 0)
+      .map((s) => s.text.toLowerCase());
+    expect(matchedWords.includes('god')).toBe(true);
+    expect(matchedWords.includes('loved') || matchedWords.includes('prayers')).toBe(true);
   });
 });

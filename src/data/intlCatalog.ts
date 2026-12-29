@@ -136,8 +136,8 @@ export const BSL_VOCAB_VIDEOS: IntlVocabEntry[] = [
   {
     id: 'bsl-lords-prayer',
     term: "The Lord's Prayer (BSL)",
-    channel: 'Christian BSL',
-    videoId: 'etTMuzLbaQ8',
+    channel: 'Devana Parish Church of Scotland, Aberdeen',
+    videoId: 'q1iG0JaetSA',
     category: 'Scripture & Prayer',
   },
   {

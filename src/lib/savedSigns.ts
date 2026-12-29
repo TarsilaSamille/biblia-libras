@@ -13,9 +13,19 @@ export interface SavedSignEntry {
   savedAt: number;
 }
 
-const FAV_KEY = 'scriptorium-libras-fav-signs-v1';
-const RECENT_KEY = 'scriptorium-libras-recent-signs-v1';
+import { getSignLang, langStorageKey } from './signLanguage';
+
+const FAV_KEY_BASE = 'scriptorium-libras-fav-signs-v1';
+const RECENT_KEY_BASE = 'scriptorium-libras-recent-signs-v1';
 const MAX_RECENT = 20;
+
+function favKey(): string {
+  return langStorageKey(getSignLang(), FAV_KEY_BASE);
+}
+
+function recentKey(): string {
+  return langStorageKey(getSignLang(), RECENT_KEY_BASE);
+}
 
 function readList(key: string): SavedSignEntry[] {
   try {
@@ -42,7 +52,7 @@ function normalizeStatus(item: SavedSignEntry): SignStatus {
 }
 
 export function getSavedSigns(): SavedSignEntry[] {
-  return readList(FAV_KEY).map((item) => ({
+  return readList(favKey()).map((item) => ({
     ...item,
     status: normalizeStatus(item),
   }));
@@ -61,7 +71,7 @@ export function getKnownSigns(): SavedSignEntry[] {
 }
 
 export function getRecentSigns(): SavedSignEntry[] {
-  return readList(RECENT_KEY);
+  return readList(recentKey());
 }
 
 export function getSignStatus(id: string): SignStatus | null {
@@ -96,26 +106,26 @@ export function setSignStatus(
 ): SignStatus | null {
   const list = getSavedSigns().filter((item) => item.id !== entry.id);
   if (nextStatus === null) {
-    writeList(FAV_KEY, list);
+    writeList(favKey(), list);
     return null;
   }
   const updated: SavedSignEntry[] = [
     { ...entry, status: nextStatus, savedAt: Date.now() },
     ...list,
   ].slice(0, 300);
-  writeList(FAV_KEY, updated);
+  writeList(favKey(), updated);
   return nextStatus;
 }
 
 export function recordViewedSign(entry: Omit<SavedSignEntry, 'savedAt'>): void {
-  const list = readList(RECENT_KEY).filter((item) => item.id !== entry.id);
+  const list = readList(recentKey()).filter((item) => item.id !== entry.id);
   const next: SavedSignEntry[] = [{ ...entry, savedAt: Date.now() }, ...list].slice(
     0,
     MAX_RECENT,
   );
-  writeList(RECENT_KEY, next);
+  writeList(recentKey(), next);
 }
 
 export function clearRecentSigns(): void {
-  writeList(RECENT_KEY, []);
+  writeList(recentKey(), []);
 }

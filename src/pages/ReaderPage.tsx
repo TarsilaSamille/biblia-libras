@@ -16,13 +16,16 @@ import {
 } from '../data/books';
 import {
   BOOKS_WITH_VIDEOS,
+  VIDEOS,
   VIDEO_COUNT_BY_BOOK,
   findVideoForVerse,
-  getChaptersWithVideos,
+  getBooksWithVideosFromList,
+  getChaptersWithVideosFromList,
   getGlossaryForChapter,
-  getSourcesForChapter,
-  getVideosForChapter,
+  getVideosForChapterFromList,
   loadBibleBook,
+  loadGlossaryTermsForLang,
+  loadVideosForLang,
   sourceDisplayName,
   youtubeEmbedUrl,
   type BibleVerse,
@@ -31,16 +34,28 @@ import {
   type LibrasSource,
   type VideoEntry,
 } from '../lib/catalog';
-import { countChapterGlossaryMatches, segmentVerseText } from '../lib/glossaryMatcher';
+import {
+  buildGlossaryIndex,
+  countChapterGlossaryMatches,
+  segmentVerseText,
+  type GlossaryIndex,
+} from '../lib/glossaryMatcher';
 import { VideoDialog } from '../components/VideoDialog';
 import { WordSignDialog } from '../components/WordSignDialog';
 import { DatilologiaDialog } from '../components/DatilologiaDialog';
 import { getBestStatusForIds, getStatusMap } from '../lib/savedSigns';
+import { SIGN_LANG_META, langStorageKey, type SignLang } from '../lib/signLanguage';
 
-const LAST_READ_KEY = 'scriptorium-libras-last-read-v1';
+const LAST_READ_KEY_BASE = 'scriptorium-libras-last-read-v1';
+const BIBLE_VERSION_KEY_BASE = 'scriptorium-libras-bible-version';
 const TS_OVERRIDES_KEY = 'scriptorium-libras-ts-overrides-v1';
 
 type SignStudyFilter = 'all' | 'learning' | 'hide_known';
+
+function versionsForLang(signLang: SignLang) {
+  const bibleLang = SIGN_LANG_META[signLang].bibleLang;
+  return BIBLE_VERSIONS.filter((v) => v.lang === bibleLang);
+}
 
 function loadTsOverrides(): Record<string, number> {
   try {
@@ -76,16 +91,22 @@ interface ReaderState {
   vid: string | null;
 }
 
-function readInitialState(): ReaderState {
+function readInitialState(signLang: SignLang): ReaderState {
+  const allowedVersions = versionsForLang(signLang);
+  const defaultVer = SIGN_LANG_META[signLang].defaultBibleVersion;
+  const lastReadKey = langStorageKey(signLang, LAST_READ_KEY_BASE);
+  const versionKey = langStorageKey(signLang, BIBLE_VERSION_KEY_BASE);
   const params = new URLSearchParams(window.location.search);
   const hasUrlParams =
     params.has('v') || params.has('b') || params.has('c') || params.has('vid');
   if (!hasUrlParams) {
     try {
-      const saved = JSON.parse(localStorage.getItem(LAST_READ_KEY) || 'null');
+      const saved = JSON.parse(localStorage.getItem(lastReadKey) || 'null');
+      const savedVersionRaw = localStorage.getItem(versionKey);
       if (saved && typeof saved === 'object') {
+        const candidateVer = saved.version ?? savedVersionRaw;
         const validVer =
-          BIBLE_VERSIONS.find((v) => v.code === saved.version)?.code ?? 'NVIPT';
+          allowedVersions.find((v) => v.code === candidateVer)?.code ?? defaultVer;
         const book = BOOK_BY_ID.get(Number(saved.bookId)) ?? BOOK_BY_ID.get(40)!;
         const ch = Number(saved.chapter);
         const chapter =
@@ -93,12 +114,17 @@ function readInitialState(): ReaderState {
         const vid = typeof saved.vid === 'string' ? saved.vid : null;
         return { version: validVer, bookId: book.id, chapter, vid };
       }
+      if (savedVersionRaw) {
+        const validVer =
+          allowedVersions.find((v) => v.code === savedVersionRaw)?.code ?? defaultVer;
+        return { version: validVer, bookId: 40, chapter: 1, vid: null };
+      }
     } catch {
       // ignore storage errors
     }
   }
-  const rawVer = (params.get('v') || 'NVIPT').toUpperCase();
-  const validVer = BIBLE_VERSIONS.find((v) => v.code === rawVer)?.code ?? 'NVIPT';
+  const rawVer = (params.get('v') || defaultVer).toUpperCase();
+  const validVer = allowedVersions.find((v) => v.code === rawVer)?.code ?? defaultVer;
   const rawBook = (params.get('b') || 'mt').toLowerCase();
   const book = BOOK_BY_ABBREV.get(rawBook) ?? BOOK_BY_ID.get(40)!;
   const rawCh = Number(params.get('c') || '1');
@@ -124,13 +150,22 @@ function fmtTime(sec: number): string {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
-export function ReaderPage() {
-  const initial = useMemo(() => readInitialState(), []);
+interface ReaderPageProps {
+  signLang?: SignLang;
+}
+
+export function ReaderPage({ signLang = 'libras' }: ReaderPageProps) {
+  const isPt = signLang === 'libras';
+  const langMeta = SIGN_LANG_META[signLang];
+  const bibleLang = langMeta.bibleLang;
+  const availableVersions = useMemo(() => versionsForLang(signLang), [signLang]);
+
+  const initial = useMemo(() => readInitialState(signLang), [signLang]);
   const [version, setVersion] = useState<BibleVersionCode>(initial.version);
   const [bookId, setBookId] = useState<number>(initial.bookId);
   const [chapter, setChapter] = useState<number>(initial.chapter);
   const [onlyWithVideos, setOnlyWithVideos] = useState<boolean>(() =>
-    VIDEO_COUNT_BY_BOOK.has(initial.bookId),
+    signLang === 'libras' ? VIDEO_COUNT_BY_BOOK.has(initial.bookId) : true,
   );
   const [sourceFilter, setSourceFilter] = useState<'all' | LibrasSource>('all');
   const [activeVideoId, setActiveVideoId] = useState<string | null>(initial.vid);
@@ -146,6 +181,16 @@ export function ReaderPage() {
   const [signStudyFilter, setSignStudyFilter] = useState<SignStudyFilter>('all');
   const [tsOverrides, setTsOverrides] = useState<Record<string, number>>(() => loadTsOverrides());
   const [copiedLink, setCopiedLink] = useState(false);
+
+  const [langVideos, setLangVideos] = useState<VideoEntry[]>(() =>
+    signLang === 'libras' ? VIDEOS : [],
+  );
+  const [langGlossaryIndex, setLangGlossaryIndex] = useState<GlossaryIndex | undefined>(
+    undefined,
+  );
+  const [videosLoadedFor, setVideosLoadedFor] = useState<SignLang>(
+    signLang === 'libras' ? 'libras' : 'libras',
+  );
 
   const [verses, setVerses] = useState<BibleVerse[]>([]);
   const [loadingText, setLoadingText] = useState<boolean>(true);
@@ -168,13 +213,83 @@ export function ReaderPage() {
     };
   }, []);
 
+  // Load videos & glossary dynamically for ASL/BSL; use static bundles for Libras
+  useEffect(() => {
+    let cancelled = false;
+    const nextInit = readInitialState(signLang);
+    setVersion(nextInit.version);
+    setBookId(nextInit.bookId);
+    setChapter(nextInit.chapter);
+    setActiveVideoId(nextInit.vid);
+    setSourceFilter('all');
+    setSelectedVerseJump(null);
+    setOnlyVideoVerses(false);
+    setWordSignModal(null);
+    setDatilologiaWord(null);
+    setGlossaryModal(null);
+
+    if (signLang === 'libras') {
+      setLangVideos(VIDEOS);
+      setLangGlossaryIndex(undefined);
+      setVideosLoadedFor('libras');
+      setOnlyWithVideos(VIDEO_COUNT_BY_BOOK.has(nextInit.bookId));
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    setLangVideos([]);
+    setLangGlossaryIndex(undefined);
+    Promise.all([loadVideosForLang(signLang), loadGlossaryTermsForLang(signLang)])
+      .then(([loadedVideos, loadedTerms]) => {
+        if (cancelled) return;
+        setLangVideos(loadedVideos);
+        setLangGlossaryIndex(buildGlossaryIndex(loadedTerms));
+        setVideosLoadedFor(signLang);
+        const booksWithVid = getBooksWithVideosFromList(loadedVideos);
+        const hasCurrent = booksWithVid.some((b) => b.id === nextInit.bookId);
+        if (booksWithVid.length > 0) {
+          setOnlyWithVideos(hasCurrent);
+        } else {
+          setOnlyWithVideos(false);
+        }
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setLangVideos([]);
+        setLangGlossaryIndex(buildGlossaryIndex([]));
+        setVideosLoadedFor(signLang);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [signLang]);
+
   const signStatusMap = useMemo(() => {
     void signStatusTick;
+    void signLang;
     return getStatusMap();
-  }, [signStatusTick]);
+  }, [signStatusTick, signLang]);
+
+  const videoCountByBook = useMemo(() => {
+    if (isPt) return VIDEO_COUNT_BY_BOOK;
+    const m = new Map<number, number>();
+    for (const v of langVideos) {
+      m.set(v.bookId, (m.get(v.bookId) ?? 0) + 1);
+    }
+    return m;
+  }, [isPt, langVideos]);
+
+  const booksWithVideos = useMemo(
+    () => (isPt ? BOOKS_WITH_VIDEOS : getBooksWithVideosFromList(langVideos)),
+    [isPt, langVideos],
+  );
 
   const currentBook = BOOK_BY_ID.get(bookId) ?? BIBLE_BOOKS[39];
-  const selectableBooks = onlyWithVideos ? BOOKS_WITH_VIDEOS : BIBLE_BOOKS;
+  const currentBookName = isPt ? currentBook.name : currentBook.nameEn;
+  const selectableBooks =
+    onlyWithVideos && booksWithVideos.length > 0 ? booksWithVideos : BIBLE_BOOKS;
   const otBooks = useMemo(
     () => selectableBooks.filter((b) => b.testament === 'AT'),
     [selectableBooks],
@@ -184,23 +299,32 @@ export function ReaderPage() {
     [selectableBooks],
   );
 
-  const availableSources = useMemo(
-    () => getSourcesForChapter(bookId, chapter),
-    [bookId, chapter],
-  );
+  const availableSources = useMemo(() => {
+    const ordered = getVideosForChapterFromList(langVideos, bookId, chapter, 'all');
+    const seen = new Set<LibrasSource>();
+    const list: LibrasSource[] = [];
+    for (const v of ordered) {
+      if (!seen.has(v.source)) {
+        seen.add(v.source);
+        list.push(v.source);
+      }
+    }
+    return list;
+  }, [langVideos, bookId, chapter]);
+
   const effectiveSource: 'all' | LibrasSource =
     sourceFilter !== 'all' && availableSources.includes(sourceFilter)
       ? sourceFilter
       : 'all';
 
   const chapterVideos = useMemo(
-    () => getVideosForChapter(bookId, chapter, effectiveSource),
-    [bookId, chapter, effectiveSource],
+    () => getVideosForChapterFromList(langVideos, bookId, chapter, effectiveSource),
+    [langVideos, bookId, chapter, effectiveSource],
   );
 
   const chapterGlossary = useMemo(
-    () => getGlossaryForChapter(bookId, chapter),
-    [bookId, chapter],
+    () => (isPt ? getGlossaryForChapter(bookId, chapter) : []),
+    [isPt, bookId, chapter],
   );
 
   const activeVideo: VideoEntry | null = useMemo(() => {
@@ -218,13 +342,14 @@ export function ReaderPage() {
 
   // Keep activeVideoId synced with valid chapter videos & remap verse jump when switching videos
   useEffect(() => {
+    if (videosLoadedFor !== signLang) return;
     if (activeVideo && activeVideo.videoId !== activeVideoId) {
       setActiveVideoId(activeVideo.videoId);
     } else if (!activeVideo && activeVideoId !== null) {
       setActiveVideoId(null);
     }
     setSelectedVerseJump((prev) => {
-      if (!prev || !activeVideo) return null;
+      if (!prev || !activeVideo || !isPt) return null;
       if (prev.videoId === activeVideo.videoId) return prev;
       const targetTs = VERSE_TIMESTAMPS[activeVideo.videoId]?.verses.find(
         (r) => r.v === prev.v,
@@ -238,12 +363,13 @@ export function ReaderPage() {
         nonce: Date.now(),
       };
     });
-  }, [activeVideo, activeVideoId]);
+  }, [activeVideo, activeVideoId, isPt, videosLoadedFor, signLang]);
 
-  // Sync URL query params so passages are shareable
+  // Sync URL query params so passages are shareable (preserving ?lang= for ASL/BSL)
   useEffect(() => {
     if (window.location.pathname !== '/') return;
     const params = new URLSearchParams();
+    if (signLang !== 'libras') params.set('lang', signLang);
     params.set('v', version);
     params.set('b', currentBook.abbrev);
     params.set('c', String(chapter));
@@ -252,13 +378,14 @@ export function ReaderPage() {
     window.history.replaceState(null, '', nextUrl);
     try {
       localStorage.setItem(
-        LAST_READ_KEY,
+        langStorageKey(signLang, LAST_READ_KEY_BASE),
         JSON.stringify({ version, bookId, chapter, vid: activeVideo?.videoId ?? null }),
       );
+      localStorage.setItem(langStorageKey(signLang, BIBLE_VERSION_KEY_BASE), version);
     } catch {
       // ignore storage errors
     }
-  }, [version, currentBook.abbrev, bookId, chapter, activeVideo]);
+  }, [signLang, version, currentBook.abbrev, bookId, chapter, activeVideo]);
 
   // Load Bible book JSON from static /bible/
   useEffect(() => {
@@ -273,21 +400,25 @@ export function ReaderPage() {
       })
       .catch(() => {
         if (cancelled) return;
-        setTextError('Não foi possível carregar o texto deste capítulo.');
+        setTextError(
+          isPt
+            ? 'Não foi possível carregar o texto deste capítulo.'
+            : 'Could not load the text for this chapter.',
+        );
         setVerses([]);
         setLoadingText(false);
       });
     return () => {
       cancelled = true;
     };
-  }, [version, bookId, chapter]);
+  }, [version, bookId, chapter, isPt]);
 
   const handleBookChange = (nextBookId: number) => {
     const targetBook = BOOK_BY_ID.get(nextBookId);
     if (!targetBook) return;
     setBookId(nextBookId);
     setSourceFilter('all');
-    const chaptersWithVid = getChaptersWithVideos(nextBookId);
+    const chaptersWithVid = getChaptersWithVideosFromList(langVideos, nextBookId);
     if (onlyWithVideos && chaptersWithVid.length > 0) {
       setChapter(chaptersWithVid[0]);
     } else {
@@ -298,8 +429,8 @@ export function ReaderPage() {
 
   const handleToggleOnlyVideos = (checked: boolean) => {
     setOnlyWithVideos(checked);
-    if (checked && !VIDEO_COUNT_BY_BOOK.has(bookId) && BOOKS_WITH_VIDEOS.length > 0) {
-      handleBookChange(BOOKS_WITH_VIDEOS[0].id);
+    if (checked && !videoCountByBook.has(bookId) && booksWithVideos.length > 0) {
+      handleBookChange(booksWithVideos[0].id);
     }
   };
 
@@ -311,31 +442,47 @@ export function ReaderPage() {
   }, [verses, onlyVideoVerses, activeVideo]);
 
   const chapterMatchCount = useMemo(
-    () => countChapterGlossaryMatches(displayedVerses, currentBook.name),
-    [displayedVerses, currentBook.name],
+    () =>
+      isPt
+        ? countChapterGlossaryMatches(displayedVerses, currentBookName)
+        : langGlossaryIndex
+          ? countChapterGlossaryMatches(
+              displayedVerses,
+              currentBookName,
+              langGlossaryIndex,
+              'en',
+            )
+          : 0,
+    [isPt, displayedVerses, currentBookName, langGlossaryIndex],
   );
 
   const versionLabel =
-    BIBLE_VERSIONS.find((v) => v.code === version)?.label ?? version;
+    availableVersions.find((v) => v.code === version)?.label ?? version;
 
-  const activeVideoTs = activeVideo ? VERSE_TIMESTAMPS[activeVideo.videoId] ?? null : null;
+  const activeVideoTs =
+    isPt && activeVideo ? VERSE_TIMESTAMPS[activeVideo.videoId] ?? null : null;
   const activeJumpForVideo =
-    activeVideo && selectedVerseJump && selectedVerseJump.videoId === activeVideo.videoId
+    isPt && activeVideo && selectedVerseJump && selectedVerseJump.videoId === activeVideo.videoId
       ? selectedVerseJump
       : null;
 
   return (
     <div className="reader-root">
       <h1 className="sr-only">
-        Bíblia em Libras — {currentBook.name} {chapter}
+        {isPt
+          ? `Bíblia em Libras — ${currentBookName} ${chapter}`
+          : `${langMeta.name} Bible — ${currentBookName} ${chapter}`}
       </h1>
 
       {/* Controls */}
-      <section className="controls-card" aria-label="Selecionar passagem bíblica">
+      <section
+        className="controls-card"
+        aria-label={isPt ? 'Selecionar passagem bíblica' : 'Select Bible passage'}
+      >
         <div className="controls-row">
           <div className="field field-book">
             <label htmlFor="select-book" className="field-label">
-              Livro
+              {isPt ? 'Livro' : 'Book'}
             </label>
             <select
               id="select-book"
@@ -344,12 +491,12 @@ export function ReaderPage() {
               onChange={(e) => handleBookChange(Number(e.target.value))}
             >
               {otBooks.length > 0 && (
-                <optgroup label="Antigo Testamento">
+                <optgroup label={isPt ? 'Antigo Testamento' : 'Old Testament'}>
                   {otBooks.map((b) => {
-                    const cnt = VIDEO_COUNT_BY_BOOK.get(b.id) ?? 0;
+                    const cnt = videoCountByBook.get(b.id) ?? 0;
                     return (
                       <option key={b.id} value={b.id}>
-                        {b.name}
+                        {isPt ? b.name : b.nameEn}
                         {cnt > 0 ? ` (${cnt})` : ''}
                       </option>
                     );
@@ -357,12 +504,12 @@ export function ReaderPage() {
                 </optgroup>
               )}
               {ntBooks.length > 0 && (
-                <optgroup label="Novo Testamento">
+                <optgroup label={isPt ? 'Novo Testamento' : 'New Testament'}>
                   {ntBooks.map((b) => {
-                    const cnt = VIDEO_COUNT_BY_BOOK.get(b.id) ?? 0;
+                    const cnt = videoCountByBook.get(b.id) ?? 0;
                     return (
                       <option key={b.id} value={b.id}>
-                        {b.name}
+                        {isPt ? b.name : b.nameEn}
                         {cnt > 0 ? ` (${cnt})` : ''}
                       </option>
                     );
@@ -374,7 +521,7 @@ export function ReaderPage() {
 
           <div className="field field-chapter">
             <label htmlFor="select-chapter" className="field-label">
-              Capítulo
+              {isPt ? 'Capítulo' : 'Chapter'}
             </label>
             <div className="chapter-stepper">
               <button
@@ -385,7 +532,7 @@ export function ReaderPage() {
                   setChapter((c) => Math.max(1, c - 1));
                   setActiveVideoId(null);
                 }}
-                aria-label="Capítulo anterior"
+                aria-label={isPt ? 'Capítulo anterior' : 'Previous chapter'}
               >
                 <ChevronLeft size={16} aria-hidden="true" />
               </button>
@@ -400,7 +547,7 @@ export function ReaderPage() {
               >
                 {Array.from({ length: currentBook.chapters }, (_, i) => i + 1).map(
                   (c) => {
-                    const hasVid = getChaptersWithVideos(bookId).includes(c);
+                    const hasVid = getChaptersWithVideosFromList(langVideos, bookId).includes(c);
                     return (
                       <option key={c} value={c}>
                         {c}
@@ -418,7 +565,7 @@ export function ReaderPage() {
                   setChapter((c) => Math.min(currentBook.chapters, c + 1));
                   setActiveVideoId(null);
                 }}
-                aria-label="Próximo capítulo"
+                aria-label={isPt ? 'Próximo capítulo' : 'Next chapter'}
               >
                 <ChevronRight size={16} aria-hidden="true" />
               </button>
@@ -427,7 +574,7 @@ export function ReaderPage() {
 
           <div className="field field-version">
             <label htmlFor="select-version" className="field-label">
-              Tradução
+              {isPt ? 'Tradução' : 'Translation'}
             </label>
             <select
               id="select-version"
@@ -435,7 +582,7 @@ export function ReaderPage() {
               value={version}
               onChange={(e) => setVersion(e.target.value as BibleVersionCode)}
             >
-              {BIBLE_VERSIONS.map((v) => (
+              {availableVersions.map((v) => (
                 <option key={v.code} value={v.code}>
                   {v.label}
                 </option>
@@ -452,10 +599,14 @@ export function ReaderPage() {
               onChange={(e) => handleToggleOnlyVideos(e.target.checked)}
             />
             <span className="label-full">
-              Só livros com vídeo em Libras ({BOOKS_WITH_VIDEOS.length} de 66)
+              {isPt
+                ? `Só livros com vídeo em Libras (${booksWithVideos.length} de 66)`
+                : `Only books with ${langMeta.name} video (${booksWithVideos.length} of 66)`}
             </span>
             <span className="label-short">
-              Só c/ vídeo ({BOOKS_WITH_VIDEOS.length})
+              {isPt
+                ? `Só c/ vídeo (${booksWithVideos.length})`
+                : `With video (${booksWithVideos.length})`}
             </span>
           </label>
 
@@ -463,54 +614,74 @@ export function ReaderPage() {
             <div
               className="segmented"
               role="group"
-              aria-label="Filtrar fonte do vídeo em Libras"
+              aria-label={
+                isPt
+                  ? 'Filtrar fonte do vídeo em Libras'
+                  : `Filter ${langMeta.name} video source`
+              }
             >
               <button
                 type="button"
                 aria-pressed={effectiveSource === 'all'}
                 onClick={() => setSourceFilter('all')}
               >
-                Todas ({getVideosForChapter(bookId, chapter, 'all').length})
+                {isPt ? 'Todas' : 'All'} ({getVideosForChapterFromList(langVideos, bookId, chapter, 'all').length})
               </button>
-              {availableSources.includes('dot') && (
-                <button
-                  type="button"
-                  aria-pressed={effectiveSource === 'dot'}
-                  onClick={() => setSourceFilter('dot')}
-                >
-                  <span className="label-full">Bíblia TPS / DOT</span>
-                  <span className="label-short">TPS</span>{' '}
-                  ({getVideosForChapter(bookId, chapter, 'dot').length})
-                </button>
-              )}
-              {availableSources.includes('sbb') && (
-                <button
-                  type="button"
-                  aria-pressed={effectiveSource === 'sbb'}
-                  onClick={() => setSourceFilter('sbb')}
-                >
-                  SBB ({getVideosForChapter(bookId, chapter, 'sbb').length})
-                </button>
-              )}
-              {availableSources.includes('multiplique') && (
-                <button
-                  type="button"
-                  aria-pressed={effectiveSource === 'multiplique'}
-                  onClick={() => setSourceFilter('multiplique')}
-                >
-                  Multiplique TV ({getVideosForChapter(bookId, chapter, 'multiplique').length})
-                </button>
-              )}
-              {availableSources.includes('comunicar') && (
-                <button
-                  type="button"
-                  aria-pressed={effectiveSource === 'comunicar'}
-                  onClick={() => setSourceFilter('comunicar')}
-                >
-                  <span className="label-full">Comunicar</span>
-                  <span className="label-short">Com.</span>{' '}
-                  ({getVideosForChapter(bookId, chapter, 'comunicar').length})
-                </button>
+              {isPt ? (
+                <>
+                  {availableSources.includes('dot') && (
+                    <button
+                      type="button"
+                      aria-pressed={effectiveSource === 'dot'}
+                      onClick={() => setSourceFilter('dot')}
+                    >
+                      <span className="label-full">Bíblia TPS / DOT</span>
+                      <span className="label-short">TPS</span>{' '}
+                      ({getVideosForChapterFromList(langVideos, bookId, chapter, 'dot').length})
+                    </button>
+                  )}
+                  {availableSources.includes('sbb') && (
+                    <button
+                      type="button"
+                      aria-pressed={effectiveSource === 'sbb'}
+                      onClick={() => setSourceFilter('sbb')}
+                    >
+                      SBB ({getVideosForChapterFromList(langVideos, bookId, chapter, 'sbb').length})
+                    </button>
+                  )}
+                  {availableSources.includes('multiplique') && (
+                    <button
+                      type="button"
+                      aria-pressed={effectiveSource === 'multiplique'}
+                      onClick={() => setSourceFilter('multiplique')}
+                    >
+                      Multiplique TV ({getVideosForChapterFromList(langVideos, bookId, chapter, 'multiplique').length})
+                    </button>
+                  )}
+                  {availableSources.includes('comunicar') && (
+                    <button
+                      type="button"
+                      aria-pressed={effectiveSource === 'comunicar'}
+                      onClick={() => setSourceFilter('comunicar')}
+                    >
+                      <span className="label-full">Comunicar</span>
+                      <span className="label-short">Com.</span>{' '}
+                      ({getVideosForChapterFromList(langVideos, bookId, chapter, 'comunicar').length})
+                    </button>
+                  )}
+                </>
+              ) : (
+                availableSources.map((src) => (
+                  <button
+                    key={src}
+                    type="button"
+                    aria-pressed={effectiveSource === src}
+                    onClick={() => setSourceFilter(src)}
+                  >
+                    {sourceDisplayName(src)} (
+                    {getVideosForChapterFromList(langVideos, bookId, chapter, src).length})
+                  </button>
+                ))
               )}
             </div>
           )}
@@ -520,7 +691,10 @@ export function ReaderPage() {
       {/* Split Reading Workspace */}
       <div className="reader-grid">
         {/* Video Column */}
-        <section className="video-column" aria-label="Vídeo em Libras">
+        <section
+          className="video-column"
+          aria-label={isPt ? 'Vídeo em Libras' : `${langMeta.name} video`}
+        >
           <div className="panel">
             {activeVideo ? (
               <>
@@ -540,7 +714,12 @@ export function ReaderPage() {
                           })
                         : youtubeEmbedUrl(activeVideo.videoId)
                     }
-                    title={activeVideo.title || `${currentBook.name} ${activeVideo.label} em Libras`}
+                    title={
+                      activeVideo.title ||
+                      (isPt
+                        ? `${currentBookName} ${activeVideo.label} em Libras`
+                        : `${currentBookName} ${activeVideo.label} in ${langMeta.name}`)
+                    }
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowFullScreen
                     referrerPolicy="strict-origin-when-cross-origin"
@@ -574,7 +753,7 @@ export function ReaderPage() {
                                 activeJumpForVideo.start,
                             );
                             const answer = window.prompt(
-                              `Tempo exato para ${currentBook.name} ${chapter}:${activeJumpForVideo.v} (ex.: 1:25):`,
+                              `Tempo exato para ${currentBookName} ${chapter}:${activeJumpForVideo.v} (ex.: 1:25):`,
                               suggested,
                             );
                             if (!answer) return;
@@ -617,9 +796,9 @@ export function ReaderPage() {
                         <a
                           className="verse-ts-report"
                           href={`mailto:scriptorium.reader@gmail.com?subject=${encodeURIComponent(
-                            `Ajuste de timestamp — ${currentBook.name} ${chapter}:${activeJumpForVideo.v}`,
+                            `Ajuste de timestamp — ${currentBookName} ${chapter}:${activeJumpForVideo.v}`,
                           )}&body=${encodeURIComponent(
-                            `Passagem: ${currentBook.name} ${chapter}:${activeJumpForVideo.v}\nFonte: ${sourceDisplayName(activeVideo!.source)}\nVideo ID: ${activeVideo!.videoId}\nTempo atual: ${fmtTime(activeJumpForVideo.start)}\nTempo correto sugerido: ${fmtTime(tsOverrides[`${activeVideo!.videoId}:${activeJumpForVideo.v}`] ?? activeJumpForVideo.start)}`,
+                            `Passagem: ${currentBookName} ${chapter}:${activeJumpForVideo.v}\nFonte: ${sourceDisplayName(activeVideo!.source)}\nVideo ID: ${activeVideo!.videoId}\nTempo atual: ${fmtTime(activeJumpForVideo.start)}\nTempo correto sugerido: ${fmtTime(tsOverrides[`${activeVideo!.videoId}:${activeJumpForVideo.v}`] ?? activeJumpForVideo.start)}`,
                           )}`}
                           title="Enviar sugestão de tempo exato para este versículo"
                         >
@@ -634,7 +813,7 @@ export function ReaderPage() {
                   <div className="video-head">
                     <div style={{ minWidth: 0 }}>
                       <h2 className="video-title">
-                        {currentBook.name} {activeVideo.label}
+                        {currentBookName} {activeVideo.label}
                       </h2>
                       {activeVideo.title && (
                         <div style={{ fontSize: '0.8125rem', color: 'var(--sk-text-2)' }}>
@@ -658,8 +837,8 @@ export function ReaderPage() {
                                 setActiveVideoId(chapterVideos[activeVideoIndex - 1].videoId);
                               }
                             }}
-                            aria-label="Trecho anterior"
-                            title="Trecho anterior"
+                            aria-label={isPt ? 'Trecho anterior' : 'Previous passage'}
+                            title={isPt ? 'Trecho anterior' : 'Previous passage'}
                           >
                             <ChevronLeft size={16} aria-hidden="true" />
                           </button>
@@ -676,8 +855,8 @@ export function ReaderPage() {
                                 setActiveVideoId(chapterVideos[activeVideoIndex + 1].videoId);
                               }
                             }}
-                            aria-label="Próximo trecho"
-                            title="Próximo trecho"
+                            aria-label={isPt ? 'Próximo trecho' : 'Next passage'}
+                            title={isPt ? 'Próximo trecho' : 'Next passage'}
                           >
                             <ChevronRight size={16} aria-hidden="true" />
                           </button>
@@ -690,7 +869,7 @@ export function ReaderPage() {
                     <div
                       className="pericope-strip"
                       role="group"
-                      aria-label="Trechos deste capítulo"
+                      aria-label={isPt ? 'Trechos deste capítulo' : 'Passages in this chapter'}
                     >
                       {chapterVideos.map((v) => {
                         const isSelected = v.videoId === activeVideo.videoId;
@@ -722,7 +901,9 @@ export function ReaderPage() {
                                     ? 'SBB'
                                     : v.source === 'multiplique'
                                       ? 'Mult.'
-                                      : 'TPS'}
+                                      : v.source === 'dot'
+                                        ? 'TPS'
+                                        : sourceDisplayName(v.source)}
                               </span>
                             )}
                           </button>
@@ -735,11 +916,15 @@ export function ReaderPage() {
             ) : (
               <div className="empty-video">
                 <BookOpen size={28} aria-hidden="true" color="var(--sk-text-3)" />
-                <h2>Sem vídeo em Libras indexado para {currentBook.name} {chapter}</h2>
+                <h2>
+                  {isPt
+                    ? `Sem vídeo em Libras indexado para ${currentBookName} ${chapter}`
+                    : `No ${langMeta.name} video indexed for ${currentBookName} ${chapter}`}
+                </h2>
                 <p>
-                  Ainda não há vídeo catalogado para este capítulo. Você pode ler o texto
-                  completo ao lado e tocar nas palavras sublinhadas para consultar os
-                  sinais individuais no glossário.
+                  {isPt
+                    ? 'Ainda não há vídeo catalogado para este capítulo. Você pode ler o texto completo ao lado e tocar nas palavras sublinhadas para consultar os sinais individuais no glossário.'
+                    : 'There is no cataloged video for this chapter yet. You can read the full text beside it and tap underlined words to look up individual signs in the glossary.'}
                 </p>
               </div>
             )}
@@ -748,7 +933,7 @@ export function ReaderPage() {
           {chapterGlossary.length > 0 && (
             <div className="chapter-glossary-bar">
               <span>
-                Glossário de sinais disponível para {currentBook.name} {chapter}
+                Glossário de sinais disponível para {currentBookName} {chapter}
               </span>
               <div className="btn-group">
                 {chapterGlossary.map((g) => (
@@ -768,15 +953,24 @@ export function ReaderPage() {
         </section>
 
         {/* Scripture Column */}
-        <section className="panel scripture-panel" aria-label="Texto bíblico">
+        <section
+          className="panel scripture-panel"
+          aria-label={isPt ? 'Texto bíblico' : 'Bible text'}
+        >
           <div className="scripture-head">
             <div>
               <div className="scripture-eyebrow">
-                {currentBook.testament === 'AT' ? 'Antigo Testamento' : 'Novo Testamento'} ·{' '}
-                {versionLabel}
+                {currentBook.testament === 'AT'
+                  ? isPt
+                    ? 'Antigo Testamento'
+                    : 'Old Testament'
+                  : isPt
+                    ? 'Novo Testamento'
+                    : 'New Testament'}{' '}
+                · {versionLabel}
               </div>
               <h2 className="scripture-title">
-                {currentBook.name} {chapter}
+                {currentBookName} {chapter}
               </h2>
             </div>
 
@@ -787,10 +981,14 @@ export function ReaderPage() {
                   className="sign-toggle-btn"
                   aria-pressed={highlightSigns}
                   onClick={() => setHighlightSigns((prev) => !prev)}
-                  title="Destacar palavras que possuem vídeo de sinal em Libras"
+                  title={
+                    isPt
+                      ? 'Destacar palavras que possuem vídeo de sinal em Libras'
+                      : `Highlight words that have a ${langMeta.name} sign video`
+                  }
                 >
                   <Hand size={13} aria-hidden="true" />
-                  Sinais ({chapterMatchCount})
+                  {isPt ? 'Sinais' : 'Signs'} ({chapterMatchCount})
                 </button>
               )}
 
@@ -804,31 +1002,45 @@ export function ReaderPage() {
                       prev === 'all' ? 'hide_known' : prev === 'hide_known' ? 'learning' : 'all',
                     )
                   }
-                  title="Alternar filtro: todos os sinais / ocultar Sei / só Aprendendo"
+                  title={
+                    isPt
+                      ? 'Alternar filtro: todos os sinais / ocultar Sei / só Aprendendo'
+                      : 'Toggle filter: all signs / hide Known / Learning only'
+                  }
                 >
-                  {signStudyFilter === 'all'
-                    ? 'Foco: todos'
-                    : signStudyFilter === 'hide_known'
-                      ? 'Foco: sem Sei'
-                      : 'Foco: Aprendendo'}
+                  {isPt
+                    ? signStudyFilter === 'all'
+                      ? 'Foco: todos'
+                      : signStudyFilter === 'hide_known'
+                        ? 'Foco: sem Sei'
+                        : 'Foco: Aprendendo'
+                    : signStudyFilter === 'all'
+                      ? 'Focus: all'
+                      : signStudyFilter === 'hide_known'
+                        ? 'Focus: hide Known'
+                        : 'Focus: Learning'}
                 </button>
               )}
 
               {activeVideo && (
-                <div className="segmented" role="group" aria-label="Escopo dos versículos">
+                <div
+                  className="segmented"
+                  role="group"
+                  aria-label={isPt ? 'Escopo dos versículos' : 'Verse scope'}
+                >
                   <button
                     type="button"
                     aria-pressed={!onlyVideoVerses}
                     onClick={() => setOnlyVideoVerses(false)}
                   >
-                    Capítulo inteiro
+                    {isPt ? 'Capítulo inteiro' : 'Full chapter'}
                   </button>
                   <button
                     type="button"
                     aria-pressed={onlyVideoVerses}
                     onClick={() => setOnlyVideoVerses(true)}
                   >
-                    Só do vídeo
+                    {isPt ? 'Só do vídeo' : 'Video only'}
                   </button>
                 </div>
               )}
@@ -837,7 +1049,7 @@ export function ReaderPage() {
 
           {loadingText ? (
             <p style={{ color: 'var(--sk-text-2)', fontSize: '0.9rem' }}>
-              Carregando capítulo…
+              {isPt ? 'Carregando capítulo…' : 'Loading chapter…'}
             </p>
           ) : textError ? (
             <p style={{ color: 'var(--sk-warn-text)', fontSize: '0.9rem' }}>
@@ -862,20 +1074,27 @@ export function ReaderPage() {
                   Boolean(matchingVideo) && matchingVideo?.videoId !== activeVideo?.videoId;
 
                 const segments = highlightSigns
-                  ? segmentVerseText(verse.t, currentBook.name)
+                  ? isPt
+                    ? segmentVerseText(verse.t, currentBookName)
+                    : langGlossaryIndex
+                      ? segmentVerseText(verse.t, currentBookName, langGlossaryIndex, bibleLang)
+                      : null
                   : null;
                 const isInActive =
                   activeVideo !== null &&
                   verse.v >= activeVideo.verseStart &&
                   verse.v <= activeVideo.verseEnd;
                 const videoForTs = isInActive ? activeVideo : matchingVideo;
-                const rawTsEntry = videoForTs
-                  ? VERSE_TIMESTAMPS[videoForTs.videoId]?.verses.find(
-                      (r) => r.v === verse.v,
-                    ) ?? null
-                  : null;
+                const rawTsEntry =
+                  isPt && videoForTs
+                    ? VERSE_TIMESTAMPS[videoForTs.videoId]?.verses.find(
+                        (r) => r.v === verse.v,
+                      ) ?? null
+                    : null;
                 const overrideSec =
-                  videoForTs ? tsOverrides[`${videoForTs.videoId}:${verse.v}`] : undefined;
+                  isPt && videoForTs
+                    ? tsOverrides[`${videoForTs.videoId}:${verse.v}`]
+                    : undefined;
                 const tsEntry = rawTsEntry
                   ? overrideSec !== undefined
                     ? { ...rawTsEntry, start: overrideSec }
@@ -884,7 +1103,7 @@ export function ReaderPage() {
                 const tsApprox =
                   overrideSec !== undefined
                     ? false
-                    : videoForTs
+                    : isPt && videoForTs
                       ? Boolean(VERSE_TIMESTAMPS[videoForTs.videoId]?.approximate)
                       : false;
                 const isJumpSelected =
@@ -926,7 +1145,9 @@ export function ReaderPage() {
                       tsEntry && videoForTs
                         ? `Reproduzir v.${verse.v} em ${sourceDisplayName(videoForTs.source)} (${fmtTime(tsEntry.start)}${tsApprox ? ', estimado' : ''})`
                         : isInteractive && matchingVideo
-                          ? `Ir para o vídeo ${matchingVideo.label} (${sourceDisplayName(matchingVideo.source)})`
+                          ? isPt
+                            ? `Ir para o vídeo ${matchingVideo.label} (${sourceDisplayName(matchingVideo.source)})`
+                            : `Go to video ${matchingVideo.label} (${sourceDisplayName(matchingVideo.source)})`
                           : undefined
                     }
                   >
@@ -976,9 +1197,13 @@ export function ReaderPage() {
                                   });
                                 }}
                                 title={
-                                  seg.entries!.length > 1
-                                    ? `Ver sinal de "${seg.text}" (${seg.entries!.length} variantes)`
-                                    : `Ver sinal em Libras de "${seg.text}"`
+                                  isPt
+                                    ? seg.entries!.length > 1
+                                      ? `Ver sinal de "${seg.text}" (${seg.entries!.length} variantes)`
+                                      : `Ver sinal em Libras de "${seg.text}"`
+                                    : seg.entries!.length > 1
+                                      ? `View sign for "${seg.text}" (${seg.entries!.length} variants)`
+                                      : `View ${langMeta.name} sign for "${seg.text}"`
                                 }
                               >
                                 {seg.text}
@@ -1007,7 +1232,11 @@ export function ReaderPage() {
                                         e.stopPropagation();
                                         setDatilologiaWord(part);
                                       }}
-                                      title={`Ver soletração (datilologia) de "${part}"`}
+                                      title={
+                                        isPt
+                                          ? `Ver soletração (datilologia) de "${part}"`
+                                          : `View fingerspelling for "${part}"`
+                                      }
                                     >
                                       {part}
                                     </button>
@@ -1029,18 +1258,20 @@ export function ReaderPage() {
         open={wordSignModal !== null}
         clickedWord={wordSignModal?.word ?? ''}
         entries={wordSignModal?.entries ?? []}
+        signLang={signLang}
         onClose={() => setWordSignModal(null)}
       />
 
       <DatilologiaDialog
         open={datilologiaWord !== null}
         word={datilologiaWord ?? ''}
+        signLang={signLang}
         onClose={() => setDatilologiaWord(null)}
       />
 
       <VideoDialog
         open={glossaryModal !== null}
-        title={glossaryModal?.title ?? 'Glossário em Libras'}
+        title={glossaryModal?.title ?? (isPt ? 'Glossário em Libras' : `${langMeta.name} Glossary`)}
         subtitle={
           glossaryModal
             ? `${glossaryModal.bookName} ${glossaryModal.chapter} · Bíblia TPS / DOT Brasil`

@@ -9,12 +9,31 @@ import ufvTermsData from '../data/ufv-capes-terms.json';
 import metaData from '../data/catalog-meta.json';
 import { BIBLE_BOOKS, type BibleBook, type BibleVersionCode } from '../data/books';
 
-export type LibrasSource = 'comunicar' | 'dot' | 'sbb' | 'multiplique';
+import type { SignLang } from './signLanguage';
+
+export type LibrasSource =
+  | 'comunicar'
+  | 'dot'
+  | 'sbb'
+  | 'multiplique'
+  | 'deafharbor'
+  | 'bsl-community';
 export type GlossaryTermSource =
   | 'glossario-tps'
   | 'clip'
   | 'signbank-ufsc'
-  | 'ufv-capes';
+  | 'ufv-capes'
+  | 'lifeprint'
+  | 'learn-how-to-sign'
+  | 'hayden-daum'
+  | 'sign-for-jesus'
+  | 'asl-that'
+  | 'asl-community'
+  | 'christian-bsl'
+  | 'deaf-bible-fellowship'
+  | 'commanding-hands'
+  | 'church-of-england'
+  | 'bsl-community';
 
 export interface VideoEntry {
   source: LibrasSource;
@@ -143,6 +162,8 @@ const SOURCE_ORDER: Record<LibrasSource, number> = {
   sbb: 1,
   multiplique: 2,
   comunicar: 3,
+  deafharbor: 4,
+  'bsl-community': 5,
 };
 
 export function getVideosForChapter(
@@ -315,5 +336,109 @@ export function sourceDisplayName(source: LibrasSource): string {
   if (source === 'comunicar') return 'Comunicar';
   if (source === 'sbb') return 'SBB (A Bíblia em Libras)';
   if (source === 'multiplique') return 'Multiplique TV';
+  if (source === 'deafharbor') return 'Deaf Harbor (ASL)';
+  if (source === 'bsl-community') return 'BSL Community';
   return 'Bíblia TPS / DOT';
+}
+
+export function glossarySourceDisplayName(source: GlossaryTermSource): string {
+  switch (source) {
+    case 'glossario-tps':
+      return 'Glossário TPS';
+    case 'signbank-ufsc':
+      return 'SignBank UFSC';
+    case 'ufv-capes':
+      return 'UFV / CAPES';
+    case 'clip':
+      return 'Trecho do vídeo';
+    case 'lifeprint':
+      return 'Dr. Bill Vicars (Lifeprint)';
+    case 'learn-how-to-sign':
+      return 'Learn How to Sign';
+    case 'hayden-daum':
+      return 'Hayden Daum';
+    case 'sign-for-jesus':
+      return 'SignForJesus';
+    case 'asl-that':
+      return 'ASL THAT';
+    case 'asl-community':
+      return 'ASL Community';
+    case 'christian-bsl':
+      return 'Christian BSL';
+    case 'deaf-bible-fellowship':
+      return 'Deaf Bible Fellowship';
+    case 'commanding-hands':
+      return 'Commanding Hands';
+    case 'church-of-england':
+      return 'Church of England';
+    case 'bsl-community':
+      return 'BSL Community';
+  }
+}
+
+export async function loadVideosForLang(lang: SignLang): Promise<VideoEntry[]> {
+  if (lang === 'libras') return VIDEOS;
+  if (lang === 'asl') {
+    const mod = await import('../data/asl/videos.json');
+    return mod.default as VideoEntry[];
+  }
+  const mod = await import('../data/bsl/videos.json');
+  return mod.default as VideoEntry[];
+}
+
+export async function loadGlossaryTermsForLang(
+  lang: SignLang,
+): Promise<GlossaryTermEntry[]> {
+  if (lang === 'libras') return GLOSSARY_TERMS;
+  if (lang === 'asl') {
+    try {
+      const mod = await import('../data/asl/glossary-terms.json');
+      return mod.default as GlossaryTermEntry[];
+    } catch {
+      return [];
+    }
+  }
+  try {
+    const mod = await import('../data/bsl/glossary-terms.json');
+    return mod.default as GlossaryTermEntry[];
+  } catch {
+    return [];
+  }
+}
+
+export function getVideosForChapterFromList(
+  videos: VideoEntry[],
+  bookId: number,
+  chapter: number,
+  sourceFilter: 'all' | LibrasSource = 'all',
+): VideoEntry[] {
+  return videos
+    .filter(
+      (v) =>
+        v.bookId === bookId &&
+        v.chapter === chapter &&
+        (sourceFilter === 'all' || v.source === sourceFilter),
+    )
+    .sort(
+      (a, b) =>
+        SOURCE_ORDER[a.source] - SOURCE_ORDER[b.source] ||
+        a.verseStart - b.verseStart ||
+        a.verseEnd - b.verseEnd,
+    );
+}
+
+export function getChaptersWithVideosFromList(
+  videos: VideoEntry[],
+  bookId: number,
+): number[] {
+  const set = new Set<number>();
+  for (const v of videos) {
+    if (v.bookId === bookId) set.add(v.chapter);
+  }
+  return Array.from(set).sort((a, b) => a - b);
+}
+
+export function getBooksWithVideosFromList(videos: VideoEntry[]): BibleBook[] {
+  const ids = new Set(videos.map((v) => v.bookId));
+  return BIBLE_BOOKS.filter((b) => ids.has(b.id));
 }

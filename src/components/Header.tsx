@@ -1,5 +1,6 @@
 import { ChevronDown, Download, Moon, Sun } from 'lucide-react';
 import { useState } from 'react';
+import { navLabels } from '../lib/i18n';
 import {
   SIGN_LANG_META,
   setSignLang,
@@ -38,6 +39,7 @@ export function Header({
 }: HeaderProps) {
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const activeMeta = SIGN_LANG_META[signLang];
+  const t = navLabels(signLang);
 
   const go = (e: React.MouseEvent<HTMLAnchorElement>, target: AppRoute) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -53,7 +55,7 @@ export function Header({
             href="/"
             className="brand"
             onClick={(e) => go(e, '/')}
-            aria-label="Scriptorium Libras — início"
+            aria-label={`Scriptorium ${activeMeta.name} — ${signLang === 'libras' ? 'início' : 'home'}`}
           >
             <img src="/brand-light.png" alt="" className="brand-mark brand-mark-light" width={38} height={38} />
             <img src="/brand-dark.png" alt="" className="brand-mark brand-mark-dark" width={38} height={38} />
@@ -66,7 +68,7 @@ export function Header({
               aria-expanded={langMenuOpen}
               aria-haspopup="menu"
               onClick={() => setLangMenuOpen((v) => !v)}
-              title="Selecionar língua de sinais (Libras, ASL, BSL)"
+              title={t.pickSignLang}
             >
               {activeMeta.shortLabel}
               <ChevronDown size={11} aria-hidden="true" />
@@ -90,7 +92,7 @@ export function Header({
                       <strong>{m.name}</strong>
                       <span>
                         {m.region}
-                        {isActive ? ' · ativo' : ''}
+                        {isActive ? ` · ${t.activeTag}` : ''}
                       </span>
                     </button>
                   );
@@ -106,19 +108,19 @@ export function Header({
               type="button"
               className="install-btn"
               onClick={onInstall}
-              aria-label="Instalar aplicativo Scriptorium Libras"
-              title="Instalar aplicativo"
+              aria-label={t.installAria}
+              title={t.install}
             >
               <Download size={14} aria-hidden="true" />
-              <span className="install-label">Instalar</span>
+              <span className="install-label">{t.install}</span>
             </button>
           )}
           <button
             type="button"
             className="icon-btn"
             onClick={onFontDecrease}
-            aria-label="Diminuir tamanho do texto bíblico"
-            title="Diminuir fonte"
+            aria-label={t.fontDecreaseAria}
+            title={t.fontDecrease}
           >
             A−
           </button>
@@ -126,8 +128,8 @@ export function Header({
             type="button"
             className="icon-btn"
             onClick={onFontIncrease}
-            aria-label="Aumentar tamanho do texto bíblico"
-            title="Aumentar fonte"
+            aria-label={t.fontIncreaseAria}
+            title={t.fontIncrease}
           >
             A+
           </button>
@@ -135,8 +137,8 @@ export function Header({
             type="button"
             className="icon-btn theme-toggle"
             onClick={onToggleTheme}
-            aria-label="Alternar tema claro e escuro"
-            title="Alternar tema"
+            aria-label={t.themeToggleAria}
+            title={t.themeToggle}
           >
             <span className="icon-moon" aria-hidden="true">
               <Moon size={16} />
@@ -144,7 +146,7 @@ export function Header({
             <span className="icon-sun" aria-hidden="true">
               <Sun size={16} />
             </span>
-            <span className="sr-only">Alternar tema claro e escuro</span>
+            <span className="sr-only">{t.themeToggleAria}</span>
           </button>
         </div>
       </div>

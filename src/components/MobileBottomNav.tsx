@@ -1,14 +1,20 @@
 import { BookOpen, ExternalLink, Info, LayoutGrid } from 'lucide-react';
 import type { AppRoute } from './Header';
+import { navLabels } from '../lib/i18n';
+import type { SignLang } from '../lib/signLanguage';
 
 interface MobileBottomNavProps {
   route: AppRoute;
+  signLang: SignLang;
   onNavigate: (route: AppRoute) => void;
 }
 
-export function MobileBottomNav({ route, onNavigate }: MobileBottomNavProps) {
+export function MobileBottomNav({ route, signLang, onNavigate }: MobileBottomNavProps) {
+  const t = navLabels(signLang);
   const isToolsActive =
     route === '/ferramentas' ||
+    route === '/basico' ||
+    route === '/praticar' ||
     route === '/glossario' ||
     route === '/curso' ||
     route === '/infantil';
@@ -20,7 +26,7 @@ export function MobileBottomNav({ route, onNavigate }: MobileBottomNavProps) {
   };
 
   return (
-    <nav className="mobile-bottom-nav" aria-label="Navegação inferior">
+    <nav className="mobile-bottom-nav" aria-label={t.bottomNavAria}>
       <a
         href="/"
         className="mobile-nav-item"
@@ -28,7 +34,7 @@ export function MobileBottomNav({ route, onNavigate }: MobileBottomNavProps) {
         onClick={(e) => go(e, '/')}
       >
         <BookOpen size={20} aria-hidden="true" />
-        <span>Leitura</span>
+        <span>{t.reader}</span>
       </a>
       <a
         href="/ferramentas"
@@ -37,7 +43,7 @@ export function MobileBottomNav({ route, onNavigate }: MobileBottomNavProps) {
         onClick={(e) => go(e, '/ferramentas')}
       >
         <LayoutGrid size={20} aria-hidden="true" />
-        <span>Ferramentas</span>
+        <span>{t.tools}</span>
       </a>
       <a
         href="/sobre"
@@ -46,7 +52,7 @@ export function MobileBottomNav({ route, onNavigate }: MobileBottomNavProps) {
         onClick={(e) => go(e, '/sobre')}
       >
         <Info size={20} aria-hidden="true" />
-        <span>Sobre</span>
+        <span>{t.about}</span>
       </a>
       <a
         href="https://scriptorium.fun"
@@ -55,7 +61,7 @@ export function MobileBottomNav({ route, onNavigate }: MobileBottomNavProps) {
         rel="noopener noreferrer"
       >
         <ExternalLink size={20} aria-hidden="true" />
-        <span>Scriptorium</span>
+        <span>{t.scriptorium}</span>
       </a>
     </nav>
   );

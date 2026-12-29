@@ -10,10 +10,12 @@ import {
 } from 'lucide-react';
 import {
   GLOSSARY_TERMS,
+  loadGlossaryTermsForLang,
   normalizeSearchText,
   youtubeEmbedUrl,
   type GlossaryTermEntry,
 } from '../lib/catalog';
+import { SIGN_LANG_META, type SignLang } from '../lib/signLanguage';
 import {
   getKnownSigns,
   getLearningSigns,
@@ -66,7 +68,14 @@ const BASIC_FALLBACK_WORDS = [
   'Vida', 'Luz', 'Livro', 'Caminho', 'Porta', 'Chave', 'Sol', 'Chuva',
 ];
 
-export function PracticePage() {
+interface PracticePageProps {
+  signLang?: SignLang;
+}
+
+export function PracticePage({ signLang = 'libras' }: PracticePageProps) {
+  const isPt = signLang === 'libras';
+  const langMeta = SIGN_LANG_META[signLang];
+
   const [learning, setLearning] = useState<SavedSignEntry[]>(() => getLearningSigns());
   const [known, setKnown] = useState<SavedSignEntry[]>(() => getKnownSigns());
   const [deck, setDeck] = useState<QuizDeck>('basic');
@@ -77,6 +86,8 @@ export function PracticePage() {
   const [showHintImg, setShowHintImg] = useState(true);
   const [pictogram, setPictogram] = useState<ConceptPictogram | null>(null);
   const [promoted, setPromoted] = useState(false);
+  const [intlTerms, setIntlTerms] = useState<GlossaryTermEntry[]>([]);
+  const [intlLoading, setIntlLoading] = useState(false);
 
   useEffect(() => {
     const sync = () => {
@@ -91,18 +102,64 @@ export function PracticePage() {
     };
   }, []);
 
+  useEffect(() => {
+    setLearning(getLearningSigns());
+    setKnown(getKnownSigns());
+    setDeck('basic');
+    setQuestion(null);
+    setPicked(null);
+    setFlashcardRevealed(false);
+    setScore({ right: 0, total: 0 });
+    setPromoted(false);
+
+    if (isPt) {
+      setIntlTerms([]);
+      setIntlLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    setIntlLoading(true);
+    void loadGlossaryTermsForLang(signLang)
+      .then((terms) => {
+        if (!cancelled) setIntlTerms(terms);
+      })
+      .finally(() => {
+        if (!cancelled) setIntlLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [signLang, isPt]);
+
+  const catalogTerms = useMemo(
+    () => (isPt ? GLOSSARY_TERMS : intlTerms),
+    [isPt, intlTerms],
+  );
+
   // Índice de vídeos diretos (.mp4 sem overlay de título do YouTube) por palavra normalizada
   const mp4ByTerm = useMemo(() => {
     const map = new Map<string, string>();
-    for (const e of GLOSSARY_TERMS) {
+    for (const e of catalogTerms) {
       if (!e.videoUrl) continue;
       const n = normalizeSearchText(e.term);
       if (!map.has(n)) map.set(n, e.videoUrl);
     }
     return map;
-  }, []);
+  }, [catalogTerms]);
 
   const basicPool = useMemo(() => {
+    if (!isPt) {
+      const seen = new Set<string>();
+      const items: SavedSignEntry[] = [];
+      for (const e of intlTerms) {
+        const n = normalizeSearchText(e.term);
+        if (seen.has(n)) continue;
+        seen.add(n);
+        items.push(toSavedSign(e));
+      }
+      return items;
+    }
     const wanted = new Set(BASIC_FALLBACK_WORDS.map(normalizeSearchText));
     const seen = new Set<string>();
     const preferred: SavedSignEntry[] = [];
@@ -117,14 +174,16 @@ export function PracticePage() {
       else if (!e.term.includes(' ') && extra.length < 120) extra.push(toSavedSign(e));
     }
     return [...preferred, ...extra];
-  }, []);
+  }, [isPt, intlTerms]);
 
   const distractorPool = useMemo(() => {
     const seen = new Set<string>();
     const terms: string[] = [];
-    for (const e of GLOSSARY_TERMS) {
-      if (!e.videoUrl) continue;
-      if (e.term.includes(' / ') || e.term.includes('-') || e.term.length > 20) continue;
+    for (const e of catalogTerms) {
+      if (isPt) {
+        if (!e.videoUrl) continue;
+        if (e.term.includes(' / ') || e.term.includes('-') || e.term.length > 20) continue;
+      }
       const n = normalizeSearchText(e.term);
       if (!seen.has(n)) {
         seen.add(n);
@@ -133,7 +192,7 @@ export function PracticePage() {
       if (terms.length >= 260) break;
     }
     return terms;
-  }, []);
+  }, [isPt, catalogTerms]);
 
   const activePool = useMemo(() => {
     if (deck === 'learning') return learning;
@@ -141,9 +200,12 @@ export function PracticePage() {
     return basicPool;
   }, [deck, learning, known, basicPool]);
 
+  const insufficientIntlBasic =
+    !isPt && deck === 'basic' && !intlLoading && basicPool.length < 4;
+
   const nextQuestion = useCallback(
     (avoidId?: string) => {
-      if (activePool.length === 0) {
+      if (insufficientIntlBasic || activePool.length === 0) {
         setQuestion(null);
         return;
       }
@@ -157,18 +219,18 @@ export function PracticePage() {
         distractorPool.filter((w) => normalizeSearchText(w) !== targetNorm),
         3,
       );
-      const options = pickRandom([target.term, ...wrong], 4);
+      const options = pickRandom([target.term, ...wrong], Math.min(4, 1 + wrong.length));
       setQuestion({ target, mp4Url, options });
       setPicked(null);
       setFlashcardRevealed(false);
       setPromoted(false);
     },
-    [activePool, distractorPool, mp4ByTerm],
+    [activePool, distractorPool, mp4ByTerm, insufficientIntlBasic],
   );
 
   useEffect(() => {
     nextQuestion();
-  }, [deck, activePool.length]);
+  }, [deck, activePool.length, signLang, intlLoading, nextQuestion]);
 
   useEffect(() => {
     if (!question || !showHintImg) {
@@ -217,22 +279,27 @@ export function PracticePage() {
   return (
     <div>
       <div className="page-header">
-        <div className="scripture-eyebrow">Ferramentas</div>
-        <h1 className="page-title">Quiz de Sinais</h1>
+        <div className="scripture-eyebrow">{isPt ? 'Ferramentas' : 'Tools'}</div>
+        <h1 className="page-title">{isPt ? 'Quiz de Sinais' : `${langMeta.name} Sign Quiz`}</h1>
         <p className="page-lead">
-          Prática sem spoiler: sinais com vídeo direto (UFSC/UFV) abrem no modo quiz
-          sem título nem nome de canal; sinais apenas do YouTube abrem no modo flashcard.
+          {isPt
+            ? 'Prática sem spoiler: sinais com vídeo direto (UFSC/UFV) abrem no modo quiz sem título nem nome de canal; sinais apenas do YouTube abrem no modo flashcard.'
+            : 'Spoiler-free practice: direct video signs open in multiple-choice quiz mode; YouTube-based signs open in flashcard mode so the video title never gives away the answer.'}
         </p>
       </div>
 
-      <div className="alpha-filter-bar" role="group" aria-label="Baralho de prática">
+      <div
+        className="alpha-filter-bar"
+        role="group"
+        aria-label={isPt ? 'Baralho de prática' : 'Practice deck'}
+      >
         <button
           type="button"
           className="chip-btn"
           aria-pressed={deck === 'basic'}
           onClick={() => setDeck('basic')}
         >
-          Quiz sem spoiler ({basicPool.length})
+          {isPt ? `Quiz sem spoiler (${basicPool.length})` : `Spoiler-free quiz (${basicPool.length})`}
         </button>
         <button
           type="button"
@@ -240,7 +307,7 @@ export function PracticePage() {
           aria-pressed={deck === 'learning'}
           onClick={() => setDeck('learning')}
         >
-          Aprendendo ({learning.length})
+          {isPt ? `Aprendendo (${learning.length})` : `Learning (${learning.length})`}
         </button>
         <button
           type="button"
@@ -248,14 +315,16 @@ export function PracticePage() {
           aria-pressed={deck === 'all_saved'}
           onClick={() => setDeck('all_saved')}
         >
-          Todos salvos ({learning.length + known.length})
+          {isPt
+            ? `Todos salvos (${learning.length + known.length})`
+            : `All saved (${learning.length + known.length})`}
         </button>
       </div>
 
       <div className="practice-scoreboard">
         <span>
           <Sparkles size={15} aria-hidden="true" />
-          Acertos: <strong>{score.right}</strong> / {score.total}
+          {isPt ? 'Acertos:' : 'Score:'} <strong>{score.right}</strong> / {score.total}
         </span>
         <div className="btn-group">
           <button
@@ -264,7 +333,13 @@ export function PracticePage() {
             onClick={() => setShowHintImg((v) => !v)}
           >
             {showHintImg ? <EyeOff size={14} aria-hidden="true" /> : <Eye size={14} aria-hidden="true" />}
-            {showHintImg ? 'Ocultar imagem' : 'Mostrar imagem'}
+            {isPt
+              ? showHintImg
+                ? 'Ocultar imagem'
+                : 'Mostrar imagem'
+              : showHintImg
+                ? 'Hide image'
+                : 'Show image'}
           </button>
           <button
             type="button"
@@ -275,24 +350,49 @@ export function PracticePage() {
             }}
           >
             <RotateCcw size={14} aria-hidden="true" />
-            Reiniciar
+            {isPt ? 'Reiniciar' : 'Reset'}
           </button>
         </div>
       </div>
 
-      {!question ? (
+      {!isPt && deck === 'basic' && intlLoading ? (
         <div className="panel basics-card">
           <p className="basics-card-desc" style={{ margin: 0 }}>
-            Você ainda não tem sinais marcados neste grupo. Marque palavras como{' '}
-            <strong>Aprendendo</strong> durante a leitura bíblica ou use o baralho{' '}
-            <strong>Quiz sem spoiler</strong> acima.
+            Loading {langMeta.name} signs for practice…
+          </p>
+        </div>
+      ) : insufficientIntlBasic ? (
+        <div className="panel basics-card">
+          <p className="basics-card-desc" style={{ margin: 0 }}>
+            Not enough individual <strong>{langMeta.name}</strong> glossary signs are loaded
+            yet to start the quiz (found {basicPool.length}, need at least 4). As more{' '}
+            {langMeta.name} signs are added—or after you mark signs as{' '}
+            <strong>Learning</strong> during Bible reading—you can practice them here.
+          </p>
+        </div>
+      ) : !question ? (
+        <div className="panel basics-card">
+          <p className="basics-card-desc" style={{ margin: 0 }}>
+            {isPt ? (
+              <>
+                Você ainda não tem sinais marcados neste grupo. Marque palavras como{' '}
+                <strong>Aprendendo</strong> durante a leitura bíblica ou use o baralho{' '}
+                <strong>Quiz sem spoiler</strong> acima.
+              </>
+            ) : (
+              <>
+                You don&apos;t have any signs saved in this deck yet. Mark words as{' '}
+                <strong>Learning</strong> while reading the Bible, or switch to the{' '}
+                <strong>Spoiler-free quiz</strong> deck above.
+              </>
+            )}
           </p>
         </div>
       ) : isFlashcard ? (
         <div className="panel practice-card" style={{ padding: 18 }}>
           <div style={{ textAlign: 'center', marginBottom: 14 }}>
             <div className="scripture-eyebrow" style={{ marginBottom: 6 }}>
-              Flashcard (vídeo no YouTube)
+              {isPt ? 'Flashcard (vídeo no YouTube)' : 'Flashcard (YouTube video)'}
             </div>
             <h2 className="page-title" style={{ fontSize: '1.7rem', margin: '0 0 8px' }}>
               {question.target.term}
@@ -310,7 +410,11 @@ export function PracticePage() {
               >
                 <img
                   src={pictogram.url}
-                  alt={`Apoio visual: ${question.target.term}`}
+                  alt={
+                    isPt
+                      ? `Apoio visual: ${question.target.term}`
+                      : `Visual hint: ${question.target.term}`
+                  }
                   width={92}
                   height={92}
                   style={{ objectFit: 'contain' }}
@@ -318,8 +422,9 @@ export function PracticePage() {
               </div>
             )}
             <p className="basics-card-desc" style={{ margin: '6px auto 0', maxWidth: 420 }}>
-              Tente lembrar ou fazer o sinal em Libras primeiro. Depois revele o vídeo
-              para conferir.
+              {isPt
+                ? 'Tente lembrar ou fazer o sinal em Libras primeiro. Depois revele o vídeo para conferir.'
+                : `Try to recall or sign this word in ${langMeta.name} first. Then reveal the video to check.`}
             </p>
           </div>
 
@@ -331,7 +436,7 @@ export function PracticePage() {
                 onClick={() => setFlashcardRevealed(true)}
               >
                 <Play size={14} aria-hidden="true" />
-                Revelar vídeo em Libras
+                {isPt ? 'Revelar vídeo em Libras' : `Reveal ${langMeta.name} video`}
               </button>
             </div>
           ) : (
@@ -345,7 +450,11 @@ export function PracticePage() {
                     endSeconds: question.target.endSeconds,
                     autoplay: true,
                   })}
-                  title={`Sinal em Libras: ${question.target.term}`}
+                  title={
+                    isPt
+                      ? `Sinal em Libras: ${question.target.term}`
+                      : `${langMeta.name} sign: ${question.target.term}`
+                  }
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                   allowFullScreen
                   referrerPolicy="strict-origin-when-cross-origin"
@@ -357,7 +466,7 @@ export function PracticePage() {
                   className="btn btn-learning is-active"
                   onClick={() => handleSelfGrade(false)}
                 >
-                  Ainda aprendendo
+                  {isPt ? 'Ainda aprendendo' : 'Still learning'}
                 </button>
                 <button
                   type="button"
@@ -365,7 +474,9 @@ export function PracticePage() {
                   onClick={() => handleSelfGrade(true)}
                 >
                   <CheckCircle2 size={14} aria-hidden="true" />
-                  Lembrei! {deck === 'learning' ? '(Mover p/ Sei)' : ''}
+                  {isPt
+                    ? `Lembrei! ${deck === 'learning' ? '(Mover p/ Sei)' : ''}`
+                    : `Got it! ${deck === 'learning' ? '(Move to Known)' : ''}`}
                 </button>
               </div>
             </>
@@ -385,7 +496,11 @@ export function PracticePage() {
                 muted
                 playsInline
                 preload="metadata"
-                aria-label="Vídeo do sinal em Libras (sem título)"
+                aria-label={
+                  isPt
+                    ? 'Vídeo do sinal em Libras (sem título)'
+                    : `${langMeta.name} sign video (no title)`
+                }
               />
             </div>
 
@@ -393,17 +508,21 @@ export function PracticePage() {
               <div className="practice-hint-card">
                 <img
                   src={pictogram.url}
-                  alt="Dica visual (pictograma)"
+                  alt={isPt ? 'Dica visual (pictograma)' : 'Visual hint (pictogram)'}
                   className="practice-hint-img"
                   width={96}
                   height={96}
                 />
-                <span>Apoio visual · ARASAAC</span>
+                <span>{isPt ? 'Apoio visual · ARASAAC' : 'Visual hint · ARASAAC'}</span>
               </div>
             )}
           </div>
 
-          <div className="practice-options" role="group" aria-label="Alternativas">
+          <div
+            className="practice-options"
+            role="group"
+            aria-label={isPt ? 'Alternativas' : 'Answer choices'}
+          >
             {question.options.map((opt) => {
               const isSelected = picked === opt;
               const isAnswer = opt === question.target.term;
@@ -432,12 +551,22 @@ export function PracticePage() {
             <div className="practice-feedback">
               <div className={isCorrect ? 'feedback-ok' : 'feedback-err'}>
                 {isCorrect ? (
+                  isPt ? (
+                    <>
+                      <strong>Correto!</strong> Sinal de <strong>{question.target.term}</strong>.
+                    </>
+                  ) : (
+                    <>
+                      <strong>Correct!</strong> Sign for <strong>{question.target.term}</strong>.
+                    </>
+                  )
+                ) : isPt ? (
                   <>
-                    <strong>Correto!</strong> Sinal de <strong>{question.target.term}</strong>.
+                    A resposta certa é <strong>{question.target.term}</strong>.
                   </>
                 ) : (
                   <>
-                    A resposta certa é <strong>{question.target.term}</strong>.
+                    The correct answer is <strong>{question.target.term}</strong>.
                   </>
                 )}
               </div>
@@ -449,18 +578,20 @@ export function PracticePage() {
                     onClick={handlePromoteKnown}
                   >
                     <CheckCircle2 size={14} aria-hidden="true" />
-                    Marcar como Sei
+                    {isPt ? 'Marcar como Sei' : 'Mark as Known'}
                   </button>
                 )}
                 {promoted && (
-                  <span className="promoted-pill">Movido para Sei!</span>
+                  <span className="promoted-pill">
+                    {isPt ? 'Movido para Sei!' : 'Moved to Known!'}
+                  </span>
                 )}
                 <button
                   type="button"
                   className="btn btn-primary"
                   onClick={() => nextQuestion(question.target.id)}
                 >
-                  Próximo sinal
+                  {isPt ? 'Próximo sinal' : 'Next sign'}
                 </button>
               </div>
             </div>

@@ -1,11 +1,185 @@
+import { useEffect, useState } from 'react';
 import {
   BOOKS_WITH_VIDEOS,
   GLOSSARY,
   GLOSSARY_TERMS,
   VIDEOS,
+  getBooksWithVideosFromList,
+  loadGlossaryTermsForLang,
+  loadVideosForLang,
 } from '../lib/catalog';
+import {
+  ASL_SOURCES_CREDITS,
+  BSL_SOURCES_CREDITS,
+  type SourceCredit,
+} from '../data/intlCredits';
+import { ASL_COURSE_LESSONS } from '../data/asl/course';
+import { BSL_COURSE_LESSONS } from '../data/bsl/course';
+import { ASL_KIDS_VIDEOS } from '../data/asl/kids';
+import { BSL_KIDS_VIDEOS } from '../data/bsl/kids';
+import { SIGN_LANG_META, type SignLang } from '../lib/signLanguage';
 
-export function AboutPage() {
+interface AboutPageProps {
+  signLang?: SignLang;
+}
+
+function IntlAboutPage({ signLang }: { signLang: Exclude<SignLang, 'libras'> }) {
+  const meta = SIGN_LANG_META[signLang];
+  const credits: SourceCredit[] =
+    signLang === 'asl' ? ASL_SOURCES_CREDITS : BSL_SOURCES_CREDITS;
+  const courseCount =
+    signLang === 'asl' ? ASL_COURSE_LESSONS.length : BSL_COURSE_LESSONS.length;
+  const kidsCount =
+    signLang === 'asl' ? ASL_KIDS_VIDEOS.length : BSL_KIDS_VIDEOS.length;
+
+  const [videoCount, setVideoCount] = useState(0);
+  const [ntCount, setNtCount] = useState(0);
+  const [otCount, setOtCount] = useState(0);
+  const [glossaryCount, setGlossaryCount] = useState(0);
+
+  useEffect(() => {
+    let alive = true;
+    void loadVideosForLang(signLang).then((list) => {
+      if (!alive) return;
+      setVideoCount(list.length);
+      const books = getBooksWithVideosFromList(list);
+      setNtCount(books.filter((b) => b.testament === 'NT').length);
+      setOtCount(books.filter((b) => b.testament === 'AT').length);
+    });
+    void loadGlossaryTermsForLang(signLang).then((list) => {
+      if (alive) setGlossaryCount(list.length);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [signLang]);
+
+  const videoAndDictCredits = credits.filter(
+    (c) =>
+      !/arasaac|bsb|kjv|alphabet|wikimedia|wpclipart/i.test(
+        `${c.name} ${c.role}`,
+      ),
+  );
+  const mediaAndTextCredits = credits.filter((c) =>
+    /arasaac|bsb|kjv|alphabet|wikimedia|wpclipart/i.test(
+      `${c.name} ${c.role}`,
+    ),
+  );
+
+  return (
+    <div>
+      <div className="page-header">
+        <div className="scripture-eyebrow">Scriptorium Ecosystem</div>
+        <h1 className="page-title">About Scriptorium {meta.name}</h1>
+        <p className="page-lead">
+          A free, accessible way to read the Bible in English (BSB / KJV, Public Domain)
+          side by side with {meta.name} videos, vocabulary, courses, and stories.
+        </p>
+      </div>
+
+      <section className="stats-grid" aria-label="Current coverage">
+        <div className="stat-card">
+          <div className="stat-value">{videoCount}</div>
+          <div className="stat-label">Bible videos</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-value">{ntCount}/27</div>
+          <div className="stat-label">New Testament books</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-value">{otCount}</div>
+          <div className="stat-label">Old Testament books</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-value">{glossaryCount}</div>
+          <div className="stat-label">Individual signs (A–Z)</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-value">{courseCount + kidsCount}</div>
+          <div className="stat-label">Course & kids videos</div>
+        </div>
+      </section>
+
+      <div className="about-sections">
+        <article className="about-card">
+          <h2>{meta.name} Video Sources & Licenses</h2>
+          <p>
+            Full credit for all {meta.name} signing belongs to the Deaf educators,
+            translators, and ministries who publish these videos publicly on YouTube:
+          </p>
+          <ul>
+            {videoAndDictCredits.map((c) => (
+              <li key={`${c.name}-${c.url}`}>
+                <strong>
+                  <a href={c.url} target="_blank" rel="noopener noreferrer">
+                    {c.name}
+                  </a>
+                </strong>{' '}
+                — {c.role} (<em>{c.license}</em>)
+                {c.note ? `. ${c.note}` : '.'}
+              </li>
+            ))}
+          </ul>
+        </article>
+
+        <div className="about-side-col">
+          <article className="about-card">
+            <h2>Images, Alphabet, Icons & Bible Text</h2>
+            <ul>
+              {mediaAndTextCredits.map((c) => (
+                <li key={`${c.name}-${c.url}`}>
+                  <strong>
+                    <a href={c.url} target="_blank" rel="noopener noreferrer">
+                      {c.name}
+                    </a>
+                  </strong>{' '}
+                  — {c.role} (<em>{c.license}</em>)
+                  {c.note ? `. ${c.note}` : '.'}
+                </li>
+              ))}
+              <li>
+                <strong>Icons & Typography</strong> — <strong>Lucide Icons</strong> (ISC)
+                and <strong>Google Fonts</strong> (<em>Cinzel</em>,{' '}
+                <em>Playfair Display</em>, <em>Inter</em> — OFL).
+              </li>
+            </ul>
+          </article>
+
+          <article className="about-card">
+            <h2>Sister Project of Scriptorium</h2>
+            <p>
+              <strong>Scriptorium {meta.name}</strong> is part of the{' '}
+              <a href="https://scriptorium.fun" target="_blank" rel="noopener noreferrer">
+                Scriptorium
+              </a>{' '}
+              ecosystem — an independent, non-profit initiative dedicated to accessible
+              Bible study and biblical languages.
+            </p>
+          </article>
+
+          <article className="about-card">
+            <h2>Contact & Suggestions</h2>
+            <p>
+              Found a broken video, wrong reference, or want to suggest more {meta.name}{' '}
+              Bible playlists? Write to:
+            </p>
+            <p>
+              <a href="mailto:scriptorium.reader@gmail.com">
+                <strong>scriptorium.reader@gmail.com</strong>
+              </a>
+            </p>
+          </article>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function AboutPage({ signLang = 'libras' }: AboutPageProps) {
+  if (signLang !== 'libras') {
+    return <IntlAboutPage signLang={signLang} />;
+  }
+
   const ntCount = BOOKS_WITH_VIDEOS.filter((b) => b.testament === 'NT').length;
   const otCount = BOOKS_WITH_VIDEOS.filter((b) => b.testament === 'AT').length;
 

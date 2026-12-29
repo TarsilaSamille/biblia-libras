@@ -12,9 +12,7 @@ import {
   type SignLang,
 } from './lib/signLanguage';
 
-const IntlExperience = lazy(() =>
-  import('./components/IntlExperience').then((m) => ({ default: m.IntlExperience })),
-);
+import { navLabels } from './lib/i18n';
 
 const ToolsPage = lazy(() =>
   import('./pages/ToolsPage').then((m) => ({ default: m.ToolsPage })),
@@ -201,6 +199,8 @@ export function App() {
     setThemeTick((t) => t + 1);
   }, []);
 
+  const t = navLabels(signLang);
+
   return (
     <>
       <Header
@@ -217,64 +217,49 @@ export function App() {
       />
 
       <div className="app-shell">
-        {signLang === 'libras' && (
-          <DesktopSidebar route={route} onNavigate={handleNavigate} />
-        )}
+        <DesktopSidebar route={route} signLang={signLang} onNavigate={handleNavigate} />
         <div className="app-content">
           <main className="main">
-            {signLang !== 'libras' ? (
+            {route === '/' && <ReaderPage signLang={signLang} />}
+            {route !== '/' && (
               <Suspense
                 fallback={
                   <p style={{ color: 'var(--sk-text-2)', fontSize: '0.9rem' }}>
-                    Loading…
+                    {t.loading}
                   </p>
                 }
               >
-                <IntlExperience lang={signLang} />
-              </Suspense>
-            ) : (
-              <>
-                {route === '/' && <ReaderPage />}
-                {route !== '/' && (
-                  <Suspense
-                    fallback={
-                      <p style={{ color: 'var(--sk-text-2)', fontSize: '0.9rem' }}>
-                        Carregando…
-                      </p>
-                    }
-                  >
-                    {route === '/ferramentas' && <ToolsPage onNavigate={handleNavigate} />}
-                    {route === '/basico' && <BasicsPage />}
-                    {route === '/praticar' && <PracticePage />}
-                    {route === '/glossario' && <GlossaryPage />}
-                    {route === '/curso' && <CoursePage />}
-                    {route === '/infantil' && <KidsPage />}
-                    {route === '/sobre' && <AboutPage />}
-                  </Suspense>
+                {route === '/ferramentas' && (
+                  <ToolsPage signLang={signLang} onNavigate={handleNavigate} />
                 )}
-              </>
+                {route === '/basico' && <BasicsPage signLang={signLang} />}
+                {route === '/praticar' && <PracticePage signLang={signLang} />}
+                {route === '/glossario' && <GlossaryPage signLang={signLang} />}
+                {route === '/curso' && <CoursePage signLang={signLang} />}
+                {route === '/infantil' && <KidsPage signLang={signLang} />}
+                {route === '/sobre' && <AboutPage signLang={signLang} />}
+              </Suspense>
             )}
           </main>
 
-          <Footer />
+          <Footer signLang={signLang} />
         </div>
       </div>
-      {signLang === 'libras' && (
-        <MobileBottomNav route={route} onNavigate={handleNavigate} />
-      )}
+      <MobileBottomNav route={route} signLang={signLang} onNavigate={handleNavigate} />
       <InstallDialog
         open={installDialogOpen}
+        signLang={signLang}
         onClose={() => setInstallDialogOpen(false)}
       />
       {swUpdateWorker && (
         <div className="pwa-update-toast" role="status">
-          <span>Nova versão disponível</span>
+          <span>{t.updateAvailable}</span>
           <button
             type="button"
             className="btn btn-primary"
             onClick={() => swUpdateWorker.postMessage({ type: 'SKIP_WAITING' })}
           >
-            Atualizar
+            {t.updateBtn}
           </button>
         </div>
       )}

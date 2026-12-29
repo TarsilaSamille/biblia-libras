@@ -3,13 +3,21 @@
  * (sinais Aprendendo/Sei, aulas assistidas do curso, última leitura e ajustes de tempo).
  */
 
-const BACKUP_KEYS = [
+const BASE_KEYS = [
+  'scriptorium-libras-fav-signs-v1',
   'scriptorium-libras-saved-signs-v2',
   'scriptorium-libras-recent-signs-v1',
   'scriptorium-libras-course-progress-v1',
   'scriptorium-libras-last-read-v1',
   'scriptorium-libras-ts-overrides-v1',
+] as const;
+
+const BACKUP_KEYS = [
+  ...BASE_KEYS,
+  ...BASE_KEYS.map((k) => `asl-${k}`),
+  ...BASE_KEYS.map((k) => `bsl-${k}`),
   'scriptorium-libras-font-scale',
+  'scriptorium-sign-lang-v1',
 ] as const;
 
 export interface ProgressBackup {

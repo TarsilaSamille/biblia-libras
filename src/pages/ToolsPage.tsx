@@ -18,6 +18,7 @@ import type { AppRoute } from '../components/Header';
 import {
   GLOSSARY,
   GLOSSARY_TERMS,
+  loadGlossaryTermsForLang,
   type GlossaryTermEntry,
   type GlossaryTermSource,
 } from '../lib/catalog';
@@ -32,8 +33,10 @@ import {
 } from '../lib/savedSigns';
 import { downloadProgressBackup, importProgressJson } from '../lib/progressBackup';
 import { WordSignDialog } from '../components/WordSignDialog';
+import { SIGN_LANG_META, type SignLang } from '../lib/signLanguage';
 
 interface ToolsPageProps {
+  signLang?: SignLang;
   onNavigate: (route: AppRoute) => void;
 }
 
@@ -52,12 +55,31 @@ function toTermEntry(s: SavedSignEntry): GlossaryTermEntry {
   };
 }
 
-export function ToolsPage({ onNavigate }: ToolsPageProps) {
+export function ToolsPage({ signLang = 'libras', onNavigate }: ToolsPageProps) {
+  const isPt = signLang === 'libras';
+  const meta = SIGN_LANG_META[signLang];
+
   const [learning, setLearning] = useState<SavedSignEntry[]>(() => getLearningSigns());
   const [known, setKnown] = useState<SavedSignEntry[]>(() => getKnownSigns());
   const [recents, setRecents] = useState<SavedSignEntry[]>(() => getRecentSigns());
   const [activeSign, setActiveSign] = useState<SavedSignEntry | null>(null);
   const [backupMsg, setBackupMsg] = useState<string | null>(null);
+  const [glossaryCount, setGlossaryCount] = useState<number>(() =>
+    signLang === 'libras' ? GLOSSARY_TERMS.length : 0,
+  );
+  const [courseCount, setCourseCount] = useState<number>(() =>
+    signLang === 'libras' ? COURSE_LESSONS.length : 0,
+  );
+  const [kidsCartoons, setKidsCartoons] = useState<number>(() =>
+    signLang === 'libras'
+      ? KIDS_VIDEOS.filter((v) => v.category === 'desenhos').length
+      : 0,
+  );
+  const [kidsSongs, setKidsSongs] = useState<number>(() =>
+    signLang === 'libras'
+      ? KIDS_VIDEOS.filter((v) => v.category === 'musicas').length
+      : 0,
+  );
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -66,13 +88,70 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
       setKnown(getKnownSigns());
       setRecents(getRecentSigns());
     };
+    sync();
     window.addEventListener('scriptorium-libras-signs-updated', sync);
     window.addEventListener('storage', sync);
     return () => {
       window.removeEventListener('scriptorium-libras-signs-updated', sync);
       window.removeEventListener('storage', sync);
     };
-  }, []);
+  }, [signLang]);
+
+  useEffect(() => {
+    let alive = true;
+    if (signLang === 'libras') {
+      setGlossaryCount(GLOSSARY_TERMS.length);
+      setCourseCount(COURSE_LESSONS.length);
+      setKidsCartoons(KIDS_VIDEOS.filter((v) => v.category === 'desenhos').length);
+      setKidsSongs(KIDS_VIDEOS.filter((v) => v.category === 'musicas').length);
+      return;
+    }
+    void loadGlossaryTermsForLang(signLang).then((terms) => {
+      if (alive) setGlossaryCount(terms.length);
+    });
+    if (signLang === 'asl') {
+      void import('../data/asl/course')
+        .then((m) => alive && setCourseCount(m.ASL_COURSE_LESSONS.length))
+        .catch(() => alive && setCourseCount(0));
+      void import('../data/asl/kids')
+        .then((m) => {
+          if (!alive) return;
+          setKidsCartoons(
+            m.ASL_KIDS_VIDEOS.filter((v) => v.category === 'desenhos').length,
+          );
+          setKidsSongs(
+            m.ASL_KIDS_VIDEOS.filter((v) => v.category === 'musicas').length,
+          );
+        })
+        .catch(() => {
+          if (!alive) return;
+          setKidsCartoons(0);
+          setKidsSongs(0);
+        });
+    } else {
+      void import('../data/bsl/course')
+        .then((m) => alive && setCourseCount(m.BSL_COURSE_LESSONS.length))
+        .catch(() => alive && setCourseCount(0));
+      void import('../data/bsl/kids')
+        .then((m) => {
+          if (!alive) return;
+          setKidsCartoons(
+            m.BSL_KIDS_VIDEOS.filter((v) => v.category === 'desenhos').length,
+          );
+          setKidsSongs(
+            m.BSL_KIDS_VIDEOS.filter((v) => v.category === 'musicas').length,
+          );
+        })
+        .catch(() => {
+          if (!alive) return;
+          setKidsCartoons(0);
+          setKidsSongs(0);
+        });
+    }
+    return () => {
+      alive = false;
+    };
+  }, [signLang]);
 
   const go = (e: React.MouseEvent<HTMLAnchorElement>, target: AppRoute) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -80,35 +159,40 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
     onNavigate(target);
   };
 
-  const kidsCartoons = KIDS_VIDEOS.filter((v) => v.category === 'desenhos').length;
-  const kidsSongs = KIDS_VIDEOS.filter((v) => v.category === 'musicas').length;
-
   return (
     <div>
       <div className="page-header">
-        <div className="scripture-eyebrow">Scriptorium Libras</div>
-        <h1 className="page-title">Ferramentas</h1>
+        <div className="scripture-eyebrow">Scriptorium {meta.name}</div>
+        <h1 className="page-title">{isPt ? 'Ferramentas' : 'Tools'}</h1>
         <p className="page-lead">
-          Recursos complementares para estudar vocabulário em Libras, seguir uma trilha
-          de aulas gratuitas e explorar desenhos e músicas com acompanhamento.
+          {isPt
+            ? 'Recursos complementares para estudar vocabulário em Libras, seguir uma trilha de aulas gratuitas e explorar desenhos e músicas com acompanhamento.'
+            : `Companion resources to study ${meta.name} vocabulary, follow a free guided lesson track, and explore signed stories and songs.`}
         </p>
       </div>
 
-      <section className="tools-grid" aria-label="Ferramentas disponíveis">
+      <section
+        className="tools-grid"
+        aria-label={isPt ? 'Ferramentas disponíveis' : 'Available tools'}
+      >
         <a href="/basico" className="tool-card" onClick={(e) => go(e, '/basico')}>
           <div className="tool-card-icon" aria-hidden="true">
             <Hand size={22} />
           </div>
           <div className="tool-card-body">
-            <div className="tool-card-eyebrow">Base</div>
-            <h2 className="tool-card-title">Alfabeto e Sinais Simples</h2>
+            <div className="tool-card-eyebrow">{isPt ? 'Base' : 'Basics'}</div>
+            <h2 className="tool-card-title">
+              {isPt ? 'Alfabeto e Sinais Simples' : 'Alphabet & Simple Signs'}
+            </h2>
             <p className="tool-card-desc">
-              Alfabeto manual A–Z com vídeos passo a passo, prática de soletração e
-              sinais básicos do dia a dia por tema (família, tempo, cores, cumprimentos).
+              {isPt
+                ? 'Alfabeto manual A–Z com vídeos passo a passo, prática de soletração e sinais básicos do dia a dia por tema (família, tempo, cores, cumprimentos).'
+                : `${meta.alphabetLabel} A–Z with step-by-step videos, slow fingerspelling practice, numbers 0–9, and everyday vocabulary.`}
             </p>
           </div>
           <span className="tool-card-cta">
-            Abrir alfabeto e sinais <ArrowRight size={15} aria-hidden="true" />
+            {isPt ? 'Abrir alfabeto e sinais' : 'Open alphabet & signs'}{' '}
+            <ArrowRight size={15} aria-hidden="true" />
           </span>
         </a>
 
@@ -117,15 +201,24 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
             <Sparkles size={22} />
           </div>
           <div className="tool-card-body">
-            <div className="tool-card-eyebrow">Prática</div>
-            <h2 className="tool-card-title">Quiz de Sinais</h2>
+            <div className="tool-card-eyebrow">{isPt ? 'Prática' : 'Practice'}</div>
+            <h2 className="tool-card-title">{isPt ? 'Quiz de Sinais' : 'Sign Quiz'}</h2>
             <p className="tool-card-desc">
-              Flashcards e quiz com seus sinais <strong>Aprendendo</strong> ou sinais
-              básicos, com vídeo em Libras e pictograma de apoio opcional.
+              {isPt ? (
+                <>
+                  Flashcards e quiz com seus sinais <strong>Aprendendo</strong> ou sinais
+                  básicos, com vídeo em Libras e pictograma de apoio opcional.
+                </>
+              ) : (
+                <>
+                  Flashcards and quiz using your <strong>Learning</strong> signs or core{' '}
+                  {meta.name} vocabulary, with video and optional ARASAAC pictogram.
+                </>
+              )}
             </p>
           </div>
           <span className="tool-card-cta">
-            Abrir quiz <ArrowRight size={15} aria-hidden="true" />
+            {isPt ? 'Abrir quiz' : 'Open quiz'} <ArrowRight size={15} aria-hidden="true" />
           </span>
         </a>
 
@@ -134,15 +227,19 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
             <BookMarked size={22} />
           </div>
           <div className="tool-card-body">
-            <div className="tool-card-eyebrow">Vocabulário</div>
-            <h2 className="tool-card-title">Glossário de Sinais</h2>
+            <div className="tool-card-eyebrow">{isPt ? 'Vocabulário' : 'Vocabulary'}</div>
+            <h2 className="tool-card-title">
+              {isPt ? 'Glossário de Sinais' : 'Sign Glossary'}
+            </h2>
             <p className="tool-card-desc">
-              {GLOSSARY_TERMS.length} sinais individuais de A a Z e {GLOSSARY.length}{' '}
-              glossários por capítulo bíblico com busca sem acento.
+              {isPt
+                ? `${glossaryCount} sinais individuais de A a Z e ${GLOSSARY.length} glossários por capítulo bíblico com busca sem acento.`
+                : `${glossaryCount} individual ${meta.name} signs (A–Z) with instant search, status filters, and video playback.`}
             </p>
           </div>
           <span className="tool-card-cta">
-            Abrir glossário <ArrowRight size={15} aria-hidden="true" />
+            {isPt ? 'Abrir glossário' : 'Open glossary'}{' '}
+            <ArrowRight size={15} aria-hidden="true" />
           </span>
         </a>
 
@@ -151,15 +248,18 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
             <GraduationCap size={22} />
           </div>
           <div className="tool-card-body">
-            <div className="tool-card-eyebrow">Aprendizado</div>
-            <h2 className="tool-card-title">Curso de Libras</h2>
+            <div className="tool-card-eyebrow">{isPt ? 'Aprendizado' : 'Learning'}</div>
+            <h2 className="tool-card-title">
+              {isPt ? 'Curso de Libras' : `${meta.name} Course`}
+            </h2>
             <p className="tool-card-desc">
-              {COURSE_LESSONS.length} aulas gratuitas do YouTube em ordem progressiva,
-              com marcação de aulas assistidas salva localmente.
+              {isPt
+                ? `${courseCount} aulas gratuitas do YouTube em ordem progressiva, com marcação de aulas assistidas salva localmente.`
+                : `${courseCount} free curated YouTube lessons in progressive order, with watched progress saved locally.`}
             </p>
           </div>
           <span className="tool-card-cta">
-            Abrir curso <ArrowRight size={15} aria-hidden="true" />
+            {isPt ? 'Abrir curso' : 'Open course'} <ArrowRight size={15} aria-hidden="true" />
           </span>
         </a>
 
@@ -168,16 +268,28 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
             <Music size={22} />
           </div>
           <div className="tool-card-body">
-            <div className="tool-card-eyebrow">Infantil</div>
-            <h2 className="tool-card-title">Desenhos e Músicas</h2>
+            <div className="tool-card-eyebrow">{isPt ? 'Infantil' : 'Kids'}</div>
+            <h2 className="tool-card-title">
+              {isPt ? 'Desenhos e Músicas' : 'Stories & Songs'}
+            </h2>
             <p className="tool-card-desc">
-              {kidsCartoons} episódios de <strong>Min e as Mãozinhas</strong> e{' '}
-              {kidsSongs} clipes de <strong>3 Palavrinhas em Libras</strong> com sinais
-              clicáveis ao lado do vídeo.
+              {isPt ? (
+                <>
+                  {kidsCartoons} episódios de <strong>Min e as Mãozinhas</strong> e{' '}
+                  {kidsSongs} clipes de <strong>3 Palavrinhas em Libras</strong> com sinais
+                  clicáveis ao lado do vídeo.
+                </>
+              ) : (
+                <>
+                  {kidsCartoons} signed stories and {kidsSongs} signed songs in {meta.name}{' '}
+                  with clickable vocabulary alongside each video.
+                </>
+              )}
             </p>
           </div>
           <span className="tool-card-cta">
-            Abrir desenhos e músicas <ArrowRight size={15} aria-hidden="true" />
+            {isPt ? 'Abrir desenhos e músicas' : 'Open stories & songs'}{' '}
+            <ArrowRight size={15} aria-hidden="true" />
           </span>
         </a>
 
@@ -191,27 +303,32 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
             <ExternalLink size={22} />
           </div>
           <div className="tool-card-body">
-            <div className="tool-card-eyebrow">Projeto pai</div>
+            <div className="tool-card-eyebrow">{isPt ? 'Projeto pai' : 'Parent project'}</div>
             <h2 className="tool-card-title">Scriptorium</h2>
             <p className="tool-card-desc">
-              Acesse o leitor bíblico principal com hebraico, grego, aramaico, latim,
-              dicionários, gramática e ferramentas de estudo.
+              {isPt
+                ? 'Acesse o leitor bíblico principal com hebraico, grego, aramaico, latim, dicionários, gramática e ferramentas de estudo.'
+                : 'Open the main Scriptorium Bible reader with Hebrew, Greek, Aramaic, Latin, dictionaries, grammar, and study tools.'}
             </p>
           </div>
           <span className="tool-card-cta">
-            Ir para scriptorium.fun <ExternalLink size={14} aria-hidden="true" />
+            {isPt ? 'Ir para scriptorium.fun' : 'Go to scriptorium.fun'}{' '}
+            <ExternalLink size={14} aria-hidden="true" />
           </span>
         </a>
       </section>
 
       {(learning.length > 0 || known.length > 0 || recents.length > 0) && (
-        <section className="saved-signs-section" aria-label="Meu progresso em Libras">
+        <section
+          className="saved-signs-section"
+          aria-label={isPt ? 'Meu progresso em Libras' : `My ${meta.name} progress`}
+        >
           {learning.length > 0 && (
             <div className="saved-signs-group">
               <div className="saved-signs-head">
                 <h2>
                   <BookOpen size={16} aria-hidden="true" />
-                  Aprendendo ({learning.length})
+                  {isPt ? 'Aprendendo' : 'Learning'} ({learning.length})
                 </h2>
               </div>
               <div className="saved-signs-chips">
@@ -235,7 +352,7 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
               <div className="saved-signs-head">
                 <h2>
                   <CheckCircle2 size={16} aria-hidden="true" />
-                  Sei ({known.length})
+                  {isPt ? 'Sei' : 'Known'} ({known.length})
                 </h2>
               </div>
               <div className="saved-signs-chips">
@@ -259,7 +376,7 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
               <div className="saved-signs-head">
                 <h2>
                   <Clock size={16} aria-hidden="true" />
-                  Vistos recentemente ({recents.length})
+                  {isPt ? 'Vistos recentemente' : 'Recently viewed'} ({recents.length})
                 </h2>
                 <button
                   type="button"
@@ -268,7 +385,7 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
                   onClick={() => clearRecentSigns()}
                 >
                   <Trash2 size={12} aria-hidden="true" />
-                  Limpar
+                  {isPt ? 'Limpar' : 'Clear'}
                 </button>
               </div>
               <div className="saved-signs-chips">
@@ -288,14 +405,28 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
         </section>
       )}
 
-      <section className="saved-signs-section" aria-label="Backup do progresso">
+      <section
+        className="saved-signs-section"
+        aria-label={isPt ? 'Backup do progresso' : 'Progress backup'}
+      >
         <div className="saved-signs-group">
           <div className="saved-signs-head">
-            <h2>Backup do progresso</h2>
+            <h2>{isPt ? 'Backup do progresso' : 'Progress backup'}</h2>
           </div>
           <p style={{ margin: '0 0 10px', fontSize: '0.85rem', color: 'var(--sk-text-2)' }}>
-            Salve ou restaure localmente seus sinais (<strong>Aprendendo</strong> /{' '}
-            <strong>Sei</strong>), progresso do curso, última leitura e tempos marcados.
+            {isPt ? (
+              <>
+                Salve ou restaure localmente seus sinais (<strong>Aprendendo</strong> /{' '}
+                <strong>Sei</strong>), progresso do curso, última leitura e tempos
+                marcados.
+              </>
+            ) : (
+              <>
+                Save or restore your local signs (<strong>Learning</strong> /{' '}
+                <strong>Known</strong>), course progress, last read chapter, and custom
+                timestamps (across Libras, ASL, and BSL).
+              </>
+            )}
           </p>
           <div className="btn-group">
             <button
@@ -303,11 +434,13 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
               className="btn"
               onClick={() => {
                 downloadProgressBackup();
-                setBackupMsg('Backup baixado com sucesso.');
+                setBackupMsg(
+                  isPt ? 'Backup baixado com sucesso.' : 'Backup downloaded successfully.',
+                );
               }}
             >
               <Download size={14} aria-hidden="true" />
-              Exportar progresso
+              {isPt ? 'Exportar progresso' : 'Export progress'}
             </button>
             <button
               type="button"
@@ -315,7 +448,7 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
               onClick={() => fileInputRef.current?.click()}
             >
               <Upload size={14} aria-hidden="true" />
-              Importar progresso
+              {isPt ? 'Importar progresso' : 'Import progress'}
             </button>
             <input
               ref={fileInputRef}
@@ -329,8 +462,10 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
                   const res = importProgressJson(txt);
                   setBackupMsg(
                     res.ok
-                      ? `Progresso restaurado (${res.count} registros).`
-                      : res.error ?? 'Erro ao importar.',
+                      ? isPt
+                        ? `Progresso restaurado (${res.count} registros).`
+                        : `Progress restored (${res.count} entries).`
+                      : res.error ?? (isPt ? 'Erro ao importar.' : 'Import failed.'),
                   );
                 });
                 e.target.value = '';
@@ -349,6 +484,7 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
         open={activeSign !== null}
         clickedWord={activeSign?.term ?? ''}
         entries={activeSign ? [toTermEntry(activeSign)] : []}
+        signLang={signLang}
         onClose={() => setActiveSign(null)}
       />
     </div>

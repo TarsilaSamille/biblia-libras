@@ -5,6 +5,7 @@ import {
   type GlossaryTermEntry,
 } from './catalog';
 import { portugueseLookupCandidates } from './ptInflect';
+import { englishLookupCandidates } from './enInflect';
 
 export interface VerseSegment {
   text: string;
@@ -105,6 +106,7 @@ export function segmentVerseText(
   text: string,
   bookName?: string,
   index: GlossaryIndex = DEFAULT_INDEX,
+  lang: 'pt' | 'en' = 'pt',
 ): VerseSegment[] {
   if (!text || index.byForm.size === 0) {
     return [{ text }];
@@ -172,48 +174,52 @@ export function segmentVerseText(
       // e depois plural, conjugação verbal e sinônimos curados
       // (nunca aciona entradas caseSensitive, preservando nomes próprios como Sem/Sete).
       if (len === 1) {
-        // Formas acentuadas que colidem com preposições/conjunções sem acento
-        // (ex.: "dá"/"dê" -> "dar", "má"/"más" -> "mau/mal", "pôr" -> "colocar", nunca "da"/"de"/"mas"/"por").
-        const rawLower = text.slice(startTok.start, startTok.end).toLowerCase();
-        const ACCENTED_LEMMA_MAP: Record<string, string[]> = {
-          'dá': ['dar'],
-          'dê': ['dar'],
-          'má': ['mau', 'mal'],
-          'más': ['mau', 'mal'],
-          'pôr': ['colocar'],
-          'pôde': ['poder'],
-          'têm': ['ter'],
-          'vêm': ['vir'],
-        };
-        const accentedTargets = ACCENTED_LEMMA_MAP[rawLower];
-        if (accentedTargets) {
-          const hits: GlossaryTermEntry[] = [];
-          const seenIds = new Set<string>();
-          for (const target of accentedTargets) {
-            for (const entry of index.byForm.get(target) ?? []) {
-              if (!entry.caseSensitive && !seenIds.has(entry.id)) {
-                seenIds.add(entry.id);
-                hits.push(entry);
+        const derivedForms: string[] = [];
+        if (lang === 'en') {
+          derivedForms.push(...englishLookupCandidates(startTok.norm));
+        } else {
+          // Formas acentuadas que colidem com preposições/conjunções sem acento
+          // (ex.: "dá"/"dê" -> "dar", "má"/"más" -> "mau/mal", "pôr" -> "colocar", nunca "da"/"de"/"mas"/"por").
+          const rawLower = text.slice(startTok.start, startTok.end).toLowerCase();
+          const ACCENTED_LEMMA_MAP: Record<string, string[]> = {
+            'dá': ['dar'],
+            'dê': ['dar'],
+            'má': ['mau', 'mal'],
+            'más': ['mau', 'mal'],
+            'pôr': ['colocar'],
+            'pôde': ['poder'],
+            'têm': ['ter'],
+            'vêm': ['vir'],
+          };
+          const accentedTargets = ACCENTED_LEMMA_MAP[rawLower];
+          if (accentedTargets) {
+            const hits: GlossaryTermEntry[] = [];
+            const seenIds = new Set<string>();
+            for (const target of accentedTargets) {
+              for (const entry of index.byForm.get(target) ?? []) {
+                if (!entry.caseSensitive && !seenIds.has(entry.id)) {
+                  seenIds.add(entry.id);
+                  hits.push(entry);
+                }
               }
             }
+            if (hits.length > 0) {
+              matchedLen = 1;
+              matchedEntries = rankEntriesForContext(hits, bookName);
+              break;
+            }
           }
-          if (hits.length > 0) {
-            matchedLen = 1;
-            matchedEntries = rankEntriesForContext(hits, bookName);
-            break;
-          }
-        }
 
-        const baseForm = startTok.norm.replace(
-          /-(?:me|te|se|lhe|lhes|nos|vos|o|a|os|as|lo|la|los|las|no|na)$/,
-          '',
-        );
-        const derivedForms: string[] = [];
-        if (baseForm !== startTok.norm && baseForm.length >= 2) {
-          derivedForms.push(baseForm);
-          derivedForms.push(...portugueseLookupCandidates(baseForm));
+          const baseForm = startTok.norm.replace(
+            /-(?:me|te|se|lhe|lhes|nos|vos|o|a|os|as|lo|la|los|las|no|na)$/,
+            '',
+          );
+          if (baseForm !== startTok.norm && baseForm.length >= 2) {
+            derivedForms.push(baseForm);
+            derivedForms.push(...portugueseLookupCandidates(baseForm));
+          }
+          derivedForms.push(...portugueseLookupCandidates(startTok.norm));
         }
-        derivedForms.push(...portugueseLookupCandidates(startTok.norm));
         const derivedHits: GlossaryTermEntry[] = [];
         const seenIds = new Set<string>();
         for (const df of derivedForms) {
@@ -261,10 +267,11 @@ export function countChapterGlossaryMatches(
   verses: BibleVerse[],
   bookName?: string,
   index: GlossaryIndex = DEFAULT_INDEX,
+  lang: 'pt' | 'en' = 'pt',
 ): number {
   const seen = new Set<string>();
   for (const verse of verses) {
-    const segs = segmentVerseText(verse.t, bookName, index);
+    const segs = segmentVerseText(verse.t, bookName, index, lang);
     for (const seg of segs) {
       if (seg.entries && seg.entries.length > 0) {
         seen.add(normalizeSearchText(seg.text));
