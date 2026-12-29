@@ -336,7 +336,12 @@ export function ReaderPage() {
               checked={onlyWithVideos}
               onChange={(e) => handleToggleOnlyVideos(e.target.checked)}
             />
-            Só livros com vídeo em Libras ({BOOKS_WITH_VIDEOS.length} de 66)
+            <span className="label-full">
+              Só livros com vídeo em Libras ({BOOKS_WITH_VIDEOS.length} de 66)
+            </span>
+            <span className="label-short">
+              Só c/ vídeo ({BOOKS_WITH_VIDEOS.length})
+            </span>
           </label>
 
           {availableSources.length > 0 && (
@@ -358,7 +363,9 @@ export function ReaderPage() {
                   aria-pressed={effectiveSource === 'dot'}
                   onClick={() => setSourceFilter('dot')}
                 >
-                  Bíblia TPS / DOT ({getVideosForChapter(bookId, chapter, 'dot').length})
+                  <span className="label-full">Bíblia TPS / DOT</span>
+                  <span className="label-short">TPS</span>{' '}
+                  ({getVideosForChapter(bookId, chapter, 'dot').length})
                 </button>
               )}
               {availableSources.includes('sbb') && (
@@ -385,7 +392,9 @@ export function ReaderPage() {
                   aria-pressed={effectiveSource === 'comunicar'}
                   onClick={() => setSourceFilter('comunicar')}
                 >
-                  Comunicar ({getVideosForChapter(bookId, chapter, 'comunicar').length})
+                  <span className="label-full">Comunicar</span>
+                  <span className="label-short">Com.</span>{' '}
+                  ({getVideosForChapter(bookId, chapter, 'comunicar').length})
                 </button>
               )}
             </div>

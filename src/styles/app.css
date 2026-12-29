@@ -363,6 +363,10 @@ select:focus-visible {
   border-top: 1px solid var(--sk-divider);
 }
 
+.label-short {
+  display: none;
+}
+
 .toggle-label {
   display: inline-flex;
   align-items: center;
@@ -1296,6 +1300,38 @@ dialog.video-dialog::backdrop {
     padding-left: 6px;
     padding-right: 18px;
     background-position: right 4px center;
+  }
+  .controls-card {
+    padding: 10px;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .controls-subrow {
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding-top: 6px;
+  }
+  .label-full {
+    display: none;
+  }
+  .label-short {
+    display: inline;
+  }
+  .toggle-label {
+    gap: 5px;
+    font-size: 0.72rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .controls-subrow .segmented {
+    flex-shrink: 1;
+    min-width: 0;
+    overflow-x: auto;
+  }
+  .controls-subrow .segmented button {
+    padding: 4px 7px;
+    font-size: 0.72rem;
+    white-space: nowrap;
   }
   .scripture-panel {
     padding: 14px;
