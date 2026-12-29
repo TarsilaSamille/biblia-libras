@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Clock, ExternalLink, RotateCcw, Star, X } from 'lucide-react';
+import { BookOpen, CheckCircle2, Clock, ExternalLink, RotateCcw, X } from 'lucide-react';
 import {
   formatTimestamp,
   youtubeEmbedUrl,
@@ -7,9 +7,9 @@ import {
   type GlossaryTermEntry,
 } from '../lib/catalog';
 import {
-  isFavoriteSign,
+  getSignStatus,
   recordViewedSign,
-  toggleFavoriteSign,
+  setSignStatus,
 } from '../lib/savedSigns';
 
 interface WordSignDialogProps {
@@ -240,34 +240,49 @@ export function WordSignDialog({
       <div className="dialog-foot">
         <span>{sourceLabel}</span>
         <div className="btn-group">
-          {active && (
-            <button
-              type="button"
-              className="btn"
-              aria-pressed={favTick >= 0 && isFavoriteSign(active.id)}
-              onClick={() => {
-                toggleFavoriteSign({
-                  id: active.id,
-                  term: active.term,
-                  videoId: active.videoId,
-                  videoUrl: active.videoUrl,
-                  source: active.source,
-                  context: active.context,
-                  startSeconds: active.startSeconds,
-                  endSeconds: active.endSeconds,
-                });
-                setFavTick((t) => t + 1);
-              }}
-              title="Salvar sinal nos favoritos"
-            >
-              <Star
-                size={14}
-                aria-hidden="true"
-                fill={favTick >= 0 && isFavoriteSign(active.id) ? 'currentColor' : 'none'}
-              />
-              {favTick >= 0 && isFavoriteSign(active.id) ? 'Salvo' : 'Salvar'}
-            </button>
-          )}
+          {active && (() => {
+            const currentStatus = favTick >= 0 ? getSignStatus(active.id) : null;
+            const baseEntry = {
+              id: active.id,
+              term: active.term,
+              videoId: active.videoId,
+              videoUrl: active.videoUrl,
+              source: active.source,
+              context: active.context,
+              startSeconds: active.startSeconds,
+              endSeconds: active.endSeconds,
+            };
+            return (
+              <>
+                <button
+                  type="button"
+                  className={`btn btn-learning${currentStatus === 'learning' ? ' is-active' : ''}`}
+                  aria-pressed={currentStatus === 'learning'}
+                  onClick={() => {
+                    setSignStatus(baseEntry, currentStatus === 'learning' ? null : 'learning');
+                    setFavTick((t) => t + 1);
+                  }}
+                  title="Marcar como aprendendo (sublinhado verde)"
+                >
+                  <BookOpen size={14} aria-hidden="true" />
+                  Aprendendo
+                </button>
+                <button
+                  type="button"
+                  className={`btn btn-known${currentStatus === 'known' ? ' is-active' : ''}`}
+                  aria-pressed={currentStatus === 'known'}
+                  onClick={() => {
+                    setSignStatus(baseEntry, currentStatus === 'known' ? null : 'known');
+                    setFavTick((t) => t + 1);
+                  }}
+                  title="Marcar como já sei (sublinhado dourado)"
+                >
+                  <CheckCircle2 size={14} aria-hidden="true" />
+                  Sei
+                </button>
+              </>
+            );
+          })()}
           {hasClipRange && (
             <button
               type="button"

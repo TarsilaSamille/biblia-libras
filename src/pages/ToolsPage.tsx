@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 import {
   ArrowRight,
   BookMarked,
+  BookOpen,
+  CheckCircle2,
   Clock,
   ExternalLink,
   GraduationCap,
   Music,
-  Star,
   Trash2,
 } from 'lucide-react';
 import type { AppRoute } from '../components/Header';
@@ -20,7 +21,8 @@ import { COURSE_LESSONS } from '../data/course';
 import { KIDS_VIDEOS } from '../data/kids';
 import {
   clearRecentSigns,
-  getFavoriteSigns,
+  getKnownSigns,
+  getLearningSigns,
   getRecentSigns,
   type SavedSignEntry,
 } from '../lib/savedSigns';
@@ -46,13 +48,15 @@ function toTermEntry(s: SavedSignEntry): GlossaryTermEntry {
 }
 
 export function ToolsPage({ onNavigate }: ToolsPageProps) {
-  const [favorites, setFavorites] = useState<SavedSignEntry[]>(() => getFavoriteSigns());
+  const [learning, setLearning] = useState<SavedSignEntry[]>(() => getLearningSigns());
+  const [known, setKnown] = useState<SavedSignEntry[]>(() => getKnownSigns());
   const [recents, setRecents] = useState<SavedSignEntry[]>(() => getRecentSigns());
   const [activeSign, setActiveSign] = useState<SavedSignEntry | null>(null);
 
   useEffect(() => {
     const sync = () => {
-      setFavorites(getFavoriteSigns());
+      setLearning(getLearningSigns());
+      setKnown(getKnownSigns());
       setRecents(getRecentSigns());
     };
     window.addEventListener('scriptorium-libras-signs-updated', sync);
@@ -159,25 +163,49 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
         </a>
       </section>
 
-      {(favorites.length > 0 || recents.length > 0) && (
-        <section className="saved-signs-section" aria-label="Sinais salvos e recentes">
-          {favorites.length > 0 && (
+      {(learning.length > 0 || known.length > 0 || recents.length > 0) && (
+        <section className="saved-signs-section" aria-label="Meu progresso em Libras">
+          {learning.length > 0 && (
             <div className="saved-signs-group">
               <div className="saved-signs-head">
                 <h2>
-                  <Star size={16} aria-hidden="true" />
-                  Sinais salvos ({favorites.length})
+                  <BookOpen size={16} aria-hidden="true" />
+                  Aprendendo ({learning.length})
                 </h2>
               </div>
               <div className="saved-signs-chips">
-                {favorites.map((item) => (
+                {learning.map((item) => (
                   <button
                     key={item.id}
                     type="button"
-                    className="saved-sign-chip is-fav"
+                    className="saved-sign-chip is-learning"
                     onClick={() => setActiveSign(item)}
                   >
-                    <Star size={12} aria-hidden="true" fill="currentColor" />
+                    <BookOpen size={12} aria-hidden="true" />
+                    {item.term}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {known.length > 0 && (
+            <div className="saved-signs-group">
+              <div className="saved-signs-head">
+                <h2>
+                  <CheckCircle2 size={16} aria-hidden="true" />
+                  Sei ({known.length})
+                </h2>
+              </div>
+              <div className="saved-signs-chips">
+                {known.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="saved-sign-chip is-known"
+                    onClick={() => setActiveSign(item)}
+                  >
+                    <CheckCircle2 size={12} aria-hidden="true" />
                     {item.term}
                   </button>
                 ))}

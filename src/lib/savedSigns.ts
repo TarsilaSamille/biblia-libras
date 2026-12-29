@@ -1,3 +1,5 @@
+export type SignStatus = 'learning' | 'known';
+
 export interface SavedSignEntry {
   id: string;
   term: string;
@@ -7,6 +9,7 @@ export interface SavedSignEntry {
   context?: string;
   startSeconds?: number;
   endSeconds?: number;
+  status?: SignStatus;
   savedAt: number;
 }
 
@@ -34,31 +37,74 @@ function writeList(key: string, items: SavedSignEntry[]): void {
   }
 }
 
+function normalizeStatus(item: SavedSignEntry): SignStatus {
+  return item.status === 'learning' ? 'learning' : 'known';
+}
+
+export function getSavedSigns(): SavedSignEntry[] {
+  return readList(FAV_KEY).map((item) => ({
+    ...item,
+    status: normalizeStatus(item),
+  }));
+}
+
 export function getFavoriteSigns(): SavedSignEntry[] {
-  return readList(FAV_KEY);
+  return getSavedSigns();
+}
+
+export function getLearningSigns(): SavedSignEntry[] {
+  return getSavedSigns().filter((item) => item.status === 'learning');
+}
+
+export function getKnownSigns(): SavedSignEntry[] {
+  return getSavedSigns().filter((item) => item.status === 'known');
 }
 
 export function getRecentSigns(): SavedSignEntry[] {
   return readList(RECENT_KEY);
 }
 
-export function isFavoriteSign(id: string): boolean {
-  return readList(FAV_KEY).some((item) => item.id === id);
+export function getSignStatus(id: string): SignStatus | null {
+  const hit = getSavedSigns().find((item) => item.id === id);
+  return hit ? normalizeStatus(hit) : null;
 }
 
-export function toggleFavoriteSign(entry: Omit<SavedSignEntry, 'savedAt'>): boolean {
-  const list = readList(FAV_KEY);
-  const exists = list.some((item) => item.id === entry.id);
-  if (exists) {
-    writeList(
-      FAV_KEY,
-      list.filter((item) => item.id !== entry.id),
-    );
-    return false;
+export function getStatusMap(): Map<string, SignStatus> {
+  const map = new Map<string, SignStatus>();
+  for (const item of getSavedSigns()) {
+    map.set(item.id, normalizeStatus(item));
   }
-  const next: SavedSignEntry[] = [{ ...entry, savedAt: Date.now() }, ...list].slice(0, 100);
-  writeList(FAV_KEY, next);
-  return true;
+  return map;
+}
+
+export function getBestStatusForIds(
+  ids: string[],
+  statusMap: Map<string, SignStatus>,
+): SignStatus | null {
+  let hasLearning = false;
+  for (const id of ids) {
+    const st = statusMap.get(id);
+    if (st === 'known') return 'known';
+    if (st === 'learning') hasLearning = true;
+  }
+  return hasLearning ? 'learning' : null;
+}
+
+export function setSignStatus(
+  entry: Omit<SavedSignEntry, 'savedAt' | 'status'>,
+  nextStatus: SignStatus | null,
+): SignStatus | null {
+  const list = getSavedSigns().filter((item) => item.id !== entry.id);
+  if (nextStatus === null) {
+    writeList(FAV_KEY, list);
+    return null;
+  }
+  const updated: SavedSignEntry[] = [
+    { ...entry, status: nextStatus, savedAt: Date.now() },
+    ...list,
+  ].slice(0, 300);
+  writeList(FAV_KEY, updated);
+  return nextStatus;
 }
 
 export function recordViewedSign(entry: Omit<SavedSignEntry, 'savedAt'>): void {

@@ -35,6 +35,7 @@ import { countChapterGlossaryMatches, segmentVerseText } from '../lib/glossaryMa
 import { VideoDialog } from '../components/VideoDialog';
 import { WordSignDialog } from '../components/WordSignDialog';
 import { DatilologiaDialog } from '../components/DatilologiaDialog';
+import { getBestStatusForIds, getStatusMap } from '../lib/savedSigns';
 
 const LAST_READ_KEY = 'scriptorium-libras-last-read-v1';
 
@@ -122,6 +123,22 @@ export function ReaderPage() {
     entries: GlossaryTermEntry[];
   } | null>(null);
   const [datilologiaWord, setDatilologiaWord] = useState<string | null>(null);
+  const [signStatusTick, setSignStatusTick] = useState(0);
+
+  useEffect(() => {
+    const sync = () => setSignStatusTick((t) => t + 1);
+    window.addEventListener('scriptorium-libras-signs-updated', sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener('scriptorium-libras-signs-updated', sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
+
+  const signStatusMap = useMemo(() => {
+    void signStatusTick;
+    return getStatusMap();
+  }, [signStatusTick]);
 
   const currentBook = BOOK_BY_ID.get(bookId) ?? BIBLE_BOOKS[39];
   const selectableBooks = onlyWithVideos ? BOOKS_WITH_VIDEOS : BIBLE_BOOKS;
@@ -817,27 +834,39 @@ export function ReaderPage() {
                     )}
                     {segments
                       ? segments.map((seg, idx) =>
-                          seg.entries && seg.entries.length > 0 ? (
-                            <button
-                              key={`${verse.v}-${idx}-${seg.text}`}
-                              type="button"
-                              className="glossary-word"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setWordSignModal({
-                                  word: seg.text,
-                                  entries: seg.entries!,
-                                });
-                              }}
-                              title={
-                                seg.entries.length > 1
-                                  ? `Ver sinal de "${seg.text}" (${seg.entries.length} variantes)`
-                                  : `Ver sinal em Libras de "${seg.text}"`
-                              }
-                            >
-                              {seg.text}
-                            </button>
-                          ) : (
+                          seg.entries && seg.entries.length > 0 ? (() => {
+                            const status = getBestStatusForIds(
+                              seg.entries!.map((e) => e.id),
+                              signStatusMap,
+                            );
+                            const statusCls =
+                              status === 'known'
+                                ? ' sign-known'
+                                : status === 'learning'
+                                  ? ' sign-learning'
+                                  : '';
+                            return (
+                              <button
+                                key={`${verse.v}-${idx}-${seg.text}`}
+                                type="button"
+                                className={`glossary-word${statusCls}`}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setWordSignModal({
+                                    word: seg.text,
+                                    entries: seg.entries!,
+                                  });
+                                }}
+                                title={
+                                  seg.entries!.length > 1
+                                    ? `Ver sinal de "${seg.text}" (${seg.entries!.length} variantes)`
+                                    : `Ver sinal em Libras de "${seg.text}"`
+                                }
+                              >
+                                {seg.text}
+                              </button>
+                            );
+                          })() : (
                             <span key={`${verse.v}-${idx}`}>
                               {seg.text
                                 .split(/(\b\p{Lu}\p{Ll}{2,}\b)/gu)

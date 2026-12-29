@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
-import { Clock, PlayCircle } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { BookOpen, CheckCircle2, Clock, PlayCircle } from 'lucide-react';
+import { getStatusMap, type SignStatus } from '../lib/savedSigns';
 import {
   FELIPE_SOUZA_TERMS,
   GLOSSARY,
@@ -42,6 +43,32 @@ export function GlossaryPage() {
     word: string;
     entries: GlossaryTermEntry[];
   } | null>(null);
+  const [statusFilter, setStatusFilter] = useState<'all' | SignStatus>('all');
+  const [statusTick, setStatusTick] = useState(0);
+
+  useEffect(() => {
+    const sync = () => setStatusTick((t) => t + 1);
+    window.addEventListener('scriptorium-libras-signs-updated', sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener('scriptorium-libras-signs-updated', sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
+
+  const statusMap = useMemo(() => {
+    void statusTick;
+    return getStatusMap();
+  }, [statusTick]);
+
+  const learningCount = useMemo(
+    () => Array.from(statusMap.values()).filter((v) => v === 'learning').length,
+    [statusMap],
+  );
+  const knownCount = useMemo(
+    () => Array.from(statusMap.values()).filter((v) => v === 'known').length,
+    [statusMap],
+  );
 
   const books = useMemo(() => {
     const map = new Map<number, string>();
@@ -69,10 +96,11 @@ export function GlossaryPage() {
     return Array.from(counts.entries()).sort((a, b) => a[0].localeCompare(b[0]));
   }, [sourceTerms]);
 
-  const filteredWords = useMemo(
-    () => filterGlossaryTerms(sourceTerms, query, selectedLetter),
-    [sourceTerms, query, selectedLetter],
-  );
+  const filteredWords = useMemo(() => {
+    const base = filterGlossaryTerms(sourceTerms, query, selectedLetter);
+    if (statusFilter === 'all') return base;
+    return base.filter((t) => statusMap.get(t.id) === statusFilter);
+  }, [sourceTerms, query, selectedLetter, statusFilter, statusMap]);
 
   const filteredChapters = useMemo(
     () => filterGlossary(GLOSSARY, query, selectedBookId),
@@ -198,6 +226,34 @@ export function GlossaryPage() {
               onClick={() => setSourceFilter('ufv-capes')}
             >
               UFV / CAPES ({UFV_CAPES_TERMS.length})
+            </button>
+          </div>
+          <div className="chips-row" role="group" aria-label="Filtrar por progresso">
+            <button
+              type="button"
+              className="chip-btn"
+              aria-pressed={statusFilter === 'all'}
+              onClick={() => setStatusFilter('all')}
+            >
+              Todos
+            </button>
+            <button
+              type="button"
+              className="chip-btn status-chip-learning"
+              aria-pressed={statusFilter === 'learning'}
+              onClick={() => setStatusFilter('learning')}
+            >
+              <BookOpen size={13} aria-hidden="true" />
+              Aprendendo ({learningCount})
+            </button>
+            <button
+              type="button"
+              className="chip-btn status-chip-known"
+              aria-pressed={statusFilter === 'known'}
+              onClick={() => setStatusFilter('known')}
+            >
+              <CheckCircle2 size={13} aria-hidden="true" />
+              Sei ({knownCount})
             </button>
           </div>
           <div className="alpha-filter-bar" role="group" aria-label="Filtrar por letra">
