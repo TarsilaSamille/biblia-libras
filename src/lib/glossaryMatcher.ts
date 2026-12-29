@@ -143,11 +143,23 @@ export function segmentVerseText(
               .map((t) => t.norm)
               .join(' ');
 
+      const rawPhraseLower =
+        len === 1
+          ? text.slice(startTok.start, startTok.end).toLowerCase()
+          : '';
       const candidates = index.byForm.get(phraseKey);
       if (candidates) {
-        const filtered = candidates.filter((entry) =>
-          entry.caseSensitive ? startTok.startsUpper : true,
-        );
+        const filtered = candidates.filter((entry) => {
+          if (entry.caseSensitive && !startTok.startsUpper) return false;
+          // Diferenciação de acento em homógrafos comuns (pais ≠ país)
+          if (len === 1 && rawPhraseLower === 'pais' && entry.term.toLowerCase() === 'país') {
+            return false;
+          }
+          if (len === 1 && rawPhraseLower === 'país' && entry.term.toLowerCase() === 'pais') {
+            return false;
+          }
+          return true;
+        });
         if (filtered.length > 0) {
           matchedLen = len;
           matchedEntries = rankEntriesForContext(filtered, bookName);
@@ -161,11 +173,14 @@ export function segmentVerseText(
       // (nunca aciona entradas caseSensitive, preservando nomes próprios como Sem/Sete).
       if (len === 1) {
         // Formas acentuadas que colidem com preposições/conjunções sem acento
-        // (ex.: "dá"/"dê" -> "dar", nunca "da"/"de").
+        // (ex.: "dá"/"dê" -> "dar", "má"/"más" -> "mau/mal", "pôr" -> "colocar", nunca "da"/"de"/"mas"/"por").
         const rawLower = text.slice(startTok.start, startTok.end).toLowerCase();
         const ACCENTED_LEMMA_MAP: Record<string, string[]> = {
           'dá': ['dar'],
           'dê': ['dar'],
+          'má': ['mau', 'mal'],
+          'más': ['mau', 'mal'],
+          'pôr': ['colocar'],
           'pôde': ['poder'],
           'têm': ['ter'],
           'vêm': ['vir'],

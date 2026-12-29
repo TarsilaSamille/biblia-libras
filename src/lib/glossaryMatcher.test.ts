@@ -175,4 +175,19 @@ describe('glossário de palavras em Libras', () => {
     );
     expect(formatTimestamp(125)).toBe('2:05');
   });
+
+  it('diferencia homógrafos com e sem acento (mas ≠ más, por ≠ pôr, da ≠ dá, de ≠ dê)', () => {
+    const segs = segmentVerseText('mas pessoas más por pôr da dá de dê');
+    const byWord = new Map(
+      segs.filter((s) => s.text.trim()).map((s) => [s.text, s.entries ?? []]),
+    );
+    expect(byWord.get('mas')?.length ?? 0).toBe(0);
+    expect(byWord.get('más')?.length ?? 0).toBeGreaterThan(0);
+    expect(byWord.get('por')?.length ?? 0).toBe(0);
+    expect(byWord.get('pôr')?.length ?? 0).toBeGreaterThan(0);
+    expect(byWord.get('da')?.length ?? 0).toBe(0);
+    expect(byWord.get('dá')?.length ?? 0).toBeGreaterThan(0);
+    expect(byWord.get('de')?.length ?? 0).toBe(0);
+    expect(byWord.get('dê')?.length ?? 0).toBeGreaterThan(0);
+  });
 });
