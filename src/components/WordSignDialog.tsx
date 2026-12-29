@@ -154,9 +154,14 @@ export function WordSignDialog({
           <h1 id={titleId} className="dialog-title">
             {active?.term ?? clickedWord}
           </h1>
-          {(active?.context || timeLabel) && (
+          {(active?.context || timeLabel || entries.length > 1) && (
             <div className="dialog-subtitle-row">
               {active?.context && <span>{active.context}</span>}
+              {entries.length > 1 && (
+                <span className="variants-count-hint">
+                  {entries.length} variantes · arraste
+                </span>
+              )}
               {timeLabel && (
                 <span className="clip-time-badge">
                   <Clock size={12} aria-hidden="true" />
@@ -238,7 +243,7 @@ export function WordSignDialog({
       </div>
 
       <div className="dialog-foot">
-        <span>{sourceLabel}</span>
+        <span className="dialog-source">{sourceLabel}</span>
         <div className="btn-group">
           {active && (() => {
             const currentStatus = favTick >= 0 ? getSignStatus(active.id) : null;
