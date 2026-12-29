@@ -442,7 +442,6 @@ export function ReaderPage() {
                       activeJumpForVideo
                         ? youtubeEmbedUrl(activeVideo.videoId, {
                             startSeconds: activeJumpForVideo.start,
-                            endSeconds: activeJumpForVideo.end,
                             autoplay: true,
                           })
                         : youtubeEmbedUrl(activeVideo.videoId)
@@ -457,7 +456,7 @@ export function ReaderPage() {
                   <div className="verse-ts-bar">
                     <span>
                       {activeJumpForVideo
-                        ? `Versículo ${activeJumpForVideo.v}: ${fmtTime(activeJumpForVideo.start)}–${fmtTime(activeJumpForVideo.end)}`
+                        ? `Iniciando no versículo ${activeJumpForVideo.v} (${fmtTime(activeJumpForVideo.start)})`
                         : `Toque em um versículo para pular no vídeo`}
                       {activeVideoTs.approximate ? ' (≈ estimado)' : ''}
                     </span>
