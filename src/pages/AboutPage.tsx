@@ -16,8 +16,7 @@ export function AboutPage() {
         <h1 className="page-title">Sobre o Scriptorium Libras</h1>
         <p className="page-lead">
           Uma forma rápida, gratuita e acessível de ler a Bíblia em português lado a lado
-          com traduções em Língua Brasileira de Sinais (Libras) — sem depender de APIs
-          externas instáveis.
+          com traduções em Língua Brasileira de Sinais (Libras).
         </p>
       </div>
 

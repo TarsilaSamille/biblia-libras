@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Header, type AppRoute } from './components/Header';
+import { DesktopSidebar } from './components/DesktopSidebar';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { Footer } from './components/Footer';
 import { ReaderPage } from './pages/ReaderPage';
@@ -132,16 +133,21 @@ export function App() {
         }}
       />
 
-      <main className="main">
-        {route === '/' && <ReaderPage />}
-        {route === '/ferramentas' && <ToolsPage onNavigate={handleNavigate} />}
-        {route === '/glossario' && <GlossaryPage />}
-        {route === '/curso' && <CoursePage />}
-        {route === '/infantil' && <KidsPage />}
-        {route === '/sobre' && <AboutPage />}
-      </main>
+      <div className="app-shell">
+        <DesktopSidebar route={route} onNavigate={handleNavigate} />
+        <div className="app-content">
+          <main className="main">
+            {route === '/' && <ReaderPage />}
+            {route === '/ferramentas' && <ToolsPage onNavigate={handleNavigate} />}
+            {route === '/glossario' && <GlossaryPage />}
+            {route === '/curso' && <CoursePage />}
+            {route === '/infantil' && <KidsPage />}
+            {route === '/sobre' && <AboutPage />}
+          </main>
 
-      <Footer />
+          <Footer />
+        </div>
+      </div>
       <MobileBottomNav route={route} onNavigate={handleNavigate} />
     </>
   );

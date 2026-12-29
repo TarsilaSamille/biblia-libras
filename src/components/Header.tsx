@@ -1,4 +1,4 @@
-import { Download, Moon, Sun, ExternalLink } from 'lucide-react';
+import { Download, Moon, Sun } from 'lucide-react';
 
 export type AppRoute = '/' | '/ferramentas' | '/glossario' | '/curso' | '/infantil' | '/sobre';
 
@@ -13,7 +13,6 @@ interface HeaderProps {
 }
 
 export function Header({
-  route,
   onNavigate,
   onToggleTheme,
   onFontDecrease,
@@ -21,12 +20,6 @@ export function Header({
   canInstall = false,
   onInstall,
 }: HeaderProps) {
-  const isToolsRoute =
-    route === '/ferramentas' ||
-    route === '/glossario' ||
-    route === '/curso' ||
-    route === '/infantil';
-
   const go = (e: React.MouseEvent<HTMLAnchorElement>, target: AppRoute) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
@@ -47,42 +40,6 @@ export function Header({
           <span className="brand-word">SCRIPTORIUM</span>
           <span className="brand-pill">LIBRAS</span>
         </a>
-
-        <nav className="nav-links" aria-label="Navegação principal">
-          <a
-            href="/"
-            className="nav-link"
-            aria-current={route === '/' ? 'page' : undefined}
-            onClick={(e) => go(e, '/')}
-          >
-            Leitura
-          </a>
-          <a
-            href="/ferramentas"
-            className="nav-link"
-            aria-current={isToolsRoute ? 'page' : undefined}
-            onClick={(e) => go(e, '/ferramentas')}
-          >
-            Ferramentas
-          </a>
-          <a
-            href="/sobre"
-            className="nav-link"
-            aria-current={route === '/sobre' ? 'page' : undefined}
-            onClick={(e) => go(e, '/sobre')}
-          >
-            Sobre
-          </a>
-          <a
-            href="https://scriptorium.fun"
-            className="nav-link nav-ext"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Scriptorium
-            <ExternalLink size={12} aria-hidden="true" />
-          </a>
-        </nav>
 
         <div className="topbar-tools">
           {canInstall && onInstall && (
