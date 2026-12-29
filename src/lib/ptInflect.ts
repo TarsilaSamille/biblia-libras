@@ -4024,6 +4024,15 @@ const SYNONYMS: Record<string, string[]> = {
   elul: ['mes'],
   artaxerxes: ['rei'],
   'trans-eufrates': ['rio'],
+  // rodada final 99%+
+  obstinados: ['teimoso', 'duro'],
+  provenientes: ['vir'],
+  proveniente: ['vir'],
+  perverter: ['estragar', 'mau'],
+  descredito: ['vergonha'],
+  aba: ['pai'],
+  herodianos: ['herodes'],
+  alabastro: ['pedra'],
 };
 
 const REGULAR_VERB_SUFFIXES: ReadonlyArray<[string, string[]]> = [
