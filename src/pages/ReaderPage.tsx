@@ -459,8 +459,8 @@ export function ReaderPage() {
                   <div className="verse-ts-bar">
                     <span>
                       {activeJumpForVideo
-                        ? `Iniciando no versículo ${activeJumpForVideo.v} (${fmtTime(activeJumpForVideo.start)})`
-                        : `Toque em um versículo para pular no vídeo`}
+                        ? `${sourceDisplayName(activeVideo!.source)} · v.${activeJumpForVideo.v} (${fmtTime(activeJumpForVideo.start)})`
+                        : `Toque em um versículo para pular em ${sourceDisplayName(activeVideo!.source)}`}
                       {activeVideoTs.approximate ? ' (≈ estimado)' : ''}
                     </span>
                     {activeJumpForVideo && (
@@ -694,12 +694,11 @@ export function ReaderPage() {
                 const segments = highlightSigns
                   ? segmentVerseText(verse.t, currentBook.name)
                   : null;
-                const videoForTs =
-                  activeVideo &&
+                const isInActive =
+                  activeVideo !== null &&
                   verse.v >= activeVideo.verseStart &&
-                  verse.v <= activeVideo.verseEnd
-                    ? activeVideo
-                    : matchingVideo;
+                  verse.v <= activeVideo.verseEnd;
+                const videoForTs = isInActive ? activeVideo : matchingVideo;
                 const tsEntry = videoForTs
                   ? VERSE_TIMESTAMPS[videoForTs.videoId]?.verses.find(
                       (r) => r.v === verse.v,
@@ -714,6 +713,20 @@ export function ReaderPage() {
                   selectedVerseJump.videoId === videoForTs.videoId &&
                   selectedVerseJump.v === verse.v;
 
+                const triggerVerseJump = () => {
+                  if (!videoForTs || !tsEntry) return;
+                  if (videoForTs.videoId !== activeVideo?.videoId) {
+                    setActiveVideoId(videoForTs.videoId);
+                  }
+                  setSelectedVerseJump({
+                    videoId: videoForTs.videoId,
+                    v: verse.v,
+                    start: tsEntry.start,
+                    end: tsEntry.end,
+                    nonce: Date.now(),
+                  });
+                };
+
                 return (
                   <p
                     key={verse.v}
@@ -721,22 +734,17 @@ export function ReaderPage() {
                     onClick={
                       isInteractive && matchingVideo
                         ? () => {
-                            setActiveVideoId(matchingVideo.videoId);
-                            if (tsEntry && videoForTs) {
-                              setSelectedVerseJump({
-                                videoId: videoForTs.videoId,
-                                v: verse.v,
-                                start: tsEntry.start,
-                                end: tsEntry.end,
-                                nonce: Date.now(),
-                              });
+                            if (videoForTs && tsEntry) {
+                              triggerVerseJump();
+                            } else {
+                              setActiveVideoId(matchingVideo.videoId);
                             }
                           }
                         : undefined
                     }
                     title={
-                      tsEntry
-                        ? `Reproduzir versículo ${verse.v} (${fmtTime(tsEntry.start)}–${fmtTime(tsEntry.end)}${tsApprox ? ', estimado' : ''})`
+                      tsEntry && videoForTs
+                        ? `Reproduzir v.${verse.v} em ${sourceDisplayName(videoForTs.source)} (${fmtTime(tsEntry.start)}${tsApprox ? ', estimado' : ''})`
                         : isInteractive && matchingVideo
                           ? `Ir para o vídeo ${matchingVideo.label} (${sourceDisplayName(matchingVideo.source)})`
                           : undefined
@@ -749,16 +757,9 @@ export function ReaderPage() {
                         className={`verse-jump-pill${isJumpSelected ? ' is-active' : ''}`}
                         onClick={(e) => {
                           e.stopPropagation();
-                          setActiveVideoId(videoForTs.videoId);
-                          setSelectedVerseJump({
-                            videoId: videoForTs.videoId,
-                            v: verse.v,
-                            start: tsEntry.start,
-                            end: tsEntry.end,
-                            nonce: Date.now(),
-                          });
+                          triggerVerseJump();
                         }}
-                        title={`Ir para ${fmtTime(tsEntry.start)}–${fmtTime(tsEntry.end)}${tsApprox ? ' (≈ estimado)' : ''}`}
+                        title={`Ir para ${fmtTime(tsEntry.start)} em ${sourceDisplayName(videoForTs.source)}${tsApprox ? ' (≈ estimado)' : ''}`}
                       >
                         {tsApprox ? '≈' : '▶'} {fmtTime(tsEntry.start)}
                       </button>
