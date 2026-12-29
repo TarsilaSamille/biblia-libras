@@ -20495,5 +20495,122 @@
     "videoId": "vph9a14Kk00",
     "source": "glossario-tps",
     "context": "YouTube · Hellen Pereira Lima"
+  },
+  {
+    "id": "ytpn-subsistir",
+    "term": "Subsistir",
+    "letter": "S",
+    "matchForms": [
+      "subsistir"
+    ],
+    "videoId": "yoJRdaRpO-8",
+    "source": "glossario-tps",
+    "context": "YouTube · Tarso TILSP"
+  },
+  {
+    "id": "ytpn-eleazar",
+    "term": "Eleazar",
+    "letter": "E",
+    "matchForms": [
+      "eleazar"
+    ],
+    "videoId": "IH-JafXyrcs",
+    "source": "glossario-tps",
+    "context": "YouTube · Willian Marques",
+    "caseSensitive": true
+  },
+  {
+    "id": "ytpn-golgota",
+    "term": "Gólgota",
+    "letter": "G",
+    "matchForms": [
+      "golgota",
+      "gólgota"
+    ],
+    "videoId": "BHh3EpQWq9k",
+    "source": "glossario-tps",
+    "context": "YouTube · HOME LIBRAS - Josélia Benevides"
+  },
+  {
+    "id": "ytpn-assistente",
+    "term": "Assistente",
+    "letter": "A",
+    "matchForms": [
+      "assistente"
+    ],
+    "videoId": "ahrinb2s_GM",
+    "source": "glossario-tps",
+    "context": "YouTube · Conectar 360"
+  },
+  {
+    "id": "ytpn-suprimentos",
+    "term": "Suprimentos",
+    "letter": "S",
+    "matchForms": [
+      "suprimentos"
+    ],
+    "videoId": "XO9skQjCkiA",
+    "source": "glossario-tps",
+    "context": "YouTube · Glossario de Logistica em Libras"
+  },
+  {
+    "id": "ytpn-porao",
+    "term": "Porão",
+    "letter": "P",
+    "matchForms": [
+      "porao",
+      "porão"
+    ],
+    "videoId": "XQF0kswiIrM",
+    "source": "glossario-tps",
+    "context": "YouTube · Sinais diários de Libras"
+  },
+  {
+    "id": "ytpn-zebulom",
+    "term": "Zebulom",
+    "letter": "Z",
+    "matchForms": [
+      "zebulom"
+    ],
+    "videoId": "AVqcDxrwNeI",
+    "source": "glossario-tps",
+    "context": "YouTube · Bíblia em Libras",
+    "caseSensitive": true
+  },
+  {
+    "id": "ytpn-naftali",
+    "term": "Naftali",
+    "letter": "N",
+    "matchForms": [
+      "naftali"
+    ],
+    "videoId": "aLmiuVu4c1s",
+    "source": "glossario-tps",
+    "context": "YouTube · Bíblia em Libras",
+    "caseSensitive": true
+  },
+  {
+    "id": "ytpn-tadeu",
+    "term": "Tadeu",
+    "letter": "T",
+    "matchForms": [
+      "tadeu"
+    ],
+    "videoId": "qDIryujjnyM",
+    "source": "glossario-tps",
+    "context": "YouTube · Biblia católica em libras",
+    "caseSensitive": true
+  },
+  {
+    "id": "ytpn-iscariotes",
+    "term": "Iscariotes",
+    "letter": "I",
+    "matchForms": [
+      "iscariotes"
+    ],
+    "videoId": "FfHNqwJzNAQ",
+    "source": "glossario-tps",
+    "context": "YouTube · Hellen Pereira Lima",
+    "caseSensitive": true
   }
 ]
