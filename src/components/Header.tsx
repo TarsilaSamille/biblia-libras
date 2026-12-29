@@ -42,8 +42,8 @@ export function Header({
           onClick={(e) => go(e, '/')}
           aria-label="Scriptorium Libras — início"
         >
-          <img src="/brand-light.png" alt="" className="brand-mark brand-mark-light" width={28} height={28} />
-          <img src="/brand-dark.png" alt="" className="brand-mark brand-mark-dark" width={28} height={28} />
+          <img src="/brand-light.png" alt="" className="brand-mark brand-mark-light" width={38} height={38} />
+          <img src="/brand-dark.png" alt="" className="brand-mark brand-mark-dark" width={38} height={38} />
           <span className="brand-word">SCRIPTORIUM</span>
           <span className="brand-pill">LIBRAS</span>
         </a>

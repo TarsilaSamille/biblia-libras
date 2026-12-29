@@ -1,4 +1,4 @@
-const CACHE_NAME = 'scriptorium-libras-v3';
+const CACHE_NAME = 'scriptorium-libras-v4';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

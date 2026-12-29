@@ -100,10 +100,11 @@ select:focus-visible {
 }
 
 .brand-mark {
-  width: 26px;
-  height: 26px;
+  width: 38px;
+  height: 38px;
   border-radius: var(--sk-radius);
   flex-shrink: 0;
+  object-fit: contain;
 }
 
 .brand-word {
@@ -1730,6 +1731,11 @@ dialog.video-dialog::backdrop {
   .brand-word {
     font-size: 0.82rem;
     letter-spacing: 0.1em;
+  }
+
+  .brand-mark {
+    width: 34px;
+    height: 34px;
   }
 
   .brand-pill {
