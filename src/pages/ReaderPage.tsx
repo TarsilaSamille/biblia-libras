@@ -145,16 +145,28 @@ export function ReaderPage() {
     ? chapterVideos.findIndex((v) => v.videoId === activeVideo.videoId)
     : -1;
 
-  // Keep activeVideoId synced with valid chapter videos & reset jump on video switch
+  // Keep activeVideoId synced with valid chapter videos & remap verse jump when switching videos
   useEffect(() => {
     if (activeVideo && activeVideo.videoId !== activeVideoId) {
       setActiveVideoId(activeVideo.videoId);
     } else if (!activeVideo && activeVideoId !== null) {
       setActiveVideoId(null);
     }
-    setSelectedVerseJump((prev) =>
-      prev && activeVideo && prev.videoId === activeVideo.videoId ? prev : null,
-    );
+    setSelectedVerseJump((prev) => {
+      if (!prev || !activeVideo) return null;
+      if (prev.videoId === activeVideo.videoId) return prev;
+      const targetTs = VERSE_TIMESTAMPS[activeVideo.videoId]?.verses.find(
+        (r) => r.v === prev.v,
+      );
+      if (!targetTs) return null;
+      return {
+        videoId: activeVideo.videoId,
+        v: prev.v,
+        start: targetTs.start,
+        end: targetTs.end,
+        nonce: Date.now(),
+      };
+    });
   }, [activeVideo, activeVideoId]);
 
   // Sync URL query params so passages are shareable
