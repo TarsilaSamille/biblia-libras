@@ -145,13 +145,16 @@ export function ReaderPage() {
     ? chapterVideos.findIndex((v) => v.videoId === activeVideo.videoId)
     : -1;
 
-  // Keep activeVideoId synced with valid chapter videos
+  // Keep activeVideoId synced with valid chapter videos & reset jump on video switch
   useEffect(() => {
     if (activeVideo && activeVideo.videoId !== activeVideoId) {
       setActiveVideoId(activeVideo.videoId);
     } else if (!activeVideo && activeVideoId !== null) {
       setActiveVideoId(null);
     }
+    setSelectedVerseJump((prev) =>
+      prev && activeVideo && prev.videoId === activeVideo.videoId ? prev : null,
+    );
   }, [activeVideo, activeVideoId]);
 
   // Sync URL query params so passages are shareable
