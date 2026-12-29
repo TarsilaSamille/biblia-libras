@@ -15,12 +15,12 @@ function splitLetters(word: string): string[] {
     .split('');
 }
 
-function letterHandSvg(letter: string): string | null {
-  const base = letter
+function librasGlyphChar(letter: string): string {
+  if (letter === 'Ç' || letter === 'ç') return 'Ç';
+  return letter
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase();
-  return /^[a-z]$/.test(base) ? `/alphabet/${base}.svg` : null;
+    .toUpperCase();
 }
 
 export function DatilologiaDialog({ open, word, onClose }: DatilologiaDialogProps) {
@@ -78,24 +78,14 @@ export function DatilologiaDialog({ open, word, onClose }: DatilologiaDialogProp
         </p>
 
         <div className="datilologia-letters" aria-label={`Letras de ${word}`}>
-          {letters.map((ch, idx) => {
-            const svg = letterHandSvg(ch);
-            return (
-              <span key={`${ch}-${idx}`} className="basics-practice-card">
-                {svg && (
-                  <img
-                    src={svg}
-                    alt=""
-                    className="basics-practice-hand"
-                    width={46}
-                    height={46}
-                    aria-hidden="true"
-                  />
-                )}
-                <span className="basics-practice-glyph">{ch}</span>
+          {letters.map((ch, idx) => (
+            <span key={`${ch}-${idx}`} className="basics-practice-card">
+              <span className="libras-glyph is-tile" aria-hidden="true">
+                {librasGlyphChar(ch)}
               </span>
-            );
-          })}
+              <span className="basics-practice-glyph">{ch}</span>
+            </span>
+          ))}
         </div>
 
         <div className="datilologia-actions">

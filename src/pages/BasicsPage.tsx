@@ -47,94 +47,21 @@ const ALPHABET_LETTERS = [
   'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
 ] as const;
 
-interface LetterVariation {
-  kind: 'libras' | 'movimento' | 'ambos';
-  badge: string;
-  ilustracaoNote: string;
-  librasNote: string;
-}
-
-const LETTER_VARIATIONS: Partial<Record<string, LetterVariation>> = {
-  Ç: {
-    kind: 'ambos',
-    badge: 'C tremido · movimento',
-    ilustracaoNote: 'A ilustração mostra a forma estática da letra C.',
-    librasNote: 'Em Libras, faz-se o mesmo C com um leve movimento trêmulo para os lados.',
-  },
-  G: {
-    kind: 'libras',
-    badge: 'Variação Libras',
-    ilustracaoNote: 'Na ilustração (base ASL), indicador e polegar apontam para a lateral.',
-    librasNote: 'Em Libras, o indicador aponta reto para cima com o polegar encostado atrás.',
-  },
-  H: {
-    kind: 'movimento',
-    badge: 'Movimento',
-    ilustracaoNote: 'A ilustração mostra a posição inicial parada (indicador e médio juntos).',
-    librasNote: 'Em Libras, indicador e médio fazem um giro suave no punho.',
-  },
-  J: {
-    kind: 'movimento',
-    badge: 'Movimento',
-    ilustracaoNote: 'A ilustração mostra o dedo mínimo levantado (forma base do I).',
-    librasNote: 'Em Libras, o mínimo desenha a curva da letra J no ar.',
-  },
-  K: {
-    kind: 'movimento',
-    badge: 'Movimento',
-    ilustracaoNote: 'A ilustração mostra indicador e médio em V com o polegar entre eles.',
-    librasNote: 'Em Libras, mantém essa mesma forma (tipo H) e faz um movimento reto para cima.',
-  },
-  M: {
-    kind: 'libras',
-    badge: 'Variação Libras',
-    ilustracaoNote: 'Na ilustração (base ASL), os três dedos dobram sobre o polegar com a palma fechada.',
-    librasNote: 'Em Libras, indicador, médio e anelar ficam unidos apontando para baixo.',
-  },
-  N: {
-    kind: 'libras',
-    badge: 'Variação Libras',
-    ilustracaoNote: 'Na ilustração (base ASL), os dois dedos dobram sobre o polegar com a palma fechada.',
-    librasNote: 'Em Libras, indicador e médio ficam unidos apontando para baixo.',
-  },
-  P: {
-    kind: 'libras',
-    badge: 'Variação Libras',
-    ilustracaoNote: 'Na ilustração (base ASL), a mão aponta mais inclinada para baixo.',
-    librasNote: 'Em Libras, usa a mesma configuração do H/K, porém apontada na horizontal para a frente.',
-  },
-  Q: {
-    kind: 'libras',
-    badge: 'Variação Libras',
-    ilustracaoNote: 'Na ilustração (base ASL), a forma do G aponta para baixo.',
-    librasNote: 'Em Libras, indicador e polegar (ou indicador dobrado) apontam firmemente para baixo.',
-  },
-  T: {
-    kind: 'libras',
-    badge: 'Variação Libras',
-    ilustracaoNote: 'Na ilustração (base ASL), o polegar fica entre o indicador e o médio no punho fechado.',
-    librasNote: 'Em Libras, o indicador dobra por dentro do polegar e os demais dedos ficam retos para cima (inverso do F).',
-  },
-  X: {
-    kind: 'movimento',
-    badge: 'Movimento',
-    ilustracaoNote: 'A ilustração mostra o dedo indicador dobrado em gancho parado.',
-    librasNote: 'Em Libras, faz o gancho com o indicador e puxa levemente para trás.',
-  },
-  Z: {
-    kind: 'movimento',
-    badge: 'Movimento',
-    ilustracaoNote: 'A ilustração mostra apenas o dedo indicador levantado.',
-    librasNote: 'Em Libras, a ponta do indicador desenha o traço de um Z no ar.',
-  },
+const MOVEMENT_LETTERS: Partial<Record<string, string>> = {
+  Ç: 'C tremido · movimento',
+  H: 'Giro no punho · movimento',
+  J: 'Traço em J · movimento',
+  K: 'Sobe reto · movimento',
+  X: 'Puxa em gancho · movimento',
+  Z: 'Traço em Z · movimento',
 };
 
-function letterHandSvg(letter: string): string {
-  const base = letter
+function librasGlyphChar(letter: string): string {
+  if (letter === 'Ç' || letter === 'ç') return 'Ç';
+  return letter
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase();
-  return `/alphabet/${base === 'ç' ? 'c' : base}.svg`;
+    .toUpperCase();
 }
 
 const LETTER_TIPS: Record<string, string> = {
@@ -243,7 +170,6 @@ export function BasicsPage() {
   const [videoIdx, setVideoIdx] = useState(0);
   const [practiceText, setPracticeText] = useState('LIBRAS');
   const [selectedLetter, setSelectedLetter] = useState<string>('A');
-  const [letterMode, setLetterMode] = useState<'ilustracao' | 'libras'>('libras');
   const [categoryFilter, setCategoryFilter] = useState<string>('todas');
   const [activeSign, setActiveSign] = useState<ResolvedSign | null>(null);
   const [statusTick, setStatusTick] = useState(0);
@@ -401,16 +327,12 @@ export function BasicsPage() {
           </div>
 
           <div className="panel basics-card">
-            <h2 className="basics-card-title">Guia rápido A–Z (datilologia)</h2>
+            <h2 className="basics-card-title">Guia rápido A–Z (datilologia em Libras)</h2>
             <p className="basics-card-desc">
-              Toque em uma letra para ver a configuração de mão, a descrição e as
-              variações próprias da Libras.
+              Toque em uma letra para ver o formato oficial da mão em{' '}
+              <strong>Libras</strong> e as setas de movimento.
             </p>
-            <div className="basics-alpha-legend" aria-label="Legenda de variações">
-              <span className="basics-legend-item">
-                <span className="basics-dot is-libras" aria-hidden="true" />
-                Variação em Libras (G, M, N, P, Q, T, Ç)
-              </span>
+            <div className="basics-alpha-legend" aria-label="Legenda">
               <span className="basics-legend-item">
                 <span className="basics-dot is-movimento" aria-hidden="true" />
                 Com movimento (Ç, H, J, K, X, Z)
@@ -418,7 +340,7 @@ export function BasicsPage() {
             </div>
             <div className="basics-alpha-grid" role="group" aria-label="Letras do alfabeto">
               {ALPHABET_LETTERS.map((letter) => {
-                const v = LETTER_VARIATIONS[letter];
+                const mov = MOVEMENT_LETTERS[letter];
                 return (
                   <button
                     key={letter}
@@ -428,11 +350,9 @@ export function BasicsPage() {
                     onClick={() => setSelectedLetter(letter)}
                   >
                     {letter}
-                    {v && (
+                    {mov && (
                       <span
-                        className={`basics-letter-dot ${
-                          v.kind === 'movimento' ? 'is-movimento' : 'is-libras'
-                        }`}
+                        className="basics-letter-dot is-movimento"
                         aria-hidden="true"
                       />
                     )}
@@ -441,29 +361,19 @@ export function BasicsPage() {
               })}
             </div>
             {(() => {
-              const variation = LETTER_VARIATIONS[selectedLetter];
-              const isLibrasMode = variation ? letterMode === 'libras' : false;
+              const mov = MOVEMENT_LETTERS[selectedLetter];
               return (
                 <div className="basics-letter-tip" role="status">
                   <div className="basics-hand-wrap">
-                    <img
-                      src={letterHandSvg(selectedLetter)}
-                      alt={`Configuração de mão para a letra ${selectedLetter}`}
-                      className="basics-hand-img"
-                      width={92}
-                      height={92}
-                    />
-                    {variation && (
-                      <span
-                        className={`basics-hand-badge ${
-                          variation.kind === 'movimento' ? 'is-movimento' : 'is-libras'
-                        }`}
-                      >
-                        {variation.kind === 'movimento'
-                          ? 'movimento'
-                          : variation.kind === 'ambos'
-                            ? 'tremido'
-                            : 'varia'}
+                    <span
+                      className="libras-glyph is-large"
+                      aria-label={`Configuração de mão em Libras para a letra ${selectedLetter}`}
+                    >
+                      {librasGlyphChar(selectedLetter)}
+                    </span>
+                    {mov && (
+                      <span className="basics-hand-badge is-movimento">
+                        {selectedLetter === 'Ç' ? 'tremido' : 'movimento'}
                       </span>
                     )}
                   </div>
@@ -473,57 +383,19 @@ export function BasicsPage() {
                         {selectedLetter}
                       </span>
                       <strong>Letra {selectedLetter}</strong>
-                      {variation && (
-                        <span
-                          className={`basics-var-pill ${
-                            variation.kind === 'movimento' ? 'is-movimento' : 'is-libras'
-                          }`}
-                        >
-                          {variation.badge}
-                        </span>
+                      {mov && (
+                        <span className="basics-var-pill is-movimento">{mov}</span>
                       )}
                     </div>
-
-                    {variation && (
-                      <div
-                        className="basics-mode-toggle"
-                        role="group"
-                        aria-label="Modo de visualização da variação"
-                      >
-                        <button
-                          type="button"
-                          className="chip-btn"
-                          aria-pressed={letterMode === 'libras'}
-                          onClick={() => setLetterMode('libras')}
-                        >
-                          Em Libras
-                        </button>
-                        <button
-                          type="button"
-                          className="chip-btn"
-                          aria-pressed={letterMode === 'ilustracao'}
-                          onClick={() => setLetterMode('ilustracao')}
-                        >
-                          Ilustração (base)
-                        </button>
-                      </div>
-                    )}
-
-                    <p>
-                      {variation
-                        ? isLibrasMode
-                          ? variation.librasNote
-                          : variation.ilustracaoNote
-                        : LETTER_TIPS[selectedLetter]}
-                    </p>
+                    <p>{LETTER_TIPS[selectedLetter]}</p>
                   </div>
                 </div>
               );
             })()}
             <p className="basics-license-note">
-              Ilustrações em domínio público (Wikimedia Commons / WPClipart, base
-              internacional). Para conferir a forma exata em movimento, use os vídeos
-              acima.
+              Alfabeto manual em <strong>Libras</strong> renderizado com a fonte gratuita{' '}
+              <strong>Libras 2020</strong> (Anderson Pereira, <em>freeware</em>). As setas
+              nos sinais indicam o movimento correto de cada letra.
             </p>
           </div>
 
@@ -531,7 +403,7 @@ export function BasicsPage() {
             <h2 className="basics-card-title">Praticar soletração</h2>
             <p className="basics-card-desc">
               Digite um nome ou palavra (ex.: <em>Jesus</em>, <em>Maria</em> ou seu nome)
-              para separar letra por letra.
+              para ver a soletração em Libras letra por letra.
             </p>
             <label className="sr-only" htmlFor="practice-word-input">
               Palavra para soletrar
@@ -558,14 +430,9 @@ export function BasicsPage() {
                       onClick={() => setSelectedLetter(ch)}
                       title={`Ver dica da letra ${ch}`}
                     >
-                      <img
-                        src={letterHandSvg(ch)}
-                        alt=""
-                        className="basics-practice-hand"
-                        width={46}
-                        height={46}
-                        aria-hidden="true"
-                      />
+                      <span className="libras-glyph is-tile" aria-hidden="true">
+                        {librasGlyphChar(ch)}
+                      </span>
                       <span className="basics-practice-glyph">{ch}</span>
                     </button>
                   ),

@@ -2651,3 +2651,31 @@ dialog.datilologia-dialog {
   padding: 3px 9px;
   font-size: 0.74rem;
 }
+
+/* ---- Fonte oficial Libras 2020 (Anderson Pereira, freeware) ---- */
+@font-face {
+  font-family: 'Libras2020';
+  src: url('/fonts/Libras2020-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+.libras-glyph {
+  font-family: 'Libras2020', sans-serif;
+  line-height: 1;
+  color: #002642;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.libras-glyph.is-large {
+  font-size: 68px;
+}
+
+.libras-glyph.is-tile {
+  font-size: 40px;
+  height: 44px;
+}
