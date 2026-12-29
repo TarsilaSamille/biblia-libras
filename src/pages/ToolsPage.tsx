@@ -7,6 +7,7 @@ import {
   Clock,
   ExternalLink,
   GraduationCap,
+  Hand,
   Music,
   Trash2,
 } from 'lucide-react';
@@ -88,6 +89,23 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
       </div>
 
       <section className="tools-grid" aria-label="Ferramentas disponíveis">
+        <a href="/basico" className="tool-card" onClick={(e) => go(e, '/basico')}>
+          <div className="tool-card-icon" aria-hidden="true">
+            <Hand size={22} />
+          </div>
+          <div className="tool-card-body">
+            <div className="tool-card-eyebrow">Base</div>
+            <h2 className="tool-card-title">Alfabeto e Sinais Simples</h2>
+            <p className="tool-card-desc">
+              Alfabeto manual A–Z com vídeos passo a passo, prática de soletração e
+              sinais básicos do dia a dia por tema (família, tempo, cores, cumprimentos).
+            </p>
+          </div>
+          <span className="tool-card-cta">
+            Abrir alfabeto e sinais <ArrowRight size={15} aria-hidden="true" />
+          </span>
+        </a>
+
         <a href="/glossario" className="tool-card" onClick={(e) => go(e, '/glossario')}>
           <div className="tool-card-icon" aria-hidden="true">
             <BookMarked size={22} />

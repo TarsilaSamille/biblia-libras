@@ -2310,3 +2310,163 @@ dialog.datilologia-dialog {
   align-items: center;
   gap: 5px;
 }
+
+/* ---- Alfabeto e Sinais Simples (BasicsPage) ---- */
+.basics-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.basics-video-panel {
+  overflow: hidden;
+}
+
+.basics-video-switcher {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  padding: 10px 14px;
+  background: var(--sk-card-muted);
+  border-bottom: 1px solid var(--sk-divider);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.basics-video-switcher .chip-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.basics-video-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  font-size: 0.9rem;
+}
+
+.basics-video-channel {
+  font-size: 0.8rem;
+  color: var(--sk-text-2);
+  margin-top: 2px;
+}
+
+.basics-card {
+  padding: 16px;
+}
+
+.basics-card-title {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.basics-cat-count {
+  color: var(--sk-text-2);
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.basics-card-desc {
+  margin: 0 0 12px;
+  font-size: 0.875rem;
+  color: var(--sk-text-2);
+  line-height: 1.5;
+}
+
+.basics-alpha-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+  gap: 6px;
+}
+
+.basics-letter-btn {
+  height: 42px;
+  border-radius: var(--sk-radius);
+  border: 1px solid var(--sk-border);
+  background: var(--sk-page);
+  color: var(--sk-text);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.basics-letter-btn:hover {
+  border-color: var(--sk-action);
+  color: var(--sk-action-text);
+}
+
+.basics-letter-btn.is-active {
+  background: var(--sk-action);
+  border-color: var(--sk-action);
+  color: #ffffff;
+}
+
+.basics-letter-tip {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--sk-radius);
+  background: var(--sk-action-soft);
+  border: 1px solid var(--sk-divider);
+}
+
+.basics-tip-glyph {
+  flex: 0 0 48px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--sk-radius);
+  background: var(--sk-card);
+  border: 1px solid var(--sk-border);
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--sk-action-text);
+}
+
+.basics-letter-tip p {
+  margin: 2px 0 0;
+  font-size: 0.875rem;
+  color: var(--sk-text-2);
+  line-height: 1.45;
+}
+
+.basics-practice-input {
+  width: 100%;
+  max-width: 360px;
+}
+
+.basics-practice-tiles {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.basics-tile-btn {
+  cursor: pointer;
+}
+
+.basics-tile-btn:hover {
+  border-color: var(--sk-action);
+}
+
+.basics-space-gap {
+  width: 16px;
+}
+
+.basics-categories {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}

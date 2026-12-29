@@ -10,6 +10,9 @@ import { listenSchemeStorage, toggleColorScheme } from './lib/theme';
 const ToolsPage = lazy(() =>
   import('./pages/ToolsPage').then((m) => ({ default: m.ToolsPage })),
 );
+const BasicsPage = lazy(() =>
+  import('./pages/BasicsPage').then((m) => ({ default: m.BasicsPage })),
+);
 const GlossaryPage = lazy(() =>
   import('./pages/GlossaryPage').then((m) => ({ default: m.GlossaryPage })),
 );
@@ -31,6 +34,13 @@ interface BeforeInstallPromptEvent extends Event {
 function normalizeRoute(pathname: string): AppRoute {
   if (pathname.startsWith('/ferramentas') || pathname.startsWith('/tools')) {
     return '/ferramentas';
+  }
+  if (
+    pathname.startsWith('/basico') ||
+    pathname.startsWith('/alfabeto') ||
+    pathname.startsWith('/sinais-simples')
+  ) {
+    return '/basico';
   }
   if (pathname.startsWith('/glossario')) return '/glossario';
   if (pathname.startsWith('/curso')) return '/curso';
@@ -166,6 +176,7 @@ export function App() {
                 }
               >
                 {route === '/ferramentas' && <ToolsPage onNavigate={handleNavigate} />}
+                {route === '/basico' && <BasicsPage />}
                 {route === '/glossario' && <GlossaryPage />}
                 {route === '/curso' && <CoursePage />}
                 {route === '/infantil' && <KidsPage />}

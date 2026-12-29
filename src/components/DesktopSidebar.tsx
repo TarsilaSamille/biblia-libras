@@ -3,6 +3,7 @@ import {
   BookOpen,
   ExternalLink,
   GraduationCap,
+  Hand,
   Info,
   LayoutGrid,
   Music,
@@ -46,6 +47,15 @@ export function DesktopSidebar({ route, onNavigate }: DesktopSidebarProps) {
           <span>Ferramentas</span>
         </a>
         <div className="sidebar-sublinks">
+          <a
+            href="/basico"
+            className="sidebar-link sidebar-sublink"
+            aria-current={route === '/basico' ? 'page' : undefined}
+            onClick={(e) => go(e, '/basico')}
+          >
+            <Hand size={15} aria-hidden="true" />
+            <span>Alfabeto e Sinais</span>
+          </a>
           <a
             href="/glossario"
             className="sidebar-link sidebar-sublink"

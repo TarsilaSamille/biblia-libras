@@ -1,6 +1,6 @@
 import { Download, Moon, Sun } from 'lucide-react';
 
-export type AppRoute = '/' | '/ferramentas' | '/glossario' | '/curso' | '/infantil' | '/sobre';
+export type AppRoute = '/' | '/ferramentas' | '/basico' | '/glossario' | '/curso' | '/infantil' | '/sobre';
 
 interface HeaderProps {
   route: AppRoute;
