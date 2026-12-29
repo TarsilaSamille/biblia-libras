@@ -2564,3 +2564,90 @@ dialog.datilologia-dialog {
   flex-direction: column;
   gap: 12px;
 }
+
+/* ---- Variações e modos no alfabeto A–Z ---- */
+.basics-alpha-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 10px;
+  font-size: 0.78rem;
+  color: var(--sk-text-2);
+}
+
+.basics-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.basics-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+.basics-dot.is-libras,
+.basics-letter-dot.is-libras {
+  background: var(--sk-sign-learning);
+}
+
+.basics-dot.is-movimento,
+.basics-letter-dot.is-movimento {
+  background: var(--sk-sign-known);
+}
+
+.basics-letter-btn {
+  position: relative;
+}
+
+.basics-letter-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+}
+
+.basics-hand-badge.is-libras {
+  background: var(--sk-sign-learning);
+}
+
+.basics-hand-badge.is-movimento {
+  background: var(--sk-sign-known);
+  color: #1f1600;
+}
+
+.basics-var-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.basics-var-pill.is-libras {
+  background: var(--sk-sign-learning-soft);
+  color: var(--sk-sign-learning);
+  border: 1px solid var(--sk-sign-learning);
+}
+
+.basics-var-pill.is-movimento {
+  background: var(--sk-sign-known-soft);
+  color: var(--sk-sign-known-text);
+  border: 1px solid var(--sk-sign-known);
+}
+
+.basics-mode-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 8px;
+}
+
+.basics-mode-toggle .chip-btn {
+  padding: 3px 9px;
+  font-size: 0.74rem;
+}
