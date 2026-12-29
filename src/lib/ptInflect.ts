@@ -6,6 +6,42 @@
 
 // Formas irregulares frequentes em textos bíblicos -> lema(s) normalizados (sem acento).
 const IRREGULAR_LEMMAS: Record<string, string[]> = {
+  // ir / dar / ver / crer / viver / existir / fazer / escrever / seguir / dever / sentar / acusar
+  va: ['ir'],
+  creiam: ['crer', 'acreditar'],
+  viviam: ['viver'],
+  vivia: ['viver'],
+  existe: ['existir'],
+  existem: ['existir'],
+  faco: ['fazer'],
+  escrevi: ['escrever'],
+  escreveu: ['escrever'],
+  escreveram: ['escrever'],
+  devia: ['dever'],
+  deviam: ['dever'],
+  assentado: ['sentar'],
+  assentada: ['sentar'],
+  assentados: ['sentar'],
+  assentadas: ['sentar'],
+  acusacao: ['acusar'],
+  acusacoes: ['acusar'],
+  riqueza: ['rico'],
+  riquezas: ['rico'],
+  ave: ['passaro'],
+  aves: ['passaro'],
+  companheiro: ['amigo'],
+  companheiros: ['amigo'],
+  plenamente: ['cheio'],
+  pleno: ['cheio'],
+  plena: ['cheio'],
+  siga: ['seguir'],
+  sigam: ['seguir'],
+  segue: ['seguir'],
+  seguem: ['seguir'],
+  seguia: ['seguir'],
+  seguiam: ['seguir'],
+  seguiu: ['seguir'],
+  seguiram: ['seguir'],
   // dizer / falar
   digo: ['dizer', 'falar'],
   diga: ['dizer', 'falar'],
@@ -405,8 +441,26 @@ const REGULAR_VERB_SUFFIXES: ReadonlyArray<[string, string[]]> = [
  * Retorna apenas formas derivadas — nunca repete a própria palavra de entrada.
  */
 export function portugueseLookupCandidates(normWord: string): string[] {
-  if (!normWord || normWord.length < 3 || normWord.includes(' ')) {
+  if (!normWord || normWord.length < 2 || normWord.includes(' ')) {
     return [];
+  }
+
+  // Para palavras de 2 letras, aceita apenas irregulares explícitos seguros
+  // (ex.: "va" -> "ir", "vi"/"ve" -> "ver", "ia" -> "ir"), evitando falsos positivos.
+  if (normWord.length === 2) {
+    const shortIrreg = IRREGULAR_LEMMAS[normWord];
+    if (!shortIrreg || normWord === 'da' || normWord === 'de') {
+      return [];
+    }
+    const shortOut: string[] = [];
+    const shortSeen = new Set<string>([normWord]);
+    for (const lemma of shortIrreg) {
+      if (!shortSeen.has(lemma)) {
+        shortSeen.add(lemma);
+        shortOut.push(lemma);
+      }
+    }
+    return shortOut;
   }
 
   const out: string[] = [];

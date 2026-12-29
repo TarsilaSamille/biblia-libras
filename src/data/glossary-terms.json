@@ -10364,5 +10364,125 @@
     "videoId": "vOrWO5NDhgw",
     "source": "glossario-tps",
     "context": "SCL · Sinais Católicos em Libras"
+  },
+  {
+    "id": "yt-causa",
+    "term": "Causa",
+    "letter": "C",
+    "matchForms": [
+      "causa",
+      "causar",
+      "causas"
+    ],
+    "videoId": "09oaCuo-hjE",
+    "source": "glossario-tps",
+    "context": "YouTube · Sinais diários de Libras"
+  },
+  {
+    "id": "yt-doze",
+    "term": "Doze",
+    "letter": "D",
+    "matchForms": [
+      "decimo segundo",
+      "doze",
+      "décimo segundo"
+    ],
+    "videoId": "nSPp5qwb7Ig",
+    "source": "glossario-tps",
+    "context": "YouTube · Sinais diários de Libras"
+  },
+  {
+    "id": "yt-quarenta",
+    "term": "Quarenta",
+    "letter": "Q",
+    "matchForms": [
+      "quarenta"
+    ],
+    "videoId": "xs5T-oEQSFc",
+    "source": "glossario-tps",
+    "context": "YouTube · Sinais diários de Libras"
+  },
+  {
+    "id": "yt-acima",
+    "term": "Acima",
+    "letter": "A",
+    "matchForms": [
+      "acima"
+    ],
+    "videoId": "G3HyCBcSxVk",
+    "source": "glossario-tps",
+    "context": "YouTube · Real Comunicação em Língua de Sinais"
+  },
+  {
+    "id": "yt-dono",
+    "term": "Dono",
+    "letter": "D",
+    "matchForms": [
+      "chefe",
+      "diretor",
+      "dona",
+      "donas",
+      "dono",
+      "donos"
+    ],
+    "videoId": "s4uM6mu9dFA",
+    "source": "glossario-tps",
+    "context": "YouTube · Sinais diários de Libras"
+  },
+  {
+    "id": "yt-depressa",
+    "term": "Depressa",
+    "letter": "D",
+    "matchForms": [
+      "depressa",
+      "rapidamente",
+      "rapido",
+      "rápido"
+    ],
+    "videoId": "OLvL1rK-6Iw",
+    "source": "glossario-tps",
+    "context": "YouTube · TV Sinais"
+  },
+  {
+    "id": "yt-nobre",
+    "term": "Nobre",
+    "letter": "N",
+    "matchForms": [
+      "nobre",
+      "nobres"
+    ],
+    "videoId": "bqfrQ7hqy7M",
+    "source": "glossario-tps",
+    "context": "YouTube · Rebeca Pereira LIBRAS"
+  },
+  {
+    "id": "yt-companheiro",
+    "term": "Companheiro",
+    "letter": "C",
+    "matchForms": [
+      "companheira",
+      "companheiras",
+      "companheiro",
+      "companheiros"
+    ],
+    "videoId": "A5jqcjNeduM",
+    "source": "glossario-tps",
+    "context": "YouTube · Curso de Libras - ASGF"
+  },
+  {
+    "id": "yt-ave",
+    "term": "Ave",
+    "letter": "A",
+    "matchForms": [
+      "ave",
+      "aves",
+      "passaro",
+      "passaros",
+      "pássaro",
+      "pássaros"
+    ],
+    "videoId": "GVpDMqQY83g",
+    "source": "glossario-tps",
+    "context": "YouTube · Sinais diários de Libras"
   }
 ]
