@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
-  ExternalLink,
   BookOpen,
   PlayCircle,
   Hand,
@@ -26,7 +25,6 @@ import {
   loadBibleBook,
   sourceDisplayName,
   youtubeEmbedUrl,
-  youtubeWatchUrl,
   type BibleVerse,
   type GlossaryEntry,
   type GlossaryTermEntry,
@@ -489,7 +487,7 @@ export function ReaderPage() {
 
                 <div className="video-meta">
                   <div className="video-head">
-                    <div>
+                    <div style={{ minWidth: 0 }}>
                       <h2 className="video-title">
                         {currentBook.name} {activeVideo.label}
                       </h2>
@@ -499,53 +497,48 @@ export function ReaderPage() {
                         </div>
                       )}
                     </div>
-                    <span className={`source-badge ${activeVideo.source}`}>
-                      {sourceDisplayName(activeVideo.source)}
-                    </span>
-                  </div>
-
-                  <div className="video-actions">
-                    <div className="btn-group">
-                      <button
-                        type="button"
-                        className="btn"
-                        disabled={activeVideoIndex <= 0}
-                        onClick={() => {
-                          if (activeVideoIndex > 0) {
-                            setActiveVideoId(chapterVideos[activeVideoIndex - 1].videoId);
-                          }
-                        }}
-                      >
-                        <ChevronLeft size={14} aria-hidden="true" />
-                        Trecho anterior
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-primary"
-                        disabled={
-                          activeVideoIndex < 0 ||
-                          activeVideoIndex >= chapterVideos.length - 1
-                        }
-                        onClick={() => {
-                          if (activeVideoIndex < chapterVideos.length - 1) {
-                            setActiveVideoId(chapterVideos[activeVideoIndex + 1].videoId);
-                          }
-                        }}
-                      >
-                        Próximo trecho
-                        <ChevronRight size={14} aria-hidden="true" />
-                      </button>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+                      <span className={`source-badge ${activeVideo.source}`}>
+                        {sourceDisplayName(activeVideo.source)}
+                      </span>
+                      {chapterVideos.length > 1 && (
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                          <button
+                            type="button"
+                            className="icon-btn"
+                            style={{ minWidth: 30, height: 30, padding: 0 }}
+                            disabled={activeVideoIndex <= 0}
+                            onClick={() => {
+                              if (activeVideoIndex > 0) {
+                                setActiveVideoId(chapterVideos[activeVideoIndex - 1].videoId);
+                              }
+                            }}
+                            aria-label="Trecho anterior"
+                            title="Trecho anterior"
+                          >
+                            <ChevronLeft size={16} aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            className="icon-btn"
+                            style={{ minWidth: 30, height: 30, padding: 0 }}
+                            disabled={
+                              activeVideoIndex < 0 ||
+                              activeVideoIndex >= chapterVideos.length - 1
+                            }
+                            onClick={() => {
+                              if (activeVideoIndex < chapterVideos.length - 1) {
+                                setActiveVideoId(chapterVideos[activeVideoIndex + 1].videoId);
+                              }
+                            }}
+                            aria-label="Próximo trecho"
+                            title="Próximo trecho"
+                          >
+                            <ChevronRight size={16} aria-hidden="true" />
+                          </button>
+                        </div>
+                      )}
                     </div>
-
-                    <a
-                      href={youtubeWatchUrl(activeVideo.videoId)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn"
-                    >
-                      YouTube
-                      <ExternalLink size={13} aria-hidden="true" />
-                    </a>
                   </div>
 
                   {chapterVideos.length > 1 && (
