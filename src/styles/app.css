@@ -2064,3 +2064,144 @@ dialog.install-dialog {
 .verse-item.ts-active {
   box-shadow: inset 3px 0 0 var(--sk-action);
 }
+
+.verse-ts-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.verse-ts-report {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--sk-text-2);
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+.verse-ts-report:hover {
+  color: var(--sk-action-text);
+}
+
+/* ---- Datilologia (soletração de nomes próprios sem sinal) ---- */
+.datilologia-word {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline dotted var(--sk-text-3);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.datilologia-word:hover {
+  color: var(--sk-action-text);
+  text-decoration-color: var(--sk-action);
+}
+
+dialog.datilologia-dialog {
+  width: min(92dvw, 480px);
+}
+
+.datilologia-body {
+  padding: 16px 18px 18px;
+}
+
+.datilologia-note {
+  margin: 0 0 14px;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--sk-text-2);
+}
+
+.datilologia-letters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.datilologia-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 42px;
+  border-radius: var(--sk-radius);
+  border: 1px solid var(--sk-border);
+  background: var(--sk-page);
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--sk-action-text);
+}
+
+.datilologia-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ---- Sinais salvos & recentes (ToolsPage) ---- */
+.saved-signs-section {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.saved-signs-group {
+  background: var(--sk-card);
+  border: 1px solid var(--sk-divider);
+  border-radius: var(--sk-radius);
+  padding: 14px 16px;
+}
+
+.saved-signs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.saved-signs-head h2 {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+}
+
+.saved-signs-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.saved-sign-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--sk-divider);
+  background: var(--sk-page);
+  color: var(--sk-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.saved-sign-chip:hover {
+  border-color: var(--sk-action);
+  color: var(--sk-action-text);
+}
+
+.saved-sign-chip.is-fav {
+  border-color: var(--sk-reward);
+  background: var(--sk-reward-soft);
+  color: var(--sk-reward-text);
+}

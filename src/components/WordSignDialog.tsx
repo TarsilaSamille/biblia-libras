@@ -1,11 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import { Clock, ExternalLink, RotateCcw, X } from 'lucide-react';
+import { Clock, ExternalLink, RotateCcw, Star, X } from 'lucide-react';
 import {
   formatTimestamp,
   youtubeEmbedUrl,
   youtubeWatchUrl,
   type GlossaryTermEntry,
 } from '../lib/catalog';
+import {
+  isFavoriteSign,
+  recordViewedSign,
+  toggleFavoriteSign,
+} from '../lib/savedSigns';
 
 interface WordSignDialogProps {
   open: boolean;
@@ -27,12 +32,28 @@ export function WordSignDialog({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [replayKey, setReplayKey] = useState(0);
+  const [favTick, setFavTick] = useState(0);
   const titleId = 'word-sign-dialog-title';
 
   useEffect(() => {
     setSelectedIndex(0);
     setReplayKey(0);
   }, [clickedWord, entries]);
+
+  useEffect(() => {
+    if (!open || !entries[selectedIndex]) return;
+    const item = entries[selectedIndex];
+    recordViewedSign({
+      id: item.id,
+      term: item.term,
+      videoId: item.videoId,
+      videoUrl: item.videoUrl,
+      source: item.source,
+      context: item.context,
+      startSeconds: item.startSeconds,
+      endSeconds: item.endSeconds,
+    });
+  }, [open, entries, selectedIndex]);
 
   const active = entries[selectedIndex] ?? entries[0] ?? null;
 
@@ -219,6 +240,34 @@ export function WordSignDialog({
       <div className="dialog-foot">
         <span>{sourceLabel}</span>
         <div className="btn-group">
+          {active && (
+            <button
+              type="button"
+              className="btn"
+              aria-pressed={favTick >= 0 && isFavoriteSign(active.id)}
+              onClick={() => {
+                toggleFavoriteSign({
+                  id: active.id,
+                  term: active.term,
+                  videoId: active.videoId,
+                  videoUrl: active.videoUrl,
+                  source: active.source,
+                  context: active.context,
+                  startSeconds: active.startSeconds,
+                  endSeconds: active.endSeconds,
+                });
+                setFavTick((t) => t + 1);
+              }}
+              title="Salvar sinal nos favoritos"
+            >
+              <Star
+                size={14}
+                aria-hidden="true"
+                fill={favTick >= 0 && isFavoriteSign(active.id) ? 'currentColor' : 'none'}
+              />
+              {favTick >= 0 && isFavoriteSign(active.id) ? 'Salvo' : 'Salvar'}
+            </button>
+          )}
           {hasClipRange && (
             <button
               type="button"

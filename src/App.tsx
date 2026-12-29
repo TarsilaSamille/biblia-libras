@@ -1,16 +1,27 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Header, type AppRoute } from './components/Header';
 import { DesktopSidebar } from './components/DesktopSidebar';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { Footer } from './components/Footer';
 import { InstallDialog } from './components/InstallDialog';
 import { ReaderPage } from './pages/ReaderPage';
-import { ToolsPage } from './pages/ToolsPage';
-import { GlossaryPage } from './pages/GlossaryPage';
-import { CoursePage } from './pages/CoursePage';
-import { KidsPage } from './pages/KidsPage';
-import { AboutPage } from './pages/AboutPage';
 import { listenSchemeStorage, toggleColorScheme } from './lib/theme';
+
+const ToolsPage = lazy(() =>
+  import('./pages/ToolsPage').then((m) => ({ default: m.ToolsPage })),
+);
+const GlossaryPage = lazy(() =>
+  import('./pages/GlossaryPage').then((m) => ({ default: m.GlossaryPage })),
+);
+const CoursePage = lazy(() =>
+  import('./pages/CoursePage').then((m) => ({ default: m.CoursePage })),
+);
+const KidsPage = lazy(() =>
+  import('./pages/KidsPage').then((m) => ({ default: m.KidsPage })),
+);
+const AboutPage = lazy(() =>
+  import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })),
+);
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -146,11 +157,21 @@ export function App() {
         <div className="app-content">
           <main className="main">
             {route === '/' && <ReaderPage />}
-            {route === '/ferramentas' && <ToolsPage onNavigate={handleNavigate} />}
-            {route === '/glossario' && <GlossaryPage />}
-            {route === '/curso' && <CoursePage />}
-            {route === '/infantil' && <KidsPage />}
-            {route === '/sobre' && <AboutPage />}
+            {route !== '/' && (
+              <Suspense
+                fallback={
+                  <p style={{ color: 'var(--sk-text-2)', fontSize: '0.9rem' }}>
+                    Carregando…
+                  </p>
+                }
+              >
+                {route === '/ferramentas' && <ToolsPage onNavigate={handleNavigate} />}
+                {route === '/glossario' && <GlossaryPage />}
+                {route === '/curso' && <CoursePage />}
+                {route === '/infantil' && <KidsPage />}
+                {route === '/sobre' && <AboutPage />}
+              </Suspense>
+            )}
           </main>
 
           <Footer />

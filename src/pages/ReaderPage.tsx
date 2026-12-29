@@ -34,6 +34,9 @@ import {
 import { countChapterGlossaryMatches, segmentVerseText } from '../lib/glossaryMatcher';
 import { VideoDialog } from '../components/VideoDialog';
 import { WordSignDialog } from '../components/WordSignDialog';
+import { DatilologiaDialog } from '../components/DatilologiaDialog';
+
+const LAST_READ_KEY = 'scriptorium-libras-last-read-v1';
 
 interface ReaderState {
   version: BibleVersionCode;
@@ -44,6 +47,25 @@ interface ReaderState {
 
 function readInitialState(): ReaderState {
   const params = new URLSearchParams(window.location.search);
+  const hasUrlParams =
+    params.has('v') || params.has('b') || params.has('c') || params.has('vid');
+  if (!hasUrlParams) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(LAST_READ_KEY) || 'null');
+      if (saved && typeof saved === 'object') {
+        const validVer =
+          BIBLE_VERSIONS.find((v) => v.code === saved.version)?.code ?? 'NVIPT';
+        const book = BOOK_BY_ID.get(Number(saved.bookId)) ?? BOOK_BY_ID.get(40)!;
+        const ch = Number(saved.chapter);
+        const chapter =
+          Number.isFinite(ch) && ch >= 1 && ch <= book.chapters ? ch : 1;
+        const vid = typeof saved.vid === 'string' ? saved.vid : null;
+        return { version: validVer, bookId: book.id, chapter, vid };
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }
   const rawVer = (params.get('v') || 'NVIPT').toUpperCase();
   const validVer = BIBLE_VERSIONS.find((v) => v.code === rawVer)?.code ?? 'NVIPT';
   const rawBook = (params.get('b') || 'mt').toLowerCase();
@@ -99,6 +121,7 @@ export function ReaderPage() {
     word: string;
     entries: GlossaryTermEntry[];
   } | null>(null);
+  const [datilologiaWord, setDatilologiaWord] = useState<string | null>(null);
 
   const currentBook = BOOK_BY_ID.get(bookId) ?? BIBLE_BOOKS[39];
   const selectableBooks = onlyWithVideos ? BOOKS_WITH_VIDEOS : BIBLE_BOOKS;
@@ -177,7 +200,15 @@ export function ReaderPage() {
     if (activeVideo) params.set('vid', activeVideo.videoId);
     const nextUrl = `/?${params.toString()}`;
     window.history.replaceState(null, '', nextUrl);
-  }, [version, currentBook.abbrev, chapter, activeVideo]);
+    try {
+      localStorage.setItem(
+        LAST_READ_KEY,
+        JSON.stringify({ version, bookId, chapter, vid: activeVideo?.videoId ?? null }),
+      );
+    } catch {
+      // ignore storage errors
+    }
+  }, [version, currentBook.abbrev, bookId, chapter, activeVideo]);
 
   // Load Bible book JSON from static /bible/
   useEffect(() => {
@@ -473,15 +504,30 @@ export function ReaderPage() {
                         : `Toque em um versículo para pular em ${sourceDisplayName(activeVideo!.source)}`}
                       {activeVideoTs.approximate ? ' (≈ estimado)' : ''}
                     </span>
-                    {activeJumpForVideo && (
-                      <button
-                        type="button"
-                        className="verse-ts-reset"
-                        onClick={() => setSelectedVerseJump(null)}
-                      >
-                        Vídeo inteiro
-                      </button>
-                    )}
+                    <span className="verse-ts-actions">
+                      {activeJumpForVideo && (
+                        <button
+                          type="button"
+                          className="verse-ts-reset"
+                          onClick={() => setSelectedVerseJump(null)}
+                        >
+                          Vídeo inteiro
+                        </button>
+                      )}
+                      {activeJumpForVideo && (
+                        <a
+                          className="verse-ts-report"
+                          href={`mailto:scriptorium.reader@gmail.com?subject=${encodeURIComponent(
+                            `Ajuste de timestamp — ${currentBook.name} ${chapter}:${activeJumpForVideo.v}`,
+                          )}&body=${encodeURIComponent(
+                            `Passagem: ${currentBook.name} ${chapter}:${activeJumpForVideo.v}\nFonte: ${sourceDisplayName(activeVideo!.source)}\nVideo ID: ${activeVideo!.videoId}\nTempo atual: ${fmtTime(activeJumpForVideo.start)}\nTempo correto sugerido: `,
+                          )}`}
+                          title="Enviar sugestão de tempo exato para este versículo"
+                        >
+                          Ajustar tempo
+                        </a>
+                      )}
+                    </span>
                   </div>
                 )}
 
@@ -792,7 +838,35 @@ export function ReaderPage() {
                               {seg.text}
                             </button>
                           ) : (
-                            <span key={`${verse.v}-${idx}`}>{seg.text}</span>
+                            <span key={`${verse.v}-${idx}`}>
+                              {seg.text
+                                .split(/(\b\p{Lu}\p{Ll}{2,}\b)/gu)
+                                .map((part, pIdx) => {
+                                  const isCapProper =
+                                    idx > 0 &&
+                                    /^\p{Lu}\p{Ll}{2,}$/u.test(part) &&
+                                    !/[.!?:;]\s*$/.test(
+                                      seg.text.slice(0, seg.text.indexOf(part)),
+                                    );
+                                  if (!isCapProper) {
+                                    return <span key={pIdx}>{part}</span>;
+                                  }
+                                  return (
+                                    <button
+                                      key={pIdx}
+                                      type="button"
+                                      className="datilologia-word"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setDatilologiaWord(part);
+                                      }}
+                                      title={`Ver soletração (datilologia) de "${part}"`}
+                                    >
+                                      {part}
+                                    </button>
+                                  );
+                                })}
+                            </span>
                           ),
                         )
                       : verse.t}
@@ -809,6 +883,12 @@ export function ReaderPage() {
         clickedWord={wordSignModal?.word ?? ''}
         entries={wordSignModal?.entries ?? []}
         onClose={() => setWordSignModal(null)}
+      />
+
+      <DatilologiaDialog
+        open={datilologiaWord !== null}
+        word={datilologiaWord ?? ''}
+        onClose={() => setDatilologiaWord(null)}
       />
 
       <VideoDialog

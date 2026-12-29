@@ -1,14 +1,68 @@
-import { ArrowRight, BookMarked, ExternalLink, GraduationCap, Music } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import {
+  ArrowRight,
+  BookMarked,
+  Clock,
+  ExternalLink,
+  GraduationCap,
+  Music,
+  Star,
+  Trash2,
+} from 'lucide-react';
 import type { AppRoute } from '../components/Header';
-import { GLOSSARY, GLOSSARY_TERMS } from '../lib/catalog';
+import {
+  GLOSSARY,
+  GLOSSARY_TERMS,
+  type GlossaryTermEntry,
+  type GlossaryTermSource,
+} from '../lib/catalog';
 import { COURSE_LESSONS } from '../data/course';
 import { KIDS_VIDEOS } from '../data/kids';
+import {
+  clearRecentSigns,
+  getFavoriteSigns,
+  getRecentSigns,
+  type SavedSignEntry,
+} from '../lib/savedSigns';
+import { WordSignDialog } from '../components/WordSignDialog';
 
 interface ToolsPageProps {
   onNavigate: (route: AppRoute) => void;
 }
 
+function toTermEntry(s: SavedSignEntry): GlossaryTermEntry {
+  return {
+    id: s.id,
+    term: s.term,
+    letter: s.term.slice(0, 1).toUpperCase(),
+    matchForms: [s.term.toLowerCase()],
+    videoId: s.videoId,
+    videoUrl: s.videoUrl,
+    source: s.source as GlossaryTermSource,
+    context: s.context,
+    startSeconds: s.startSeconds,
+    endSeconds: s.endSeconds,
+  };
+}
+
 export function ToolsPage({ onNavigate }: ToolsPageProps) {
+  const [favorites, setFavorites] = useState<SavedSignEntry[]>(() => getFavoriteSigns());
+  const [recents, setRecents] = useState<SavedSignEntry[]>(() => getRecentSigns());
+  const [activeSign, setActiveSign] = useState<SavedSignEntry | null>(null);
+
+  useEffect(() => {
+    const sync = () => {
+      setFavorites(getFavoriteSigns());
+      setRecents(getRecentSigns());
+    };
+    window.addEventListener('scriptorium-libras-signs-updated', sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener('scriptorium-libras-signs-updated', sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
+
   const go = (e: React.MouseEvent<HTMLAnchorElement>, target: AppRoute) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
@@ -30,11 +84,7 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
       </div>
 
       <section className="tools-grid" aria-label="Ferramentas disponíveis">
-        <a
-          href="/glossario"
-          className="tool-card"
-          onClick={(e) => go(e, '/glossario')}
-        >
+        <a href="/glossario" className="tool-card" onClick={(e) => go(e, '/glossario')}>
           <div className="tool-card-icon" aria-hidden="true">
             <BookMarked size={22} />
           </div>
@@ -51,11 +101,7 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
           </span>
         </a>
 
-        <a
-          href="/curso"
-          className="tool-card"
-          onClick={(e) => go(e, '/curso')}
-        >
+        <a href="/curso" className="tool-card" onClick={(e) => go(e, '/curso')}>
           <div className="tool-card-icon" aria-hidden="true">
             <GraduationCap size={22} />
           </div>
@@ -72,11 +118,7 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
           </span>
         </a>
 
-        <a
-          href="/infantil"
-          className="tool-card"
-          onClick={(e) => go(e, '/infantil')}
-        >
+        <a href="/infantil" className="tool-card" onClick={(e) => go(e, '/infantil')}>
           <div className="tool-card-icon" aria-hidden="true">
             <Music size={22} />
           </div>
@@ -116,6 +158,73 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
           </span>
         </a>
       </section>
+
+      {(favorites.length > 0 || recents.length > 0) && (
+        <section className="saved-signs-section" aria-label="Sinais salvos e recentes">
+          {favorites.length > 0 && (
+            <div className="saved-signs-group">
+              <div className="saved-signs-head">
+                <h2>
+                  <Star size={16} aria-hidden="true" />
+                  Sinais salvos ({favorites.length})
+                </h2>
+              </div>
+              <div className="saved-signs-chips">
+                {favorites.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="saved-sign-chip is-fav"
+                    onClick={() => setActiveSign(item)}
+                  >
+                    <Star size={12} aria-hidden="true" fill="currentColor" />
+                    {item.term}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {recents.length > 0 && (
+            <div className="saved-signs-group">
+              <div className="saved-signs-head">
+                <h2>
+                  <Clock size={16} aria-hidden="true" />
+                  Vistos recentemente ({recents.length})
+                </h2>
+                <button
+                  type="button"
+                  className="btn"
+                  style={{ padding: '4px 8px', fontSize: '0.72rem' }}
+                  onClick={() => clearRecentSigns()}
+                >
+                  <Trash2 size={12} aria-hidden="true" />
+                  Limpar
+                </button>
+              </div>
+              <div className="saved-signs-chips">
+                {recents.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="saved-sign-chip"
+                    onClick={() => setActiveSign(item)}
+                  >
+                    {item.term}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+
+      <WordSignDialog
+        open={activeSign !== null}
+        clickedWord={activeSign?.term ?? ''}
+        entries={activeSign ? [toTermEntry(activeSign)] : []}
+        onClose={() => setActiveSign(null)}
+      />
     </div>
   );
 }
