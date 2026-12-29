@@ -22,6 +22,9 @@ JSON_TARGETS = [
     "glossary-terms.json",
     "felipe-souza-terms.json",
     "hellen-biblia-terms.json",
+    "asl/videos.json",
+    "bsl/videos.json",
+    "bsl/glossary-terms.json",
 ]
 TS_TARGETS = ["course.ts", "kids.ts"]
 

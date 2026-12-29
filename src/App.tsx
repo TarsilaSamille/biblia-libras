@@ -6,6 +6,15 @@ import { Footer } from './components/Footer';
 import { InstallDialog } from './components/InstallDialog';
 import { ReaderPage } from './pages/ReaderPage';
 import { listenSchemeStorage, toggleColorScheme } from './lib/theme';
+import {
+  SIGN_LANG_EVENT,
+  getSignLang,
+  type SignLang,
+} from './lib/signLanguage';
+
+const IntlExperience = lazy(() =>
+  import('./components/IntlExperience').then((m) => ({ default: m.IntlExperience })),
+);
 
 const ToolsPage = lazy(() =>
   import('./pages/ToolsPage').then((m) => ({ default: m.ToolsPage })),
@@ -65,6 +74,7 @@ export function App() {
   const [route, setRoute] = useState<AppRoute>(() =>
     normalizeRoute(window.location.pathname),
   );
+  const [signLang, setSignLangState] = useState<SignLang>(() => getSignLang());
   const [fontScale, setFontScale] = useState<number>(() => {
     try {
       const saved = Number(localStorage.getItem('scriptorium-libras-font-scale'));
@@ -122,8 +132,16 @@ export function App() {
 
   useEffect(() => {
     const onPop = () => setRoute(normalizeRoute(window.location.pathname));
+    const onLang = (e: Event) => {
+      const next = (e as CustomEvent<SignLang>).detail;
+      if (next) setSignLangState(next);
+    };
     window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
+    window.addEventListener(SIGN_LANG_EVENT, onLang);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      window.removeEventListener(SIGN_LANG_EVENT, onLang);
+    };
   }, []);
 
   useEffect(() => {
@@ -187,6 +205,7 @@ export function App() {
     <>
       <Header
         route={route}
+        signLang={signLang}
         onNavigate={handleNavigate}
         onToggleTheme={handleToggleTheme}
         onFontDecrease={() => setFontScale((s) => Math.max(0.85, Number((s - 0.1).toFixed(2))))}
@@ -198,33 +217,51 @@ export function App() {
       />
 
       <div className="app-shell">
-        <DesktopSidebar route={route} onNavigate={handleNavigate} />
+        {signLang === 'libras' && (
+          <DesktopSidebar route={route} onNavigate={handleNavigate} />
+        )}
         <div className="app-content">
           <main className="main">
-            {route === '/' && <ReaderPage />}
-            {route !== '/' && (
+            {signLang !== 'libras' ? (
               <Suspense
                 fallback={
                   <p style={{ color: 'var(--sk-text-2)', fontSize: '0.9rem' }}>
-                    Carregando…
+                    Loading…
                   </p>
                 }
               >
-                {route === '/ferramentas' && <ToolsPage onNavigate={handleNavigate} />}
-                {route === '/basico' && <BasicsPage />}
-                {route === '/praticar' && <PracticePage />}
-                {route === '/glossario' && <GlossaryPage />}
-                {route === '/curso' && <CoursePage />}
-                {route === '/infantil' && <KidsPage />}
-                {route === '/sobre' && <AboutPage />}
+                <IntlExperience lang={signLang} />
               </Suspense>
+            ) : (
+              <>
+                {route === '/' && <ReaderPage />}
+                {route !== '/' && (
+                  <Suspense
+                    fallback={
+                      <p style={{ color: 'var(--sk-text-2)', fontSize: '0.9rem' }}>
+                        Carregando…
+                      </p>
+                    }
+                  >
+                    {route === '/ferramentas' && <ToolsPage onNavigate={handleNavigate} />}
+                    {route === '/basico' && <BasicsPage />}
+                    {route === '/praticar' && <PracticePage />}
+                    {route === '/glossario' && <GlossaryPage />}
+                    {route === '/curso' && <CoursePage />}
+                    {route === '/infantil' && <KidsPage />}
+                    {route === '/sobre' && <AboutPage />}
+                  </Suspense>
+                )}
+              </>
             )}
           </main>
 
           <Footer />
         </div>
       </div>
-      <MobileBottomNav route={route} onNavigate={handleNavigate} />
+      {signLang === 'libras' && (
+        <MobileBottomNav route={route} onNavigate={handleNavigate} />
+      )}
       <InstallDialog
         open={installDialogOpen}
         onClose={() => setInstallDialogOpen(false)}

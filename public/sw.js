@@ -1,4 +1,4 @@
-const CACHE_NAME = 'scriptorium-libras-v8';
+const CACHE_NAME = 'scriptorium-libras-v9';
 
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
@@ -49,7 +49,7 @@ self.addEventListener('fetch', (event) => {
     caches.match(request).then((cached) => {
       if (cached) return cached;
       return fetch(request).then((res) => {
-        if (res.ok && (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/bible/') || url.pathname.startsWith('/fonts/') || url.pathname === '/favicon.svg')) {
+        if (res.ok && (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/bible/') || url.pathname.startsWith('/fonts/') || url.pathname.startsWith('/alphabet/') || url.pathname === '/favicon.svg')) {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => undefined);
         }

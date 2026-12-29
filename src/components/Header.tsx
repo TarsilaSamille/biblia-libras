@@ -1,5 +1,10 @@
 import { ChevronDown, Download, Moon, Sun } from 'lucide-react';
 import { useState } from 'react';
+import {
+  SIGN_LANG_META,
+  setSignLang,
+  type SignLang,
+} from '../lib/signLanguage';
 
 export type AppRoute =
   | '/'
@@ -13,6 +18,7 @@ export type AppRoute =
 
 interface HeaderProps {
   route: AppRoute;
+  signLang: SignLang;
   onNavigate: (route: AppRoute) => void;
   onToggleTheme: () => void;
   onFontDecrease: () => void;
@@ -22,6 +28,7 @@ interface HeaderProps {
 }
 
 export function Header({
+  signLang,
   onNavigate,
   onToggleTheme,
   onFontDecrease,
@@ -30,6 +37,7 @@ export function Header({
   onInstall,
 }: HeaderProps) {
   const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const activeMeta = SIGN_LANG_META[signLang];
 
   const go = (e: React.MouseEvent<HTMLAnchorElement>, target: AppRoute) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -58,30 +66,35 @@ export function Header({
               aria-expanded={langMenuOpen}
               aria-haspopup="menu"
               onClick={() => setLangMenuOpen((v) => !v)}
-              title="Língua de sinais (mais línguas em breve)"
+              title="Selecionar língua de sinais (Libras, ASL, BSL)"
             >
-              LIBRAS
+              {activeMeta.shortLabel}
               <ChevronDown size={11} aria-hidden="true" />
             </button>
             {langMenuOpen && (
               <div className="sign-lang-menu" role="menu" onMouseLeave={() => setLangMenuOpen(false)}>
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="sign-lang-item is-active"
-                  onClick={() => setLangMenuOpen(false)}
-                >
-                  <strong>Libras</strong>
-                  <span>Brasil · ativo</span>
-                </button>
-                <div className="sign-lang-item is-disabled" aria-disabled="true">
-                  <strong>ASL</strong>
-                  <span>EUA · em breve</span>
-                </div>
-                <div className="sign-lang-item is-disabled" aria-disabled="true">
-                  <strong>BSL</strong>
-                  <span>Reino Unido · em breve</span>
-                </div>
+                {(['libras', 'asl', 'bsl'] as const).map((id) => {
+                  const m = SIGN_LANG_META[id];
+                  const isActive = signLang === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      role="menuitem"
+                      className={`sign-lang-item${isActive ? ' is-active' : ''}`}
+                      onClick={() => {
+                        setSignLang(id);
+                        setLangMenuOpen(false);
+                      }}
+                    >
+                      <strong>{m.name}</strong>
+                      <span>
+                        {m.region}
+                        {isActive ? ' · ativo' : ''}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>

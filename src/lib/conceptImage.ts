@@ -11,7 +11,7 @@ export interface ConceptPictogram {
 }
 
 const MEMORY_CACHE = new Map<string, ConceptPictogram | null>();
-const STORAGE_KEY = 'scriptorium-libras-arasaac-v2';
+const STORAGE_KEY = 'scriptorium-libras-arasaac-v3';
 
 let storageLoaded = false;
 
@@ -59,23 +59,27 @@ function isKeywordMatch(query: string, keyword: string): boolean {
   return false;
 }
 
-export function getCachedConceptPictogram(term: string): ConceptPictogram | null | undefined {
+export function getCachedConceptPictogram(
+  term: string,
+  locale: 'pt' | 'en' = 'pt',
+): ConceptPictogram | null | undefined {
   loadStorageCache();
-  const key = normalizeMatch(term);
+  const key = `${locale}:${normalizeMatch(term)}`;
   return MEMORY_CACHE.has(key) ? MEMORY_CACHE.get(key) : undefined;
 }
 
 export async function fetchConceptPictogram(
   term: string,
   signal?: AbortSignal,
+  locale: 'pt' | 'en' = 'pt',
 ): Promise<ConceptPictogram | null> {
   loadStorageCache();
-  const key = normalizeMatch(term);
-  if (!key || key.length < 2) return null;
+  const key = `${locale}:${normalizeMatch(term)}`;
+  if (!normalizeMatch(term) || normalizeMatch(term).length < 2) return null;
   if (MEMORY_CACHE.has(key)) return MEMORY_CACHE.get(key) ?? null;
 
   try {
-    const url = `https://api.arasaac.org/v1/pictograms/pt/search/${encodeURIComponent(term.trim())}`;
+    const url = `https://api.arasaac.org/v1/pictograms/${locale}/search/${encodeURIComponent(term.trim())}`;
     const res = await fetch(url, { signal });
     if (!res.ok) {
       if (res.status === 404) {

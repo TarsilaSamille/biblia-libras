@@ -6,6 +6,9 @@ import {
   findVideoForVerse,
   getVideosForChapter,
 } from './catalog';
+import aslVideos from '../data/asl/videos.json';
+import bslVideos from '../data/bsl/videos.json';
+import { langStorageKey } from './signLanguage';
 
 const YT_ID_RE = /^[A-Za-z0-9_-]{11}$/;
 
@@ -64,5 +67,19 @@ describe('catálogo Scriptorium Libras', () => {
     expect(hits.length).toBeGreaterThan(0);
     const accentHits = filterGlossary(GLOSSARY, 'glossario ageu', null);
     expect(accentHits.length).toBeGreaterThan(0);
+  });
+
+  test('catálogos ASL e BSL têm videoIds válidos e storage isolado por língua', () => {
+    expect(aslVideos.length).toBeGreaterThan(100);
+    for (const v of aslVideos) {
+      expect(YT_ID_RE.test(v.videoId)).toBe(true);
+    }
+    expect(bslVideos.length).toBeGreaterThan(0);
+    for (const v of bslVideos) {
+      expect(YT_ID_RE.test(v.videoId)).toBe(true);
+    }
+    expect(langStorageKey('libras', 'signs')).not.toBe(langStorageKey('asl', 'signs'));
+    expect(langStorageKey('asl', 'signs')).not.toBe(langStorageKey('bsl', 'signs'));
+    expect(langStorageKey('libras', 'signs')).not.toBe(langStorageKey('bsl', 'signs'));
   });
 });

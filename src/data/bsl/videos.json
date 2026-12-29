@@ -1,0 +1,38 @@
+[
+  {
+    "source": "bsl-community",
+    "bookId": 43,
+    "book": "jo",
+    "chapter": 1,
+    "verseStart": 1,
+    "verseEnd": 14,
+    "label": "1:1–14",
+    "title": "John 1:1-4, 14 — British Sign Language (D Flack)",
+    "playlistId": "",
+    "videoId": "_c5zqqQreCY"
+  },
+  {
+    "source": "bsl-community",
+    "bookId": 40,
+    "book": "mt",
+    "chapter": 20,
+    "verseStart": 17,
+    "verseEnd": 19,
+    "label": "20:17–19",
+    "title": "Gospel of Matthew 20:17-19 — BSL (Westminster Baptist Church)",
+    "playlistId": "",
+    "videoId": "UH3bSdA8eCU"
+  },
+  {
+    "source": "bsl-community",
+    "bookId": 40,
+    "book": "mt",
+    "chapter": 1,
+    "verseStart": 1,
+    "verseEnd": 25,
+    "label": "Ch. 1",
+    "title": "Gospel of Matthew — BSL (Westminster Baptist Church)",
+    "playlistId": "",
+    "videoId": "oS4yQz_U2EE"
+  }
+]

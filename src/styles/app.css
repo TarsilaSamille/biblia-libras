@@ -3151,3 +3151,45 @@ dialog.datilologia-dialog {
     bottom: 20px;
   }
 }
+
+/* ---- ASL / BSL International Experience ---- */
+.intl-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.intl-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.intl-controls .field {
+  min-width: 150px;
+}
+
+.intl-word-btn {
+  display: inline;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: background-color 100ms ease;
+}
+
+.intl-word-btn:hover,
+.intl-word-btn:focus-visible {
+  background: var(--sk-action-soft);
+  color: var(--sk-action-text);
+  text-decoration: underline dotted var(--sk-action);
+  text-underline-offset: 2px;
+}
