@@ -2013,3 +2013,54 @@ dialog.install-dialog {
   line-height: 1.5;
   color: var(--sk-text-2);
 }
+
+/* ---- Verse timestamp jump (test: Mateus 1) ---- */
+.verse-ts-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  font-size: 0.75rem;
+  color: var(--sk-text-2);
+  background: var(--sk-action-soft);
+  border-bottom: 1px solid var(--sk-divider);
+}
+
+.verse-ts-reset {
+  border: 1px solid var(--sk-action);
+  background: var(--sk-card);
+  color: var(--sk-action-text);
+  border-radius: var(--sk-radius);
+  padding: 2px 8px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.verse-jump-pill {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--sk-divider);
+  background: var(--sk-card);
+  color: var(--sk-action-text);
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.verse-jump-pill.is-active {
+  background: var(--sk-action);
+  border-color: var(--sk-action);
+  color: var(--sk-on-action);
+}
+
+.verse-item.ts-active {
+  box-shadow: inset 3px 0 0 var(--sk-action);
+}

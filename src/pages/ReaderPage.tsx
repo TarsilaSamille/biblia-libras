@@ -7,6 +7,7 @@ import {
   PlayCircle,
   Hand,
 } from 'lucide-react';
+import verseTimestampsRaw from '../data/verse-timestamps.json';
 import {
   BIBLE_BOOKS,
   BIBLE_VERSIONS,
@@ -56,6 +57,22 @@ function readInitialState(): ReaderState {
   return { version: validVer, bookId: book.id, chapter, vid };
 }
 
+interface VerseTimestampRange {
+  v: number;
+  start: number;
+  end: number;
+}
+const VERSE_TIMESTAMPS = verseTimestampsRaw as Record<
+  string,
+  { approximate?: boolean; verses: VerseTimestampRange[] }
+>;
+
+function fmtTime(sec: number): string {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
 export function ReaderPage() {
   const initial = useMemo(() => readInitialState(), []);
   const [version, setVersion] = useState<BibleVersionCode>(initial.version);
@@ -66,6 +83,13 @@ export function ReaderPage() {
   );
   const [sourceFilter, setSourceFilter] = useState<'all' | LibrasSource>('all');
   const [activeVideoId, setActiveVideoId] = useState<string | null>(initial.vid);
+  const [selectedVerseJump, setSelectedVerseJump] = useState<{
+    videoId: string;
+    v: number;
+    start: number;
+    end: number;
+    nonce: number;
+  } | null>(null);
   const [onlyVideoVerses, setOnlyVideoVerses] = useState<boolean>(false);
   const [highlightSigns, setHighlightSigns] = useState<boolean>(true);
 
@@ -199,6 +223,12 @@ export function ReaderPage() {
 
   const versionLabel =
     BIBLE_VERSIONS.find((v) => v.code === version)?.label ?? version;
+
+  const activeVideoTs = activeVideo ? VERSE_TIMESTAMPS[activeVideo.videoId] ?? null : null;
+  const activeJumpForVideo =
+    activeVideo && selectedVerseJump && selectedVerseJump.videoId === activeVideo.videoId
+      ? selectedVerseJump
+      : null;
 
   return (
     <div className="reader-root">
@@ -402,15 +432,46 @@ export function ReaderPage() {
               <>
                 <div className="video-frame-wrap">
                   <iframe
-                    key={activeVideo.videoId}
+                    key={
+                      activeJumpForVideo
+                        ? `${activeVideo.videoId}-${activeJumpForVideo.v}-${activeJumpForVideo.nonce}`
+                        : activeVideo.videoId
+                    }
                     className="video-frame"
-                    src={youtubeEmbedUrl(activeVideo.videoId)}
+                    src={
+                      activeJumpForVideo
+                        ? youtubeEmbedUrl(activeVideo.videoId, {
+                            startSeconds: activeJumpForVideo.start,
+                            endSeconds: activeJumpForVideo.end,
+                            autoplay: true,
+                          })
+                        : youtubeEmbedUrl(activeVideo.videoId)
+                    }
                     title={activeVideo.title || `${currentBook.name} ${activeVideo.label} em Libras`}
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowFullScreen
                     referrerPolicy="strict-origin-when-cross-origin"
                   />
                 </div>
+                {activeVideoTs && (
+                  <div className="verse-ts-bar">
+                    <span>
+                      {activeJumpForVideo
+                        ? `Versículo ${activeJumpForVideo.v}: ${fmtTime(activeJumpForVideo.start)}–${fmtTime(activeJumpForVideo.end)}`
+                        : `Toque em um versículo para pular no vídeo`}
+                      {activeVideoTs.approximate ? ' (≈ estimado)' : ''}
+                    </span>
+                    {activeJumpForVideo && (
+                      <button
+                        type="button"
+                        className="verse-ts-reset"
+                        onClick={() => setSelectedVerseJump(null)}
+                      >
+                        Vídeo inteiro
+                      </button>
+                    )}
+                  </div>
+                )}
 
                 <div className="video-meta">
                   <div className="video-head">
@@ -631,23 +692,75 @@ export function ReaderPage() {
                 const segments = highlightSigns
                   ? segmentVerseText(verse.t, currentBook.name)
                   : null;
+                const videoForTs =
+                  activeVideo &&
+                  verse.v >= activeVideo.verseStart &&
+                  verse.v <= activeVideo.verseEnd
+                    ? activeVideo
+                    : matchingVideo;
+                const tsEntry = videoForTs
+                  ? VERSE_TIMESTAMPS[videoForTs.videoId]?.verses.find(
+                      (r) => r.v === verse.v,
+                    ) ?? null
+                  : null;
+                const tsApprox = videoForTs
+                  ? Boolean(VERSE_TIMESTAMPS[videoForTs.videoId]?.approximate)
+                  : false;
+                const isJumpSelected =
+                  videoForTs &&
+                  selectedVerseJump &&
+                  selectedVerseJump.videoId === videoForTs.videoId &&
+                  selectedVerseJump.v === verse.v;
 
                 return (
                   <p
                     key={verse.v}
-                    className={`verse-item${inActiveRange ? ' active' : ''}${isInteractive ? ' interactive' : ''}`}
+                    className={`verse-item${inActiveRange ? ' active' : ''}${isJumpSelected ? ' ts-active' : ''}${isInteractive ? ' interactive' : ''}`}
                     onClick={
                       isInteractive && matchingVideo
-                        ? () => setActiveVideoId(matchingVideo.videoId)
+                        ? () => {
+                            setActiveVideoId(matchingVideo.videoId);
+                            if (tsEntry && videoForTs) {
+                              setSelectedVerseJump({
+                                videoId: videoForTs.videoId,
+                                v: verse.v,
+                                start: tsEntry.start,
+                                end: tsEntry.end,
+                                nonce: Date.now(),
+                              });
+                            }
+                          }
                         : undefined
                     }
                     title={
-                      isInteractive && matchingVideo
-                        ? `Ir para o vídeo ${matchingVideo.label} (${sourceDisplayName(matchingVideo.source)})`
-                        : undefined
+                      tsEntry
+                        ? `Reproduzir versículo ${verse.v} (${fmtTime(tsEntry.start)}–${fmtTime(tsEntry.end)}${tsApprox ? ', estimado' : ''})`
+                        : isInteractive && matchingVideo
+                          ? `Ir para o vídeo ${matchingVideo.label} (${sourceDisplayName(matchingVideo.source)})`
+                          : undefined
                     }
                   >
                     <span className="verse-num">{verse.v}</span>
+                    {tsEntry && videoForTs && (
+                      <button
+                        type="button"
+                        className={`verse-jump-pill${isJumpSelected ? ' is-active' : ''}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveVideoId(videoForTs.videoId);
+                          setSelectedVerseJump({
+                            videoId: videoForTs.videoId,
+                            v: verse.v,
+                            start: tsEntry.start,
+                            end: tsEntry.end,
+                            nonce: Date.now(),
+                          });
+                        }}
+                        title={`Ir para ${fmtTime(tsEntry.start)}–${fmtTime(tsEntry.end)}${tsApprox ? ' (≈ estimado)' : ''}`}
+                      >
+                        {tsApprox ? '≈' : '▶'} {fmtTime(tsEntry.start)}
+                      </button>
+                    )}
                     {segments
                       ? segments.map((seg, idx) =>
                           seg.entries && seg.entries.length > 0 ? (
