@@ -2,6 +2,7 @@ import { ChevronDown, Download, Moon, Sun } from 'lucide-react';
 import { useState } from 'react';
 import { navLabels } from '../lib/i18n';
 import {
+  ENABLED_SIGN_LANGS,
   SIGN_LANG_META,
   setSignLang,
   type SignLang,
@@ -61,45 +62,49 @@ export function Header({
             <img src="/brand-dark.png" alt="" className="brand-mark brand-mark-dark" width={38} height={38} />
             <span className="brand-word">SCRIPTORIUM</span>
           </a>
-          <div className="sign-lang-picker">
-            <button
-              type="button"
-              className="brand-pill sign-lang-btn"
-              aria-expanded={langMenuOpen}
-              aria-haspopup="menu"
-              onClick={() => setLangMenuOpen((v) => !v)}
-              title={t.pickSignLang}
-            >
-              {activeMeta.shortLabel}
-              <ChevronDown size={11} aria-hidden="true" />
-            </button>
-            {langMenuOpen && (
-              <div className="sign-lang-menu" role="menu" onMouseLeave={() => setLangMenuOpen(false)}>
-                {(['libras', 'asl', 'bsl'] as const).map((id) => {
-                  const m = SIGN_LANG_META[id];
-                  const isActive = signLang === id;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      role="menuitem"
-                      className={`sign-lang-item${isActive ? ' is-active' : ''}`}
-                      onClick={() => {
-                        setSignLang(id);
-                        setLangMenuOpen(false);
-                      }}
-                    >
-                      <strong>{m.name}</strong>
-                      <span>
-                        {m.region}
-                        {isActive ? ` · ${t.activeTag}` : ''}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+          {ENABLED_SIGN_LANGS.length > 1 ? (
+            <div className="sign-lang-picker">
+              <button
+                type="button"
+                className="brand-pill sign-lang-btn"
+                aria-expanded={langMenuOpen}
+                aria-haspopup="menu"
+                onClick={() => setLangMenuOpen((v) => !v)}
+                title={t.pickSignLang}
+              >
+                {activeMeta.shortLabel}
+                <ChevronDown size={11} aria-hidden="true" />
+              </button>
+              {langMenuOpen && (
+                <div className="sign-lang-menu" role="menu" onMouseLeave={() => setLangMenuOpen(false)}>
+                  {ENABLED_SIGN_LANGS.map((id) => {
+                    const m = SIGN_LANG_META[id];
+                    const isActive = signLang === id;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        role="menuitem"
+                        className={`sign-lang-item${isActive ? ' is-active' : ''}`}
+                        onClick={() => {
+                          setSignLang(id);
+                          setLangMenuOpen(false);
+                        }}
+                      >
+                        <strong>{m.name}</strong>
+                        <span>
+                          {m.region}
+                          {isActive ? ` · ${t.activeTag}` : ''}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          ) : (
+            <span className="brand-pill">{activeMeta.shortLabel}</span>
+          )}
         </div>
 
         <div className="topbar-tools">

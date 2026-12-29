@@ -1,4 +1,4 @@
-const CACHE_NAME = 'scriptorium-libras-v10';
+const CACHE_NAME = 'scriptorium-libras-v11';
 
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') {

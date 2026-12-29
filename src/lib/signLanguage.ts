@@ -6,6 +6,16 @@
 
 export type SignLang = 'libras' | 'asl' | 'bsl';
 
+/**
+ * Línguas ativas em produção.
+ * ASL e BSL ficam ocultas até integrarmos a Bible Brain API (Faith Comes By Hearing).
+ */
+export const ENABLED_SIGN_LANGS: readonly SignLang[] = ['libras'];
+
+export function isEnabledSignLang(value: string | null | undefined): value is SignLang {
+  return isSignLang(value) && ENABLED_SIGN_LANGS.includes(value);
+}
+
 export const SIGN_LANG_STORAGE_KEY = 'scriptorium-sign-lang-v1';
 export const SIGN_LANG_EVENT = 'scriptorium-sign-lang-changed';
 
@@ -65,12 +75,12 @@ export function getSignLang(): SignLang {
   try {
     const params = new URLSearchParams(window.location.search);
     const fromUrl = params.get('lang');
-    if (isSignLang(fromUrl)) {
+    if (isEnabledSignLang(fromUrl)) {
       localStorage.setItem(SIGN_LANG_STORAGE_KEY, fromUrl);
       return fromUrl;
     }
     const saved = localStorage.getItem(SIGN_LANG_STORAGE_KEY);
-    if (isSignLang(saved)) return saved;
+    if (isEnabledSignLang(saved)) return saved;
   } catch {
     // ignore storage errors
   }
@@ -78,16 +88,17 @@ export function getSignLang(): SignLang {
 }
 
 export function setSignLang(lang: SignLang): void {
+  const safeLang: SignLang = isEnabledSignLang(lang) ? lang : 'libras';
   try {
-    localStorage.setItem(SIGN_LANG_STORAGE_KEY, lang);
+    localStorage.setItem(SIGN_LANG_STORAGE_KEY, safeLang);
     const url = new URL(window.location.href);
-    if (lang === 'libras') url.searchParams.delete('lang');
-    else url.searchParams.set('lang', lang);
+    if (safeLang === 'libras') url.searchParams.delete('lang');
+    else url.searchParams.set('lang', safeLang);
     window.history.replaceState(null, '', url.toString());
   } catch {
     // ignore storage errors
   }
-  window.dispatchEvent(new CustomEvent<SignLang>(SIGN_LANG_EVENT, { detail: lang }));
+  window.dispatchEvent(new CustomEvent<SignLang>(SIGN_LANG_EVENT, { detail: safeLang }));
 }
 
 export function langStorageKey(lang: SignLang, baseKey: string): string {
