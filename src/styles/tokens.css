@@ -44,6 +44,19 @@
   --sk-success-soft: light-dark(#dcfce7, rgba(22, 101, 52, 0.35));
   --sk-success-text: light-dark(#166534, #86efac);
 
+  /* Status dos sinais (normal / aprendendo / sei) */
+  --deep-space-blue: #002642ff;
+  --dark-amaranth: #840032ff;
+  --golden-orange: #e59500ff;
+
+  --sk-sign-normal: light-dark(var(--deep-space-blue), #6ea8da);
+  --sk-sign-normal-soft: light-dark(rgba(0, 38, 66, 0.1), rgba(110, 168, 218, 0.16));
+  --sk-sign-learning: light-dark(var(--dark-amaranth), #e05a82);
+  --sk-sign-learning-soft: light-dark(rgba(132, 0, 50, 0.12), rgba(224, 90, 130, 0.18));
+  --sk-sign-known: light-dark(var(--golden-orange), #f5b333);
+  --sk-sign-known-soft: light-dark(rgba(229, 149, 0, 0.14), rgba(245, 179, 51, 0.18));
+  --sk-sign-known-text: light-dark(#9a6200, #f7c35c);
+
   --sk-backdrop: rgba(8, 13, 24, 0.68);
   --sk-radius: 2px;
   --sk-header-h: 56px;

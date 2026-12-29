@@ -267,7 +267,7 @@ export function WordSignDialog({
                     setSignStatus(baseEntry, currentStatus === 'learning' ? null : 'learning');
                     setFavTick((t) => t + 1);
                   }}
-                  title="Marcar como aprendendo (sublinhado verde)"
+                  title="Marcar como aprendendo (sublinhado amaranto)"
                 >
                   <BookOpen size={14} aria-hidden="true" />
                   Aprendendo
@@ -280,7 +280,7 @@ export function WordSignDialog({
                     setSignStatus(baseEntry, currentStatus === 'known' ? null : 'known');
                     setFavTick((t) => t + 1);
                   }}
-                  title="Marcar como já sei (sublinhado dourado)"
+                  title="Marcar como já sei (sublinhado dourado-alaranjado)"
                 >
                   <CheckCircle2 size={14} aria-hidden="true" />
                   Sei
