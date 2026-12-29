@@ -1907,3 +1907,48 @@ dialog.video-dialog::backdrop {
     width: 100%;
   }
 }
+
+/* ---- Install PWA dialog ---- */
+dialog.install-dialog {
+  width: min(92dvw, 480px);
+}
+
+.install-dialog-body {
+  padding: 16px 18px 18px;
+}
+
+.install-dialog-lead {
+  margin: 0 0 14px;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--sk-text-2);
+}
+
+.install-steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.install-step-card {
+  padding: 12px 14px;
+  border-radius: var(--sk-radius);
+  border: 1px solid var(--sk-divider);
+  background: var(--sk-page);
+}
+
+.install-step-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  color: var(--sk-text);
+  margin-bottom: 4px;
+}
+
+.install-step-card p {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--sk-text-2);
+}

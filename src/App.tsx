@@ -3,6 +3,7 @@ import { Header, type AppRoute } from './components/Header';
 import { DesktopSidebar } from './components/DesktopSidebar';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { Footer } from './components/Footer';
+import { InstallDialog } from './components/InstallDialog';
 import { ReaderPage } from './pages/ReaderPage';
 import { ToolsPage } from './pages/ToolsPage';
 import { GlossaryPage } from './pages/GlossaryPage';
@@ -49,6 +50,17 @@ export function App() {
   });
   const [, setThemeTick] = useState(0);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [installDialogOpen, setInstallDialogOpen] = useState(false);
+  const [isStandalone, setIsStandalone] = useState<boolean>(() => {
+    try {
+      return (
+        window.matchMedia('(display-mode: standalone)').matches ||
+        Boolean((navigator as Navigator & { standalone?: boolean }).standalone)
+      );
+    } catch {
+      return false;
+    }
+  });
 
   useEffect(() => {
     const onBeforeInstall = (e: Event) => {
@@ -57,6 +69,8 @@ export function App() {
     };
     const onInstalled = () => {
       setInstallPrompt(null);
+      setIsStandalone(true);
+      setInstallDialogOpen(false);
     };
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
     window.addEventListener('appinstalled', onInstalled);
@@ -67,13 +81,16 @@ export function App() {
   }, []);
 
   const handleInstall = useCallback(async () => {
-    if (!installPrompt) return;
-    await installPrompt.prompt();
-    try {
-      await installPrompt.userChoice;
-    } finally {
-      setInstallPrompt(null);
+    if (installPrompt) {
+      await installPrompt.prompt();
+      try {
+        await installPrompt.userChoice;
+      } finally {
+        setInstallPrompt(null);
+      }
+      return;
     }
+    setInstallDialogOpen(true);
   }, [installPrompt]);
 
   useEffect(() => {
@@ -127,7 +144,7 @@ export function App() {
         onToggleTheme={handleToggleTheme}
         onFontDecrease={() => setFontScale((s) => Math.max(0.85, Number((s - 0.1).toFixed(2))))}
         onFontIncrease={() => setFontScale((s) => Math.min(1.5, Number((s + 0.1).toFixed(2))))}
-        canInstall={installPrompt !== null}
+        canInstall={!isStandalone}
         onInstall={() => {
           void handleInstall();
         }}
@@ -149,6 +166,10 @@ export function App() {
         </div>
       </div>
       <MobileBottomNav route={route} onNavigate={handleNavigate} />
+      <InstallDialog
+        open={installDialogOpen}
+        onClose={() => setInstallDialogOpen(false)}
+      />
     </>
   );
 }
