@@ -38,6 +38,36 @@ import { DatilologiaDialog } from '../components/DatilologiaDialog';
 import { getBestStatusForIds, getStatusMap } from '../lib/savedSigns';
 
 const LAST_READ_KEY = 'scriptorium-libras-last-read-v1';
+const TS_OVERRIDES_KEY = 'scriptorium-libras-ts-overrides-v1';
+
+type SignStudyFilter = 'all' | 'learning' | 'hide_known';
+
+function loadTsOverrides(): Record<string, number> {
+  try {
+    const raw = localStorage.getItem(TS_OVERRIDES_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, number>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveTsOverride(videoId: string, verse: number, seconds: number): void {
+  try {
+    const map = loadTsOverrides();
+    map[`${videoId}:${verse}`] = Math.max(0, Math.round(seconds));
+    localStorage.setItem(TS_OVERRIDES_KEY, JSON.stringify(map));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function parseTimeToSeconds(input: string): number | null {
+  const clean = input.trim();
+  if (/^\d+$/.test(clean)) return Number(clean);
+  const m = clean.match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return null;
+  return Number(m[1]) * 60 + Number(m[2]);
+}
 
 interface ReaderState {
   version: BibleVersionCode;
@@ -113,6 +143,9 @@ export function ReaderPage() {
   } | null>(null);
   const [onlyVideoVerses, setOnlyVideoVerses] = useState<boolean>(false);
   const [highlightSigns, setHighlightSigns] = useState<boolean>(true);
+  const [signStudyFilter, setSignStudyFilter] = useState<SignStudyFilter>('all');
+  const [tsOverrides, setTsOverrides] = useState<Record<string, number>>(() => loadTsOverrides());
+  const [copiedLink, setCopiedLink] = useState(false);
 
   const [verses, setVerses] = useState<BibleVerse[]>([]);
   const [loadingText, setLoadingText] = useState<boolean>(true);
@@ -532,16 +565,65 @@ export function ReaderPage() {
                         </button>
                       )}
                       {activeJumpForVideo && (
+                        <button
+                          type="button"
+                          className="verse-ts-report"
+                          onClick={() => {
+                            const suggested = fmtTime(
+                              tsOverrides[`${activeVideo!.videoId}:${activeJumpForVideo.v}`] ??
+                                activeJumpForVideo.start,
+                            );
+                            const answer = window.prompt(
+                              `Tempo exato para ${currentBook.name} ${chapter}:${activeJumpForVideo.v} (ex.: 1:25):`,
+                              suggested,
+                            );
+                            if (!answer) return;
+                            const sec = parseTimeToSeconds(answer);
+                            if (sec === null) return;
+                            saveTsOverride(activeVideo!.videoId, activeJumpForVideo.v, sec);
+                            setTsOverrides(loadTsOverrides());
+                            setSelectedVerseJump({
+                              ...activeJumpForVideo,
+                              start: sec,
+                              nonce: Date.now(),
+                            });
+                          }}
+                          title="Salvar localmente o segundo exato deste versículo"
+                        >
+                          Marcar tempo
+                        </button>
+                      )}
+                      {activeJumpForVideo && (
+                        <button
+                          type="button"
+                          className="verse-ts-report"
+                          onClick={() => {
+                            const url = new URL(window.location.href);
+                            url.searchParams.set('v', version);
+                            url.searchParams.set('b', currentBook.abbrev);
+                            url.searchParams.set('c', String(chapter));
+                            url.searchParams.set('vid', activeVideo!.videoId);
+                            url.searchParams.set('vs', String(activeJumpForVideo.v));
+                            void navigator.clipboard?.writeText(url.toString());
+                            setCopiedLink(true);
+                            window.setTimeout(() => setCopiedLink(false), 1800);
+                          }}
+                          title="Copiar link direto para este versículo"
+                        >
+                          {copiedLink ? 'Copiado!' : 'Copiar link'}
+                        </button>
+                      )}
+                      {activeJumpForVideo && (
                         <a
                           className="verse-ts-report"
                           href={`mailto:scriptorium.reader@gmail.com?subject=${encodeURIComponent(
                             `Ajuste de timestamp — ${currentBook.name} ${chapter}:${activeJumpForVideo.v}`,
                           )}&body=${encodeURIComponent(
-                            `Passagem: ${currentBook.name} ${chapter}:${activeJumpForVideo.v}\nFonte: ${sourceDisplayName(activeVideo!.source)}\nVideo ID: ${activeVideo!.videoId}\nTempo atual: ${fmtTime(activeJumpForVideo.start)}\nTempo correto sugerido: `,
+                            `Passagem: ${currentBook.name} ${chapter}:${activeJumpForVideo.v}\nFonte: ${sourceDisplayName(activeVideo!.source)}\nVideo ID: ${activeVideo!.videoId}\nTempo atual: ${fmtTime(activeJumpForVideo.start)}\nTempo correto sugerido: ${fmtTime(tsOverrides[`${activeVideo!.videoId}:${activeJumpForVideo.v}`] ?? activeJumpForVideo.start)}`,
                           )}`}
                           title="Enviar sugestão de tempo exato para este versículo"
                         >
-                          Ajustar tempo
+                          Enviar ajuste
                         </a>
                       )}
                     </span>
@@ -712,6 +794,26 @@ export function ReaderPage() {
                 </button>
               )}
 
+              {chapterMatchCount > 0 && highlightSigns && (
+                <button
+                  type="button"
+                  className="sign-toggle-btn"
+                  aria-pressed={signStudyFilter !== 'all'}
+                  onClick={() =>
+                    setSignStudyFilter((prev) =>
+                      prev === 'all' ? 'hide_known' : prev === 'hide_known' ? 'learning' : 'all',
+                    )
+                  }
+                  title="Alternar filtro: todos os sinais / ocultar Sei / só Aprendendo"
+                >
+                  {signStudyFilter === 'all'
+                    ? 'Foco: todos'
+                    : signStudyFilter === 'hide_known'
+                      ? 'Foco: sem Sei'
+                      : 'Foco: Aprendendo'}
+                </button>
+              )}
+
               {activeVideo && (
                 <div className="segmented" role="group" aria-label="Escopo dos versículos">
                   <button
@@ -767,14 +869,24 @@ export function ReaderPage() {
                   verse.v >= activeVideo.verseStart &&
                   verse.v <= activeVideo.verseEnd;
                 const videoForTs = isInActive ? activeVideo : matchingVideo;
-                const tsEntry = videoForTs
+                const rawTsEntry = videoForTs
                   ? VERSE_TIMESTAMPS[videoForTs.videoId]?.verses.find(
                       (r) => r.v === verse.v,
                     ) ?? null
                   : null;
-                const tsApprox = videoForTs
-                  ? Boolean(VERSE_TIMESTAMPS[videoForTs.videoId]?.approximate)
-                  : false;
+                const overrideSec =
+                  videoForTs ? tsOverrides[`${videoForTs.videoId}:${verse.v}`] : undefined;
+                const tsEntry = rawTsEntry
+                  ? overrideSec !== undefined
+                    ? { ...rawTsEntry, start: overrideSec }
+                    : rawTsEntry
+                  : null;
+                const tsApprox =
+                  overrideSec !== undefined
+                    ? false
+                    : videoForTs
+                      ? Boolean(VERSE_TIMESTAMPS[videoForTs.videoId]?.approximate)
+                      : false;
                 const isJumpSelected =
                   videoForTs &&
                   selectedVerseJump &&
@@ -839,6 +951,12 @@ export function ReaderPage() {
                               seg.entries!.map((e) => e.id),
                               signStatusMap,
                             );
+                            const hideUnderline =
+                              (signStudyFilter === 'hide_known' && status === 'known') ||
+                              (signStudyFilter === 'learning' && status !== 'learning');
+                            if (hideUnderline) {
+                              return <span key={`${verse.v}-${idx}`}>{seg.text}</span>;
+                            }
                             const statusCls =
                               status === 'known'
                                 ? ' sign-known'

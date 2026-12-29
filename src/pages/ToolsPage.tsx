@@ -1,15 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   BookMarked,
   BookOpen,
   CheckCircle2,
   Clock,
+  Download,
   ExternalLink,
   GraduationCap,
   Hand,
   Music,
+  Sparkles,
   Trash2,
+  Upload,
 } from 'lucide-react';
 import type { AppRoute } from '../components/Header';
 import {
@@ -27,6 +30,7 @@ import {
   getRecentSigns,
   type SavedSignEntry,
 } from '../lib/savedSigns';
+import { downloadProgressBackup, importProgressJson } from '../lib/progressBackup';
 import { WordSignDialog } from '../components/WordSignDialog';
 
 interface ToolsPageProps {
@@ -53,6 +57,8 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
   const [known, setKnown] = useState<SavedSignEntry[]>(() => getKnownSigns());
   const [recents, setRecents] = useState<SavedSignEntry[]>(() => getRecentSigns());
   const [activeSign, setActiveSign] = useState<SavedSignEntry | null>(null);
+  const [backupMsg, setBackupMsg] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const sync = () => {
@@ -103,6 +109,23 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
           </div>
           <span className="tool-card-cta">
             Abrir alfabeto e sinais <ArrowRight size={15} aria-hidden="true" />
+          </span>
+        </a>
+
+        <a href="/praticar" className="tool-card" onClick={(e) => go(e, '/praticar')}>
+          <div className="tool-card-icon" aria-hidden="true">
+            <Sparkles size={22} />
+          </div>
+          <div className="tool-card-body">
+            <div className="tool-card-eyebrow">Prática</div>
+            <h2 className="tool-card-title">Quiz de Sinais</h2>
+            <p className="tool-card-desc">
+              Flashcards e quiz com seus sinais <strong>Aprendendo</strong> ou sinais
+              básicos, com vídeo em Libras e pictograma de apoio opcional.
+            </p>
+          </div>
+          <span className="tool-card-cta">
+            Abrir quiz <ArrowRight size={15} aria-hidden="true" />
           </span>
         </a>
 
@@ -264,6 +287,63 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
           )}
         </section>
       )}
+
+      <section className="saved-signs-section" aria-label="Backup do progresso">
+        <div className="saved-signs-group">
+          <div className="saved-signs-head">
+            <h2>Backup do progresso</h2>
+          </div>
+          <p style={{ margin: '0 0 10px', fontSize: '0.85rem', color: 'var(--sk-text-2)' }}>
+            Salve ou restaure localmente seus sinais (<strong>Aprendendo</strong> /{' '}
+            <strong>Sei</strong>), progresso do curso, última leitura e tempos marcados.
+          </p>
+          <div className="btn-group">
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                downloadProgressBackup();
+                setBackupMsg('Backup baixado com sucesso.');
+              }}
+            >
+              <Download size={14} aria-hidden="true" />
+              Exportar progresso
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <Upload size={14} aria-hidden="true" />
+              Importar progresso
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/json,.json"
+              style={{ display: 'none' }}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                void file.text().then((txt) => {
+                  const res = importProgressJson(txt);
+                  setBackupMsg(
+                    res.ok
+                      ? `Progresso restaurado (${res.count} registros).`
+                      : res.error ?? 'Erro ao importar.',
+                  );
+                });
+                e.target.value = '';
+              }}
+            />
+          </div>
+          {backupMsg && (
+            <p style={{ margin: '8px 0 0', fontSize: '0.8rem', color: 'var(--sk-action-text)' }}>
+              {backupMsg}
+            </p>
+          )}
+        </div>
+      </section>
 
       <WordSignDialog
         open={activeSign !== null}

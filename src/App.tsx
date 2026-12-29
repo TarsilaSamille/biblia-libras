@@ -13,6 +13,9 @@ const ToolsPage = lazy(() =>
 const BasicsPage = lazy(() =>
   import('./pages/BasicsPage').then((m) => ({ default: m.BasicsPage })),
 );
+const PracticePage = lazy(() =>
+  import('./pages/PracticePage').then((m) => ({ default: m.PracticePage })),
+);
 const GlossaryPage = lazy(() =>
   import('./pages/GlossaryPage').then((m) => ({ default: m.GlossaryPage })),
 );
@@ -41,6 +44,9 @@ function normalizeRoute(pathname: string): AppRoute {
     pathname.startsWith('/sinais-simples')
   ) {
     return '/basico';
+  }
+  if (pathname.startsWith('/praticar') || pathname.startsWith('/quiz')) {
+    return '/praticar';
   }
   if (pathname.startsWith('/glossario')) return '/glossario';
   if (pathname.startsWith('/curso')) return '/curso';
@@ -71,6 +77,7 @@ export function App() {
   const [, setThemeTick] = useState(0);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [installDialogOpen, setInstallDialogOpen] = useState(false);
+  const [swUpdateWorker, setSwUpdateWorker] = useState<ServiceWorker | null>(null);
   const [isStandalone, setIsStandalone] = useState<boolean>(() => {
     try {
       return (
@@ -121,6 +128,34 @@ export function App() {
 
   useEffect(() => {
     return listenSchemeStorage(() => setThemeTick((t) => t + 1));
+  }, []);
+
+  // Detecta nova versão do PWA para exibir toast discreto de atualização
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return;
+    let refreshing = false;
+    const onControllerChange = () => {
+      if (refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    };
+    navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
+    void navigator.serviceWorker.getRegistration().then((reg) => {
+      if (!reg) return;
+      if (reg.waiting) setSwUpdateWorker(reg.waiting);
+      reg.addEventListener('updatefound', () => {
+        const next = reg.installing;
+        if (!next) return;
+        next.addEventListener('statechange', () => {
+          if (next.state === 'installed' && navigator.serviceWorker.controller) {
+            setSwUpdateWorker(next);
+          }
+        });
+      });
+    });
+    return () => {
+      navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
+    };
   }, []);
 
   useEffect(() => {
@@ -177,6 +212,7 @@ export function App() {
               >
                 {route === '/ferramentas' && <ToolsPage onNavigate={handleNavigate} />}
                 {route === '/basico' && <BasicsPage />}
+                {route === '/praticar' && <PracticePage />}
                 {route === '/glossario' && <GlossaryPage />}
                 {route === '/curso' && <CoursePage />}
                 {route === '/infantil' && <KidsPage />}
@@ -193,6 +229,18 @@ export function App() {
         open={installDialogOpen}
         onClose={() => setInstallDialogOpen(false)}
       />
+      {swUpdateWorker && (
+        <div className="pwa-update-toast" role="status">
+          <span>Nova versão disponível</span>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => swUpdateWorker.postMessage({ type: 'SKIP_WAITING' })}
+          >
+            Atualizar
+          </button>
+        </div>
+      )}
     </>
   );
 }

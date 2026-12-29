@@ -1,6 +1,15 @@
-import { Download, Moon, Sun } from 'lucide-react';
+import { ChevronDown, Download, Moon, Sun } from 'lucide-react';
+import { useState } from 'react';
 
-export type AppRoute = '/' | '/ferramentas' | '/basico' | '/glossario' | '/curso' | '/infantil' | '/sobre';
+export type AppRoute =
+  | '/'
+  | '/ferramentas'
+  | '/basico'
+  | '/praticar'
+  | '/glossario'
+  | '/curso'
+  | '/infantil'
+  | '/sobre';
 
 interface HeaderProps {
   route: AppRoute;
@@ -20,6 +29,8 @@ export function Header({
   canInstall = false,
   onInstall,
 }: HeaderProps) {
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
+
   const go = (e: React.MouseEvent<HTMLAnchorElement>, target: AppRoute) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
@@ -29,17 +40,52 @@ export function Header({
   return (
     <header className="topbar">
       <div className="topbar-inner">
-        <a
-          href="/"
-          className="brand"
-          onClick={(e) => go(e, '/')}
-          aria-label="Scriptorium Libras — início"
-        >
-          <img src="/brand-light.png" alt="" className="brand-mark brand-mark-light" width={38} height={38} />
-          <img src="/brand-dark.png" alt="" className="brand-mark brand-mark-dark" width={38} height={38} />
-          <span className="brand-word">SCRIPTORIUM</span>
-          <span className="brand-pill">LIBRAS</span>
-        </a>
+        <div className="brand-group">
+          <a
+            href="/"
+            className="brand"
+            onClick={(e) => go(e, '/')}
+            aria-label="Scriptorium Libras — início"
+          >
+            <img src="/brand-light.png" alt="" className="brand-mark brand-mark-light" width={38} height={38} />
+            <img src="/brand-dark.png" alt="" className="brand-mark brand-mark-dark" width={38} height={38} />
+            <span className="brand-word">SCRIPTORIUM</span>
+          </a>
+          <div className="sign-lang-picker">
+            <button
+              type="button"
+              className="brand-pill sign-lang-btn"
+              aria-expanded={langMenuOpen}
+              aria-haspopup="menu"
+              onClick={() => setLangMenuOpen((v) => !v)}
+              title="Língua de sinais (mais línguas em breve)"
+            >
+              LIBRAS
+              <ChevronDown size={11} aria-hidden="true" />
+            </button>
+            {langMenuOpen && (
+              <div className="sign-lang-menu" role="menu" onMouseLeave={() => setLangMenuOpen(false)}>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="sign-lang-item is-active"
+                  onClick={() => setLangMenuOpen(false)}
+                >
+                  <strong>Libras</strong>
+                  <span>Brasil · ativo</span>
+                </button>
+                <div className="sign-lang-item is-disabled" aria-disabled="true">
+                  <strong>ASL</strong>
+                  <span>EUA · em breve</span>
+                </div>
+                <div className="sign-lang-item is-disabled" aria-disabled="true">
+                  <strong>BSL</strong>
+                  <span>Reino Unido · em breve</span>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
 
         <div className="topbar-tools">
           {canInstall && onInstall && (

@@ -1,5 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BookOpen, CheckCircle2, ExternalLink, Hand, PlayCircle } from 'lucide-react';
+import {
+  BookOpen,
+  CheckCircle2,
+  ExternalLink,
+  Hand,
+  Image as ImageIcon,
+  Play,
+  PlayCircle,
+  Square,
+} from 'lucide-react';
 import {
   GLOSSARY_TERMS,
   normalizeSearchText,
@@ -8,6 +17,11 @@ import {
   type GlossaryTermEntry,
 } from '../lib/catalog';
 import { getBestStatusForIds, getStatusMap, type SignStatus } from '../lib/savedSigns';
+import {
+  fetchConceptPictogram,
+  getCachedConceptPictogram,
+  type ConceptPictogram,
+} from '../lib/conceptImage';
 import { WordSignDialog } from '../components/WordSignDialog';
 
 interface AlphabetVideo {
@@ -46,6 +60,8 @@ const ALPHABET_LETTERS = [
   'A', 'B', 'C', 'Ç', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L',
   'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
 ] as const;
+
+const DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
 
 const MOVEMENT_LETTERS: Partial<Record<string, string>> = {
   Ç: 'C tremido · movimento',
@@ -173,6 +189,9 @@ export function BasicsPage() {
   const [categoryFilter, setCategoryFilter] = useState<string>('todas');
   const [activeSign, setActiveSign] = useState<ResolvedSign | null>(null);
   const [statusTick, setStatusTick] = useState(0);
+  const [slowIndex, setSlowIndex] = useState<number | null>(null);
+  const [showThumbnails, setShowThumbnails] = useState<boolean>(true);
+  const [thumbs, setThumbs] = useState<Record<string, ConceptPictogram | null>>({});
 
   useEffect(() => {
     const sync = () => setStatusTick((t) => t + 1);
@@ -232,10 +251,64 @@ export function BasicsPage() {
         .normalize('NFC')
         .toUpperCase()
         .split('')
-        .filter((ch) => ch === ' ' || /\p{L}/u.test(ch))
+        .filter((ch) => ch === ' ' || /\p{L}/u.test(ch) || /[0-9]/.test(ch))
         .slice(0, 28),
     [practiceText],
   );
+
+  // Animação "Soletrar devagar" (destaca 1 letra por segundo)
+  useEffect(() => {
+    if (slowIndex === null) return;
+    if (slowIndex >= practiceLetters.length) {
+      setSlowIndex(null);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      let next = slowIndex + 1;
+      while (next < practiceLetters.length && practiceLetters[next] === ' ') next++;
+      setSlowIndex(next < practiceLetters.length ? next : null);
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [slowIndex, practiceLetters]);
+
+  // Busca sob demanda pictogramas ARASAAC para a aba Sinais simples
+  useEffect(() => {
+    if (tab !== 'simples' || !showThumbnails) return;
+    const words = visibleCategories.flatMap((c) => c.items.map((i) => i.label));
+    const missing = words.filter((w) => !(w in thumbs));
+    if (missing.length === 0) return;
+
+    let cancelled = false;
+    const cachedPatch: Record<string, ConceptPictogram | null> = {};
+    const toFetch: string[] = [];
+    for (const w of missing) {
+      const c = getCachedConceptPictogram(w);
+      if (c !== undefined) cachedPatch[w] = c;
+      else toFetch.push(w);
+    }
+    if (Object.keys(cachedPatch).length > 0) {
+      setThumbs((prev) => ({ ...prev, ...cachedPatch }));
+    }
+    if (toFetch.length === 0) return;
+
+    // Carrega até 24 pictogramas novos por vez com concorrência suave
+    const batch = toFetch.slice(0, 24);
+    void (async () => {
+      const updates: Record<string, ConceptPictogram | null> = {};
+      await Promise.all(
+        batch.map(async (w) => {
+          updates[w] = await fetchConceptPictogram(w);
+        }),
+      );
+      if (!cancelled) {
+        setThumbs((prev) => ({ ...prev, ...updates }));
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [tab, showThumbnails, visibleCategories, thumbs]);
 
   const statusMap = useMemo(() => {
     void statusTick;
@@ -401,23 +474,71 @@ export function BasicsPage() {
           </div>
 
           <div className="panel basics-card">
+            <h2 className="basics-card-title">Números em Libras (0–9)</h2>
+            <p className="basics-card-desc">
+              Configurações de mão numéricas usando a mesma fonte gratuita{' '}
+              <strong>Libras 2020</strong>.
+            </p>
+            <div className="basics-practice-tiles">
+              {DIGITS.map((d) => (
+                <div key={d} className="basics-practice-card is-static">
+                  <span className="libras-glyph is-tile" aria-hidden="true">
+                    {d}
+                  </span>
+                  <span className="basics-practice-glyph">{d}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="panel basics-card">
             <h2 className="basics-card-title">Praticar soletração</h2>
             <p className="basics-card-desc">
-              Digite um nome ou palavra (ex.: <em>Jesus</em>, <em>Maria</em> ou seu nome)
-              para ver a soletração em Libras letra por letra.
+              Digite um nome, palavra ou número (ex.: <em>Jesus</em>, <em>Társila</em> ou{' '}
+              <em>2026</em>) para ver em Libras letra por letra.
             </p>
-            <label className="sr-only" htmlFor="practice-word-input">
-              Palavra para soletrar
-            </label>
-            <input
-              id="practice-word-input"
-              type="text"
-              className="search-input basics-practice-input"
-              value={practiceText}
-              onChange={(e) => setPracticeText(e.target.value)}
-              placeholder="Digite um nome ou palavra…"
-              maxLength={24}
-            />
+            <div className="basics-practice-toolbar">
+              <label className="sr-only" htmlFor="practice-word-input">
+                Palavra para soletrar
+              </label>
+              <input
+                id="practice-word-input"
+                type="text"
+                className="search-input basics-practice-input"
+                value={practiceText}
+                onChange={(e) => {
+                  setPracticeText(e.target.value);
+                  setSlowIndex(null);
+                }}
+                placeholder="Digite um nome ou palavra…"
+                maxLength={28}
+              />
+              <button
+                type="button"
+                className={`btn${slowIndex !== null ? ' btn-primary' : ''}`}
+                disabled={practiceLetters.length === 0}
+                onClick={() => {
+                  if (slowIndex !== null) {
+                    setSlowIndex(null);
+                  } else {
+                    const first = practiceLetters.findIndex((c) => c !== ' ');
+                    setSlowIndex(first >= 0 ? first : null);
+                  }
+                }}
+              >
+                {slowIndex !== null ? (
+                  <>
+                    <Square size={13} aria-hidden="true" />
+                    Parar
+                  </>
+                ) : (
+                  <>
+                    <Play size={14} aria-hidden="true" />
+                    Soletrar devagar
+                  </>
+                )}
+              </button>
+            </div>
             {practiceLetters.length > 0 && (
               <div className="datilologia-letters basics-practice-tiles">
                 {practiceLetters.map((ch, idx) =>
@@ -427,9 +548,11 @@ export function BasicsPage() {
                     <button
                       key={`${ch}-${idx}`}
                       type="button"
-                      className="basics-practice-card"
-                      onClick={() => setSelectedLetter(librasGlyphChar(ch))}
-                      title={`Ver dica da letra ${ch}`}
+                      className={`basics-practice-card${slowIndex === idx ? ' is-playing' : ''}`}
+                      onClick={() => {
+                        if (!/[0-9]/.test(ch)) setSelectedLetter(librasGlyphChar(ch));
+                      }}
+                      title={/[0-9]/.test(ch) ? `Número ${ch}` : `Ver dica da letra ${ch}`}
                     >
                       <span className="libras-glyph is-tile" aria-hidden="true">
                         {librasGlyphChar(ch)}
@@ -446,26 +569,36 @@ export function BasicsPage() {
 
       {tab === 'simples' && (
         <section className="basics-section" aria-label="Sinais simples por tema">
-          <div className="alpha-filter-bar" role="group" aria-label="Filtrar por tema">
-            <button
-              type="button"
-              className="chip-btn"
-              aria-pressed={categoryFilter === 'todas'}
-              onClick={() => setCategoryFilter('todas')}
-            >
-              Todas ({totalSimpleSigns})
-            </button>
-            {resolvedCategories.map((cat) => (
+          <div className="basics-simple-topbar">
+            <div className="alpha-filter-bar" role="group" aria-label="Filtrar por tema">
               <button
-                key={cat.id}
                 type="button"
                 className="chip-btn"
-                aria-pressed={categoryFilter === cat.id}
-                onClick={() => setCategoryFilter(cat.id)}
+                aria-pressed={categoryFilter === 'todas'}
+                onClick={() => setCategoryFilter('todas')}
               >
-                {cat.label} ({cat.items.length})
+                Todas ({totalSimpleSigns})
               </button>
-            ))}
+              {resolvedCategories.map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  className="chip-btn"
+                  aria-pressed={categoryFilter === cat.id}
+                  onClick={() => setCategoryFilter(cat.id)}
+                >
+                  {cat.label} ({cat.items.length})
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setShowThumbnails((v) => !v)}
+            >
+              <ImageIcon size={14} aria-hidden="true" />
+              {showThumbnails ? 'Ocultar imagens' : 'Mostrar imagens'}
+            </button>
           </div>
 
           <div className="basics-categories">
@@ -474,7 +607,7 @@ export function BasicsPage() {
                 <h2 className="basics-card-title">
                   {cat.label} <span className="basics-cat-count">({cat.items.length})</span>
                 </h2>
-                <div className="saved-signs-chips">
+                <div className={showThumbnails ? 'basics-visual-grid' : 'saved-signs-chips'}>
                   {cat.items.map((item) => {
                     const status = getStatus(item);
                     const cls =
@@ -483,6 +616,33 @@ export function BasicsPage() {
                         : status === 'known'
                           ? ' is-known'
                           : '';
+                    const pic = showThumbnails ? thumbs[item.label] : null;
+                    if (showThumbnails) {
+                      return (
+                        <button
+                          key={`${cat.id}-${item.label}`}
+                          type="button"
+                          className={`basics-visual-card${cls}`}
+                          onClick={() => setActiveSign(item)}
+                        >
+                          <div className="basics-visual-img-wrap">
+                            {pic ? (
+                              <img
+                                src={pic.url}
+                                alt=""
+                                className="basics-visual-img"
+                                width={48}
+                                height={48}
+                                loading="lazy"
+                              />
+                            ) : (
+                              <Hand size={22} aria-hidden="true" />
+                            )}
+                          </div>
+                          <span className="basics-visual-label">{item.label}</span>
+                        </button>
+                      );
+                    }
                     return (
                       <button
                         key={`${cat.id}-${item.label}`}

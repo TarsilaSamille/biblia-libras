@@ -7,6 +7,7 @@ import {
   Info,
   LayoutGrid,
   Music,
+  Sparkles,
 } from 'lucide-react';
 import type { AppRoute } from './Header';
 
@@ -55,6 +56,15 @@ export function DesktopSidebar({ route, onNavigate }: DesktopSidebarProps) {
           >
             <Hand size={15} aria-hidden="true" />
             <span>Alfabeto e Sinais</span>
+          </a>
+          <a
+            href="/praticar"
+            className="sidebar-link sidebar-sublink"
+            aria-current={route === '/praticar' ? 'page' : undefined}
+            onClick={(e) => go(e, '/praticar')}
+          >
+            <Sparkles size={15} aria-hidden="true" />
+            <span>Quiz de Sinais</span>
           </a>
           <a
             href="/glossario"
