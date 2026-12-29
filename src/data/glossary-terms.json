@@ -20612,5 +20612,17 @@
     "source": "glossario-tps",
     "context": "YouTube · Hellen Pereira Lima",
     "caseSensitive": true
+  },
+  {
+    "id": "ytw-quarto-room",
+    "term": "Quarto (cômodo)",
+    "letter": "Q",
+    "matchForms": [
+      "quarto",
+      "quartos"
+    ],
+    "videoId": "koDFe0yVXfo",
+    "source": "glossario-tps",
+    "context": "YouTube · Sinais diários de Libras"
   }
 ]

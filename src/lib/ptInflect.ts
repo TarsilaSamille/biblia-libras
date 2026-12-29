@@ -4002,6 +4002,15 @@ const SYNONYMS: Record<string, string[]> = {
   veemencia: ['forca'],
   vigencia: ['agora'],
   vigora: ['valor'],
+  // palavras comuns finais
+  presuncosos: ['orgulho', 'arrogante'],
+  presuncoso: ['orgulho', 'arrogante'],
+  perfumistas: ['perfume'],
+  perfumista: ['perfume'],
+  tampouco: ['nem'],
+  sequer: ['nem'],
+  buraco: ['furo'],
+  buracos: ['furo'],
 };
 
 const REGULAR_VERB_SUFFIXES: ReadonlyArray<[string, string[]]> = [
