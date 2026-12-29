@@ -1,0 +1,121 @@
+import { ArrowRight, BookMarked, ExternalLink, GraduationCap, Music } from 'lucide-react';
+import type { AppRoute } from '../components/Header';
+import { GLOSSARY, GLOSSARY_TERMS } from '../lib/catalog';
+import { COURSE_LESSONS } from '../data/course';
+import { KIDS_VIDEOS } from '../data/kids';
+
+interface ToolsPageProps {
+  onNavigate: (route: AppRoute) => void;
+}
+
+export function ToolsPage({ onNavigate }: ToolsPageProps) {
+  const go = (e: React.MouseEvent<HTMLAnchorElement>, target: AppRoute) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    onNavigate(target);
+  };
+
+  const kidsCartoons = KIDS_VIDEOS.filter((v) => v.category === 'desenhos').length;
+  const kidsSongs = KIDS_VIDEOS.filter((v) => v.category === 'musicas').length;
+
+  return (
+    <div>
+      <div className="page-header">
+        <div className="scripture-eyebrow">Scriptorium Libras</div>
+        <h1 className="page-title">Ferramentas</h1>
+        <p className="page-lead">
+          Recursos complementares para estudar vocabulário em Libras, seguir uma trilha
+          de aulas gratuitas e explorar desenhos e músicas com acompanhamento.
+        </p>
+      </div>
+
+      <section className="tools-grid" aria-label="Ferramentas disponíveis">
+        <a
+          href="/glossario"
+          className="tool-card"
+          onClick={(e) => go(e, '/glossario')}
+        >
+          <div className="tool-card-icon" aria-hidden="true">
+            <BookMarked size={22} />
+          </div>
+          <div className="tool-card-body">
+            <div className="tool-card-eyebrow">Vocabulário</div>
+            <h2 className="tool-card-title">Glossário de Sinais</h2>
+            <p className="tool-card-desc">
+              {GLOSSARY_TERMS.length} sinais individuais de A a Z e {GLOSSARY.length}{' '}
+              glossários por capítulo bíblico com busca sem acento.
+            </p>
+          </div>
+          <span className="tool-card-cta">
+            Abrir glossário <ArrowRight size={15} aria-hidden="true" />
+          </span>
+        </a>
+
+        <a
+          href="/curso"
+          className="tool-card"
+          onClick={(e) => go(e, '/curso')}
+        >
+          <div className="tool-card-icon" aria-hidden="true">
+            <GraduationCap size={22} />
+          </div>
+          <div className="tool-card-body">
+            <div className="tool-card-eyebrow">Aprendizado</div>
+            <h2 className="tool-card-title">Curso de Libras</h2>
+            <p className="tool-card-desc">
+              {COURSE_LESSONS.length} aulas gratuitas do YouTube em ordem progressiva,
+              com marcação de aulas assistidas salva localmente.
+            </p>
+          </div>
+          <span className="tool-card-cta">
+            Abrir curso <ArrowRight size={15} aria-hidden="true" />
+          </span>
+        </a>
+
+        <a
+          href="/infantil"
+          className="tool-card"
+          onClick={(e) => go(e, '/infantil')}
+        >
+          <div className="tool-card-icon" aria-hidden="true">
+            <Music size={22} />
+          </div>
+          <div className="tool-card-body">
+            <div className="tool-card-eyebrow">Infantil</div>
+            <h2 className="tool-card-title">Desenhos e Músicas</h2>
+            <p className="tool-card-desc">
+              {kidsCartoons} episódios de <strong>Min e as Mãozinhas</strong> e{' '}
+              {kidsSongs} clipes de <strong>3 Palavrinhas em Libras</strong> com sinais
+              clicáveis ao lado do vídeo.
+            </p>
+          </div>
+          <span className="tool-card-cta">
+            Abrir desenhos e músicas <ArrowRight size={15} aria-hidden="true" />
+          </span>
+        </a>
+
+        <a
+          href="https://scriptorium.fun"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="tool-card"
+        >
+          <div className="tool-card-icon" aria-hidden="true">
+            <ExternalLink size={22} />
+          </div>
+          <div className="tool-card-body">
+            <div className="tool-card-eyebrow">Projeto pai</div>
+            <h2 className="tool-card-title">Scriptorium</h2>
+            <p className="tool-card-desc">
+              Acesse o leitor bíblico principal com hebraico, grego, aramaico, latim,
+              dicionários, gramática e ferramentas de estudo.
+            </p>
+          </div>
+          <span className="tool-card-cta">
+            Ir para scriptorium.fun <ExternalLink size={14} aria-hidden="true" />
+          </span>
+        </a>
+      </section>
+    </div>
+  );
+}

@@ -1632,3 +1632,174 @@ dialog.video-dialog::backdrop {
   font-size: 0.74rem;
   color: var(--sk-text-3);
 }
+
+/* ---- Ferramentas hub page ---- */
+.tools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.tool-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  background: var(--sk-card);
+  border: 1px solid var(--sk-divider);
+  border-radius: var(--sk-radius);
+  color: var(--sk-text);
+  text-decoration: none;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.tool-card:hover {
+  border-color: var(--sk-action);
+  background: var(--sk-card-hover);
+  text-decoration: none;
+}
+
+.tool-card-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--sk-radius);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sk-action-soft);
+  color: var(--sk-action-text);
+  border: 1px solid var(--sk-divider);
+}
+
+.tool-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 auto;
+}
+
+.tool-card-eyebrow {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--sk-text-3);
+}
+
+.tool-card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  line-height: 1.25;
+  color: var(--sk-text);
+}
+
+.tool-card-desc {
+  margin: 2px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--sk-text-2);
+}
+
+.tool-card-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--sk-action-text);
+}
+
+/* ---- Mobile bottom navigation bar ---- */
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .topbar-inner {
+    flex-wrap: nowrap;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .brand {
+    min-width: 0;
+    gap: 6px;
+  }
+
+  .brand-word {
+    font-size: 0.82rem;
+    letter-spacing: 0.1em;
+  }
+
+  .brand-pill {
+    font-size: 0.5625rem;
+    padding: 2px 5px;
+  }
+
+  .nav-links {
+    display: none;
+  }
+
+  .topbar-tools {
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .topbar-tools .icon-btn {
+    min-width: 30px;
+    height: 30px;
+    padding: 0 6px;
+    font-size: 0.7rem;
+  }
+
+  .install-btn {
+    height: 30px;
+    padding: 0 7px;
+  }
+
+  .install-label {
+    display: none;
+  }
+
+  .mobile-bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    background: var(--sk-card);
+    border-top: 1px solid var(--sk-divider);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  }
+
+  .mobile-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px 2px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--sk-text-2);
+    text-decoration: none;
+    border-radius: var(--sk-radius);
+  }
+
+  .mobile-nav-item:hover {
+    text-decoration: none;
+    color: var(--sk-text);
+  }
+
+  .mobile-nav-item[aria-current='page'] {
+    color: var(--sk-action-text);
+    background: var(--sk-action-soft);
+  }
+
+  .footer {
+    padding-bottom: calc(74px + env(safe-area-inset-bottom));
+  }
+}

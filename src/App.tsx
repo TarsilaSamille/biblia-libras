@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Header, type AppRoute } from './components/Header';
+import { MobileBottomNav } from './components/MobileBottomNav';
 import { Footer } from './components/Footer';
 import { ReaderPage } from './pages/ReaderPage';
+import { ToolsPage } from './pages/ToolsPage';
 import { GlossaryPage } from './pages/GlossaryPage';
 import { CoursePage } from './pages/CoursePage';
 import { KidsPage } from './pages/KidsPage';
@@ -15,6 +17,9 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 function normalizeRoute(pathname: string): AppRoute {
+  if (pathname.startsWith('/ferramentas') || pathname.startsWith('/tools')) {
+    return '/ferramentas';
+  }
   if (pathname.startsWith('/glossario')) return '/glossario';
   if (pathname.startsWith('/curso')) return '/curso';
   if (
@@ -129,6 +134,7 @@ export function App() {
 
       <main className="main">
         {route === '/' && <ReaderPage />}
+        {route === '/ferramentas' && <ToolsPage onNavigate={handleNavigate} />}
         {route === '/glossario' && <GlossaryPage />}
         {route === '/curso' && <CoursePage />}
         {route === '/infantil' && <KidsPage />}
@@ -136,6 +142,7 @@ export function App() {
       </main>
 
       <Footer />
+      <MobileBottomNav route={route} onNavigate={handleNavigate} />
     </>
   );
 }
