@@ -10342,18 +10342,6 @@
     "context": "Vera Lúcia · Libras"
   },
   {
-    "id": "global-yt-_G7XMj14cZw",
-    "term": "Face",
-    "letter": "F",
-    "matchForms": [
-      "face",
-      "faces"
-    ],
-    "videoId": "_G7XMj14cZw",
-    "source": "glossario-tps",
-    "context": "Tarso TILSP · Libras"
-  },
-  {
     "id": "global-yt-vOrWO5NDhgw",
     "term": "Ramo",
     "letter": "R",
@@ -19385,19 +19373,6 @@
     "context": "YouTube · Sinais diários de Libras"
   },
   {
-    "id": "ytw3-raiz",
-    "term": "Raiz",
-    "letter": "R",
-    "matchForms": [
-      "raiz",
-      "raizes",
-      "raízes"
-    ],
-    "videoId": "gieDcEtvkvk",
-    "source": "glossario-tps",
-    "context": "YouTube · Aprendendo o Mundo em Libras"
-  },
-  {
     "id": "ytw3-palacio",
     "term": "Palacio",
     "letter": "P",
@@ -20450,17 +20425,6 @@
     "videoId": "D4iYmTORotI",
     "source": "glossario-tps",
     "context": "YouTube · Hellen Pereira Lima"
-  },
-  {
-    "id": "ytw6-esponja",
-    "term": "Esponja",
-    "letter": "E",
-    "matchForms": [
-      "esponja"
-    ],
-    "videoId": "MmXFx1a8dGY",
-    "source": "glossario-tps",
-    "context": "YouTube · Aprendendo o Mundo em Libras"
   },
   {
     "id": "ytw6-atraves",

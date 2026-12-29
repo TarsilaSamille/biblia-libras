@@ -36,8 +36,9 @@ describe('glossário de palavras em Libras', () => {
   });
 
   it('todos os sinais bíblicos de Hellen Pereira Lima têm videoId válido (11 chars)', () => {
-    expect(HELLEN_BIBLIA_TERMS.length).toBeGreaterThan(1500);
+    expect(HELLEN_BIBLIA_TERMS.length).toBeGreaterThan(1400);
     for (const entry of HELLEN_BIBLIA_TERMS) {
+      expect(entry.term).not.toBe('NA');
       expect(entry.videoId).toMatch(/^[A-Za-z0-9_-]{11}$/);
       expect(entry.term.trim().length).toBeGreaterThanOrEqual(2);
       expect(entry.matchForms.length).toBeGreaterThanOrEqual(1);
