@@ -229,10 +229,11 @@ export function BasicsPage() {
   const practiceLetters = useMemo(
     () =>
       practiceText
+        .normalize('NFC')
         .toUpperCase()
         .split('')
-        .filter((ch) => ch === ' ' || /[A-ZÇ]/.test(ch))
-        .slice(0, 24),
+        .filter((ch) => ch === ' ' || /\p{L}/u.test(ch))
+        .slice(0, 28),
     [practiceText],
   );
 
@@ -427,7 +428,7 @@ export function BasicsPage() {
                       key={`${ch}-${idx}`}
                       type="button"
                       className="basics-practice-card"
-                      onClick={() => setSelectedLetter(ch)}
+                      onClick={() => setSelectedLetter(librasGlyphChar(ch))}
                       title={`Ver dica da letra ${ch}`}
                     >
                       <span className="libras-glyph is-tile" aria-hidden="true">

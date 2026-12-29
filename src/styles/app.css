@@ -2717,3 +2717,69 @@ dialog.datilologia-dialog {
     height: 50px;
   }
 }
+
+/* ---- Clique para ampliar pictograma ARASAAC ---- */
+.dialog-concept-btn {
+  position: relative;
+  cursor: zoom-in;
+  transition: transform 120ms ease, border-color 120ms ease;
+}
+
+.dialog-concept-btn:hover {
+  border-color: var(--sk-action);
+  transform: scale(1.04);
+}
+
+.dialog-concept-zoom-icon {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: rgba(0, 38, 66, 0.82);
+  color: #ffffff;
+}
+
+.dialog-concept-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(8, 13, 24, 0.78);
+}
+
+.dialog-concept-lightbox-card {
+  width: min(92dvw, 420px);
+  background: #ffffff;
+  color: #002642;
+  border-radius: var(--sk-radius);
+  border: 1px solid var(--sk-border);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+
+.dialog-concept-lightbox-img {
+  width: 100%;
+  max-height: 60dvh;
+  object-fit: contain;
+}
+
+.dialog-concept-lightbox-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: #4a5a70;
+}

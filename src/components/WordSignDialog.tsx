@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
-import { BookOpen, CheckCircle2, Clock, ExternalLink, RotateCcw, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { BookOpen, CheckCircle2, Clock, ExternalLink, RotateCcw, X, ZoomIn } from 'lucide-react';
 import {
   formatTimestamp,
+  normalizeSearchText,
   youtubeEmbedUrl,
   youtubeWatchUrl,
   type GlossaryTermEntry,
@@ -39,16 +40,31 @@ export function WordSignDialog({
   const [replayKey, setReplayKey] = useState(0);
   const [favTick, setFavTick] = useState(0);
   const [pictogram, setPictogram] = useState<ConceptPictogram | null>(null);
+  const [pictogramZoom, setPictogramZoom] = useState(false);
   const titleId = 'word-sign-dialog-title';
+
+  // Prioriza sinais individuais exatos antes de vídeos de pares de antônimos ("Maior / Menor")
+  const sortedEntries = useMemo(() => {
+    const clickedNorm = normalizeSearchText(clickedWord);
+    const score = (e: GlossaryTermEntry) => {
+      const isPair = e.term.includes(' / ') || e.context?.includes('Antônimos');
+      const termNorm = normalizeSearchText(e.term);
+      if (!isPair && termNorm === clickedNorm) return 0;
+      if (!isPair) return 1;
+      return 2;
+    };
+    return [...entries].sort((a, b) => score(a) - score(b));
+  }, [entries, clickedWord]);
 
   useEffect(() => {
     setSelectedIndex(0);
     setReplayKey(0);
+    setPictogramZoom(false);
   }, [clickedWord, entries]);
 
   useEffect(() => {
-    if (!open || !entries[selectedIndex]) return;
-    const item = entries[selectedIndex];
+    if (!open || !sortedEntries[selectedIndex]) return;
+    const item = sortedEntries[selectedIndex];
     recordViewedSign({
       id: item.id,
       term: item.term,
@@ -59,16 +75,18 @@ export function WordSignDialog({
       startSeconds: item.startSeconds,
       endSeconds: item.endSeconds,
     });
-  }, [open, entries, selectedIndex]);
+  }, [open, sortedEntries, selectedIndex]);
 
-  const active = entries[selectedIndex] ?? entries[0] ?? null;
+  const active = sortedEntries[selectedIndex] ?? sortedEntries[0] ?? null;
 
   useEffect(() => {
     if (!open || !active) {
       setPictogram(null);
+      setPictogramZoom(false);
       return;
     }
-    const queryTerm = active.term || clickedWord;
+    const isPair = active.term.includes(' / ');
+    const queryTerm = isPair && clickedWord ? clickedWord : active.term || clickedWord;
     const cached = getCachedConceptPictogram(queryTerm);
     if (cached !== undefined) {
       setPictogram(cached);
@@ -179,27 +197,36 @@ export function WordSignDialog({
       <div className="dialog-head">
         <div className="dialog-head-main">
           {pictogram && (
-            <div className="dialog-concept-wrap" title={`Apoio visual: ${pictogram.keyword} (ARASAAC · CC BY-NC-SA)`}>
+            <button
+              type="button"
+              className="dialog-concept-wrap dialog-concept-btn"
+              onClick={() => setPictogramZoom(true)}
+              aria-label={`Ampliar imagem de ${clickedWord || active?.term}`}
+              title={`Clique para ampliar (${pictogram.keyword} · ARASAAC)`}
+            >
               <img
                 src={pictogram.url}
-                alt={`Imagem representando: ${active?.term ?? clickedWord}`}
+                alt={`Imagem representando: ${clickedWord || active?.term}`}
                 className="dialog-concept-img"
                 width={56}
                 height={56}
                 loading="eager"
               />
-            </div>
+              <span className="dialog-concept-zoom-icon" aria-hidden="true">
+                <ZoomIn size={11} />
+              </span>
+            </button>
           )}
           <div className="dialog-head-text">
             <h1 id={titleId} className="dialog-title">
               {active?.term ?? clickedWord}
             </h1>
-            {(active?.context || timeLabel || entries.length > 1) && (
+            {(active?.context || timeLabel || sortedEntries.length > 1) && (
               <div className="dialog-subtitle-row">
                 {active?.context && <span>{active.context}</span>}
-                {entries.length > 1 && (
+                {sortedEntries.length > 1 && (
                   <span className="variants-count-hint">
-                    {entries.length} variantes · arraste
+                    {sortedEntries.length} variantes · arraste
                   </span>
                 )}
                 {timeLabel && (
@@ -223,13 +250,13 @@ export function WordSignDialog({
         </button>
       </div>
 
-      {entries.length > 1 && (
+      {sortedEntries.length > 1 && (
         <div
           className="word-variants-bar"
           role="group"
           aria-label="Variantes deste sinal"
         >
-          {entries.map((entry, idx) => (
+          {sortedEntries.map((entry, idx) => (
             <button
               key={entry.id}
               type="button"
@@ -359,6 +386,38 @@ export function WordSignDialog({
           )}
         </div>
       </div>
+      {pictogramZoom && pictogram && (
+        <div
+          className="dialog-concept-lightbox"
+          role="dialog"
+          aria-label={`Imagem ampliada de ${clickedWord || active?.term}`}
+          onClick={() => setPictogramZoom(false)}
+        >
+          <div
+            className="dialog-concept-lightbox-card"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img
+              src={`https://static.arasaac.org/pictograms/${pictogram.id}/${pictogram.id}_500.png`}
+              alt={`Imagem ampliada representando: ${clickedWord || active?.term}`}
+              className="dialog-concept-lightbox-img"
+            />
+            <div className="dialog-concept-lightbox-foot">
+              <span>
+                <strong>{clickedWord || active?.term}</strong> · ARASAAC (CC BY-NC-SA)
+              </span>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => setPictogramZoom(false)}
+              >
+                <X size={14} aria-hidden="true" />
+                Fechar imagem
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </dialog>
   );
 }
