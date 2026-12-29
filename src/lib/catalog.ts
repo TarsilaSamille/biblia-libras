@@ -341,7 +341,7 @@ export function sourceDisplayName(source: LibrasSource): string {
   return 'Bíblia TPS / DOT';
 }
 
-export function glossarySourceDisplayName(source: GlossaryTermSource): string {
+export function glossarySourceDisplayName(source: GlossaryTermSource | string): string {
   switch (source) {
     case 'glossario-tps':
       return 'Glossário TPS';
@@ -352,9 +352,12 @@ export function glossarySourceDisplayName(source: GlossaryTermSource): string {
     case 'clip':
       return 'Trecho do vídeo';
     case 'lifeprint':
+    case 'lifeprint-aslu':
       return 'Dr. Bill Vicars (Lifeprint)';
     case 'learn-how-to-sign':
       return 'Learn How to Sign';
+    case 'signing-with-omar':
+      return 'Signing With Omar';
     case 'hayden-daum':
       return 'Hayden Daum';
     case 'sign-for-jesus':
@@ -362,7 +365,7 @@ export function glossarySourceDisplayName(source: GlossaryTermSource): string {
     case 'asl-that':
       return 'ASL THAT';
     case 'asl-community':
-      return 'ASL Community';
+      return 'ASL (WLASL v0.3)';
     case 'christian-bsl':
       return 'Christian BSL';
     case 'deaf-bible-fellowship':
@@ -371,8 +374,38 @@ export function glossarySourceDisplayName(source: GlossaryTermSource): string {
       return 'Commanding Hands';
     case 'church-of-england':
       return 'Church of England';
+    case 'diocese-of-oxford':
+      return 'Diocese of Oxford';
+    case 'bid-services':
+      return 'BID Services';
+    case 'bsl-come-unto-christ':
+      return 'BSL.ComeUntoChrist';
+    case 'cseeker-ltd':
+      return 'cSeeker Ltd';
+    case 'francesca-bsl':
+      return 'Francesca BSL Interpreter RSLI';
+    case 'i-like-signing-songs':
+      return 'I Like Signing Songs';
+    case 'jessica-kellgren-fozard':
+      return 'Jessica Kellgren-Fozard';
+    case 'kate-burlow':
+      return 'Kate Burlow';
+    case 'ndcs':
+      return "National Deaf Children's Society";
+    case 'patient-wuth':
+      return 'Patient Wuth';
+    case 'rad-bsl':
+      return 'Royal Association for Deaf people';
+    case 'rebecca-andreo':
+      return 'Rebecca Andreo';
+    case 'storysign-uk':
+      return 'StorySign UK';
+    case 'time-lordtv':
+      return 'Time-LordTV';
     case 'bsl-community':
       return 'BSL Community';
+    default:
+      return source;
   }
 }
 

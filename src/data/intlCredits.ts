@@ -23,10 +23,41 @@ export const ASL_SOURCES_CREDITS: SourceCredit[] = [
   },
   {
     name: 'Dr. Bill Vicars / ASL University (Lifeprint.com · @aslu & @sign-language)',
-    role: 'ASL Glossary single signs (80+ signs) & Course lessons',
+    role: 'ASL Glossary single signs (1,260+ signs incl. WLASL v0.3) & Course lessons',
     url: 'https://www.youtube.com/@aslu',
     license: YT_STANDARD,
     note: 'Educational ASL dictionary and free curriculum by Dr. William Grant Vicars (Lifeprint.com).',
+  },
+  {
+    name: 'WLASL v0.3 (Word-Level American Sign Language)',
+    role: 'Academic ASL glossary index (2,776 verified YouTube entries across 1,783 glosses)',
+    url: 'https://github.com/dxli94/WLASL',
+    license: 'C-UDA 1.0 — Computational Use of Data Agreement (non-commercial academic/educational use)',
+    note: 'Only live, embeddable (HTTP 200 oEmbed) YouTube videos from WLASL v0.3 contributor channels are included; no external MP4 files are hotlinked.',
+  },
+  {
+    name: 'ASL5200 (via WLASL v0.3)',
+    role: 'ASL Glossary clips (1,213 timestamped single-sign entries)',
+    url: 'https://github.com/dxli94/WLASL',
+    license: YT_STANDARD,
+  },
+  {
+    name: 'UNT / North Texas (via WLASL v0.3)',
+    role: 'ASL Glossary clips (236 timestamped single-sign entries)',
+    url: 'https://github.com/dxli94/WLASL',
+    license: YT_STANDARD,
+  },
+  {
+    name: 'Valencia ASL (via WLASL v0.3)',
+    role: 'ASL Glossary single signs (127 entries)',
+    url: 'https://github.com/dxli94/WLASL',
+    license: YT_STANDARD,
+  },
+  {
+    name: 'Scott ASL (via WLASL v0.3)',
+    role: 'ASL Glossary single signs (18 entries)',
+    url: 'https://github.com/dxli94/WLASL',
+    license: YT_STANDARD,
   },
   {
     name: 'Learn How to Sign',
@@ -299,6 +330,18 @@ export const BSL_SOURCES_CREDITS: SourceCredit[] = [
     name: 'Suchet B',
     role: 'BSL Alphabet guide (A–Z)',
     url: 'https://www.youtube.com/@SuchetB',
+    license: YT_STANDARD,
+  },
+  {
+    name: 'CFC Sign Language Community',
+    role: 'BSL Bible — Revelation 20:11–15',
+    url: 'https://www.youtube.com/@cfcsignlanguage',
+    license: YT_STANDARD,
+  },
+  {
+    name: 'Jessica Kellgren-Fozard',
+    role: 'BSL Glossary — Weather signs',
+    url: 'https://www.youtube.com/@jessicaoutofthecloset',
     license: YT_STANDARD,
   },
   {

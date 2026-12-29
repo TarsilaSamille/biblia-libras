@@ -1,6 +1,42 @@
 [
   {
     "source": "bsl-community",
+    "bookId": 9,
+    "book": "1sm",
+    "chapter": 1,
+    "verseStart": 1,
+    "verseEnd": 28,
+    "label": "Ch. 1",
+    "title": "1 Samuel 1 — BSL (Westminster Baptist Church)",
+    "playlistId": "",
+    "videoId": "-3loQYqfgTA"
+  },
+  {
+    "source": "bsl-community",
+    "bookId": 18,
+    "book": "jó",
+    "chapter": 9,
+    "verseStart": 2,
+    "verseEnd": 2,
+    "label": "9:2",
+    "title": "Job 9:2 — How Should Man Be Just with God? — BSL (Westminster Baptist Church)",
+    "playlistId": "",
+    "videoId": "GGxFQZ1Hgfg"
+  },
+  {
+    "source": "bsl-community",
+    "bookId": 19,
+    "book": "sl",
+    "chapter": 15,
+    "verseStart": 1,
+    "verseEnd": 5,
+    "label": "Ch. 15",
+    "title": "Psalm 15 — Who Is This Man? — BSL (Westminster Baptist Church)",
+    "playlistId": "",
+    "videoId": "9yXIoQNd4rI"
+  },
+  {
+    "source": "bsl-community",
     "bookId": 19,
     "book": "sl",
     "chapter": 23,
@@ -10,6 +46,78 @@
     "title": "Psalm 23 (The Lord Is My Shepherd) — BSL (BSL Church Worship)",
     "playlistId": "",
     "videoId": "aQrNzWvbMgo"
+  },
+  {
+    "source": "bsl-community",
+    "bookId": 19,
+    "book": "sl",
+    "chapter": 128,
+    "verseStart": 1,
+    "verseEnd": 6,
+    "label": "Ch. 128",
+    "title": "Psalm 128 — BSL (Westminster Baptist Church)",
+    "playlistId": "",
+    "videoId": "ATtSj6nl8pY"
+  },
+  {
+    "source": "bsl-community",
+    "bookId": 19,
+    "book": "sl",
+    "chapter": 129,
+    "verseStart": 1,
+    "verseEnd": 8,
+    "label": "Ch. 129",
+    "title": "Psalm 129 — BSL (Westminster Baptist Church)",
+    "playlistId": "",
+    "videoId": "-HWORZ-Dk18"
+  },
+  {
+    "source": "bsl-community",
+    "bookId": 19,
+    "book": "sl",
+    "chapter": 130,
+    "verseStart": 1,
+    "verseEnd": 8,
+    "label": "Ch. 130",
+    "title": "Psalm 130 — BSL (Westminster Baptist Church)",
+    "playlistId": "",
+    "videoId": "ml0vhxjp1VE"
+  },
+  {
+    "source": "bsl-community",
+    "bookId": 19,
+    "book": "sl",
+    "chapter": 132,
+    "verseStart": 1,
+    "verseEnd": 18,
+    "label": "Ch. 132",
+    "title": "Psalm 132 — BSL (Westminster Baptist Church)",
+    "playlistId": "",
+    "videoId": "as90lqphHFo"
+  },
+  {
+    "source": "bsl-community",
+    "bookId": 19,
+    "book": "sl",
+    "chapter": 133,
+    "verseStart": 1,
+    "verseEnd": 3,
+    "label": "Ch. 133",
+    "title": "Psalm 133 — BSL (Westminster Baptist Church)",
+    "playlistId": "",
+    "videoId": "0GeSfpg-B0c"
+  },
+  {
+    "source": "bsl-community",
+    "bookId": 23,
+    "book": "is",
+    "chapter": 22,
+    "verseStart": 15,
+    "verseEnd": 25,
+    "label": "22:15–25",
+    "title": "Isaiah 22:15–25 — Two Nails and a Sure Place — BSL (Westminster Baptist Church)",
+    "playlistId": "",
+    "videoId": "nPZ18j7_iPc"
   },
   {
     "source": "bsl-community",
@@ -121,6 +229,18 @@
   },
   {
     "source": "bsl-community",
+    "bookId": 43,
+    "book": "jo",
+    "chapter": 20,
+    "verseStart": 1,
+    "verseEnd": 18,
+    "label": "20:1–18",
+    "title": "John 20:1–18 — BSL & English (Rev Mark Smith)",
+    "playlistId": "",
+    "videoId": "XsAncZ93twk"
+  },
+  {
+    "source": "bsl-community",
     "bookId": 45,
     "book": "rm",
     "chapter": 6,
@@ -130,5 +250,29 @@
     "title": "Romans 6:23 — The Gift of God Is Eternal Life — BSL (John Hardwick)",
     "playlistId": "",
     "videoId": "zIZD5N6v1dw"
+  },
+  {
+    "source": "bsl-community",
+    "bookId": 57,
+    "book": "fm",
+    "chapter": 1,
+    "verseStart": 4,
+    "verseEnd": 5,
+    "label": "1:4–5",
+    "title": "Philemon 4–5 — The Marks of a Christian — BSL (Deaf Bible Fellowship)",
+    "playlistId": "",
+    "videoId": "Ip-ZxdEABVM"
+  },
+  {
+    "source": "bsl-community",
+    "bookId": 66,
+    "book": "ap",
+    "chapter": 20,
+    "verseStart": 11,
+    "verseEnd": 15,
+    "label": "20:11–15",
+    "title": "Revelation 20:11–15 — One Day... — BSL (CFC Sign Language Community)",
+    "playlistId": "",
+    "videoId": "IKf4Pzz-MZ4"
   }
 ]
