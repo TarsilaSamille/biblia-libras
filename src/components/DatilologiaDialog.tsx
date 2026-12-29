@@ -15,6 +15,14 @@ function splitLetters(word: string): string[] {
     .split('');
 }
 
+function letterHandSvg(letter: string): string | null {
+  const base = letter
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+  return /^[a-z]$/.test(base) ? `/alphabet/${base}.svg` : null;
+}
+
 export function DatilologiaDialog({ open, word, onClose }: DatilologiaDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -70,11 +78,24 @@ export function DatilologiaDialog({ open, word, onClose }: DatilologiaDialogProp
         </p>
 
         <div className="datilologia-letters" aria-label={`Letras de ${word}`}>
-          {letters.map((ch, idx) => (
-            <span key={`${ch}-${idx}`} className="datilologia-tile">
-              {ch}
-            </span>
-          ))}
+          {letters.map((ch, idx) => {
+            const svg = letterHandSvg(ch);
+            return (
+              <span key={`${ch}-${idx}`} className="basics-practice-card">
+                {svg && (
+                  <img
+                    src={svg}
+                    alt=""
+                    className="basics-practice-hand"
+                    width={46}
+                    height={46}
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="basics-practice-glyph">{ch}</span>
+              </span>
+            );
+          })}
         </div>
 
         <div className="datilologia-actions">

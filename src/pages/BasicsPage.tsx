@@ -47,6 +47,14 @@ const ALPHABET_LETTERS = [
   'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
 ] as const;
 
+function letterHandSvg(letter: string): string {
+  const base = letter
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+  return `/alphabet/${base === 'ç' ? 'c' : base}.svg`;
+}
+
 const LETTER_TIPS: Record<string, string> = {
   A: 'Mão fechada com polegar encostado na lateral do indicador.',
   B: 'Quatro dedos retos unidos para cima; polegar dobrado na palma.',
@@ -329,14 +337,33 @@ export function BasicsPage() {
               ))}
             </div>
             <div className="basics-letter-tip" role="status">
-              <span className="basics-tip-glyph" aria-hidden="true">
-                {selectedLetter}
-              </span>
-              <div>
-                <strong>Letra {selectedLetter}</strong>
+              <div className="basics-hand-wrap">
+                <img
+                  src={letterHandSvg(selectedLetter)}
+                  alt={`Configuração de mão para a letra ${selectedLetter}`}
+                  className="basics-hand-img"
+                  width={92}
+                  height={92}
+                />
+                {selectedLetter === 'Ç' && (
+                  <span className="basics-hand-badge">tremido</span>
+                )}
+              </div>
+              <div className="basics-tip-body">
+                <div className="basics-tip-head">
+                  <span className="basics-tip-glyph" aria-hidden="true">
+                    {selectedLetter}
+                  </span>
+                  <strong>Letra {selectedLetter}</strong>
+                </div>
                 <p>{LETTER_TIPS[selectedLetter]}</p>
               </div>
             </div>
+            <p className="basics-license-note">
+              Ilustrações em domínio público (Wikimedia Commons / WPClipart, base
+              internacional). Em Libras há pequenas variações em relação ao vídeo acima —
+              especialmente em <strong>Ç</strong> (C tremido), <strong>G, M, N, P, Q e T</strong>.
+            </p>
           </div>
 
           <div className="panel basics-card">
@@ -366,11 +393,19 @@ export function BasicsPage() {
                     <button
                       key={`${ch}-${idx}`}
                       type="button"
-                      className="datilologia-tile basics-tile-btn"
+                      className="basics-practice-card"
                       onClick={() => setSelectedLetter(ch)}
                       title={`Ver dica da letra ${ch}`}
                     >
-                      {ch}
+                      <img
+                        src={letterHandSvg(ch)}
+                        alt=""
+                        className="basics-practice-hand"
+                        width={46}
+                        height={46}
+                        aria-hidden="true"
+                      />
+                      <span className="basics-practice-glyph">{ch}</span>
                     </button>
                   ),
                 )}
