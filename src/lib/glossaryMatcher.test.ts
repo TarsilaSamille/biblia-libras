@@ -100,7 +100,7 @@ describe('glossário de palavras em Libras', () => {
     );
     expect(byText.get('andar')?.[0]?.source).toBe('glossario-tps');
     expect(byText.get('abrir')?.[0]?.source).toBe('glossario-tps');
-    expect(byText.get('casa')?.[0]?.source).toBe('signbank-ufsc');
+    expect(byText.get('casa')?.[0]?.source).toBe('glossario-tps');
     expect(byText.get('falar')?.[0]?.source).toBe('glossario-tps');
     expect(byText.get('fé')?.[0]?.source).toBe('glossario-tps');
   });
