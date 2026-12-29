@@ -172,7 +172,7 @@ export function AboutPage() {
               .
             </li>
             <li>
-              <strong>Hellen Pereira Lima — LIBRAS BÍBLIA</strong>: mais de 1.500 sinais
+              <strong>Hellen Pereira Lima — LIBRAS BÍBLIA</strong>: mais de 1.400 sinais
               bíblicos individuais (verbos, adjetivos, personagens, animais, lugares,
               materiais, pecados e nomes de Deus) embutidos do YouTube —{' '}
               <a
@@ -260,10 +260,72 @@ export function AboutPage() {
               — exibidos via embed oficial do YouTube na seção{' '}
               <strong>Ferramentas → Desenhos e Músicas</strong>.
             </li>
+            <li>
+              <strong>Alfabeto manual em vídeo (A–Z)</strong>: aulas completas de{' '}
+              <strong>Academia de Libras</strong>, <strong>Prof. Lipe Libras</strong> e{' '}
+              <strong>Neto Libras</strong>, exibidas via embed oficial do YouTube em{' '}
+              <strong>Ferramentas → Alfabeto e Sinais Simples</strong>.
+            </li>
           </ul>
         </article>
 
         <div className="about-side-col">
+          <article className="about-card">
+            <h2>Imagens, alfabeto e ícones</h2>
+            <ul>
+              <li>
+                <strong>Pictogramas ARASAAC</strong> (apoio visual ao clicar nas
+                palavras) — crédito a <em>Sergio Palao / ARASAAC</em> (Governo de Aragão),
+                licença{' '}
+                <a
+                  href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt_BR"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  CC BY-NC-SA 4.0
+                </a>{' '}
+                —{' '}
+                <a href="https://arasaac.org" target="_blank" rel="noopener noreferrer">
+                  arasaac.org
+                </a>
+                .
+              </li>
+              <li>
+                <strong>Fonte Libras 2020</strong> (ilustrações do alfabeto manual A–Z e
+                datilologia) — criação de <em>Anderson Pereira</em>, gratuita (
+                <em>freeware</em>) —{' '}
+                <a
+                  href="https://www.dafont.com/libras-2020.font"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  dafont.com/libras-2020.font
+                </a>
+                .
+              </li>
+              <li>
+                <strong>Ícones e tipografia</strong>: <strong>Lucide Icons</strong> (ISC) e{' '}
+                <strong>Google Fonts</strong> (<em>Cinzel</em>,{' '}
+                <em>Playfair Display</em> e <em>Inter</em>, licença OFL).
+              </li>
+              <li>
+                <strong>Referência educacional</strong>: Dicionário e publicações do{' '}
+                <a href="https://www.gov.br/ines" target="_blank" rel="noopener noreferrer">
+                  <strong>INES</strong>
+                </a>{' '}
+                (Instituto Nacional de Educação de Surdos / MEC,{' '}
+                <a
+                  href="https://creativecommons.org/licenses/by-nd/3.0/br/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  CC BY-ND 3.0 BR
+                </a>
+                ).
+              </li>
+            </ul>
+          </article>
+
           <article className="about-card">
             <h2>Textos bíblicos</h2>
             <p>
