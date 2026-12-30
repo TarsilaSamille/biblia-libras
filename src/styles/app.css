@@ -1135,16 +1135,15 @@ dialog.video-dialog::backdrop {
   border: 0;
   border-radius: 2px;
   background: transparent;
-  color: var(--sk-sign-normal);
+  color: inherit;
   font: inherit;
-  font-weight: 600;
   line-height: inherit;
   text-align: inherit;
-  text-decoration: underline dotted color-mix(in srgb, var(--sk-sign-normal) 45%, transparent);
+  text-decoration: underline dotted color-mix(in srgb, var(--sk-sign-normal) 50%, transparent);
   text-decoration-thickness: 1.5px;
   text-underline-offset: 4px;
   cursor: pointer;
-  transition: background-color 120ms ease, text-decoration-color 120ms ease;
+  transition: background-color 120ms ease, color 120ms ease, text-decoration-color 120ms ease;
 }
 
 .glossary-word:hover,
