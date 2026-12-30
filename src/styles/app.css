@@ -2088,24 +2088,38 @@ dialog.install-dialog {
 /* ---- Verse timestamp jump (test: Mateus 1) ---- */
 .verse-ts-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 6px 12px;
+  gap: 8px 12px;
+  padding: 8px 12px;
   font-size: 0.75rem;
+  line-height: 1.35;
   color: var(--sk-text-2);
   background: var(--sk-action-soft);
   border-bottom: 1px solid var(--sk-divider);
 }
 
+.verse-ts-bar > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .verse-ts-reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
   border: 1px solid var(--sk-action);
   background: var(--sk-card);
   color: var(--sk-action-text);
   border-radius: var(--sk-radius);
-  padding: 2px 8px;
-  font-size: 0.7rem;
+  padding: 4px 10px;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
   font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -2137,21 +2151,47 @@ dialog.install-dialog {
 }
 
 .verse-ts-actions {
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  max-width: 100%;
 }
 
 .verse-ts-report {
-  font-size: 0.7rem;
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  border: 1px solid var(--sk-divider);
+  background: var(--sk-card);
   color: var(--sk-text-2);
-  text-decoration: underline;
+  border-radius: var(--sk-radius);
+  padding: 4px 10px;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
   white-space: nowrap;
+  cursor: pointer;
 }
 
 .verse-ts-report:hover {
+  border-color: var(--sk-action);
   color: var(--sk-action-text);
+}
+
+@media (max-width: 640px) {
+  .verse-ts-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .verse-ts-actions {
+    width: 100%;
+  }
 }
 
 /* ---- Datilologia (soletração de nomes próprios sem sinal) ---- */
