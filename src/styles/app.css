@@ -1135,13 +1135,14 @@ dialog.video-dialog::backdrop {
   border: 0;
   border-radius: 2px;
   background: transparent;
-  color: inherit;
+  color: var(--sk-sign-normal);
   font: inherit;
+  font-weight: 600;
   line-height: inherit;
   text-align: inherit;
-  text-decoration: underline dotted var(--sk-sign-normal);
+  text-decoration: underline dotted color-mix(in srgb, var(--sk-sign-normal) 45%, transparent);
   text-decoration-thickness: 1.5px;
-  text-underline-offset: 3px;
+  text-underline-offset: 4px;
   cursor: pointer;
   transition: background-color 120ms ease, text-decoration-color 120ms ease;
 }
@@ -2279,7 +2280,8 @@ dialog.datilologia-dialog {
 
 /* ---- Status dos sinais: normal (deep-space-blue), aprendendo (dark-amaranth), sei (golden-orange) ---- */
 .glossary-word.sign-learning {
-  text-decoration-color: var(--sk-sign-learning) !important;
+  color: var(--sk-sign-learning);
+  text-decoration-color: color-mix(in srgb, var(--sk-sign-learning) 55%, transparent) !important;
   border-bottom-color: var(--sk-sign-learning) !important;
 }
 
@@ -2290,7 +2292,8 @@ dialog.datilologia-dialog {
 }
 
 .glossary-word.sign-known {
-  text-decoration-color: var(--sk-sign-known) !important;
+  color: var(--sk-sign-known-text);
+  text-decoration-color: color-mix(in srgb, var(--sk-sign-known) 65%, transparent) !important;
   border-bottom-color: var(--sk-sign-known) !important;
 }
 
